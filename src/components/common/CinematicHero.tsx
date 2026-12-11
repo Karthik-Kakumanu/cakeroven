@@ -46,7 +46,8 @@ export function CinematicHero() {
             alt="Cake Roven handcrafted celebration cakes and café favourites"
             fill
             priority
-            decoding="sync"
+            quality={78}
+            decoding="async"
             sizes="(min-width: 1024px) 52vw, (max-width: 639px) 360px, 92vw"
             className="object-cover object-center"
           />
