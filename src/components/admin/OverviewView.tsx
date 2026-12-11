@@ -37,8 +37,8 @@ function MetricCard({ label, value, hint, icon: Icon, accent = "pink", onClick }
     <strong className="mt-3 block font-serif text-[1.7rem] font-semibold leading-none tracking-tight text-[#492a25]">{value}</strong>
     <span className="mt-2 block text-[10px] leading-4 text-[#927a73]">{hint}</span>
   </>;
-  return onClick ? <button type="button" onClick={onClick} className="min-h-[134px] rounded-2xl border border-[#f0e1e2] bg-white p-4 text-left shadow-[0_10px_25px_-22px_rgba(83,42,42,.45)] transition hover:-translate-y-0.5 hover:border-[#e7bec4] hover:shadow-[0_14px_30px_-23px_rgba(83,42,42,.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62]">{Content}</button>
-    : <article className="min-h-[134px] rounded-2xl border border-[#f0e1e2] bg-white p-4 shadow-[0_10px_25px_-22px_rgba(83,42,42,.45)]">{Content}</article>;
+  return onClick ? <button type="button" onClick={onClick} className="min-h-[134px] rounded-[1.35rem] border border-[#eadfd9] bg-[#fffdfb] p-4 text-left shadow-[0_16px_35px_-28px_rgba(83,42,42,.6)] transition hover:-translate-y-1 hover:border-[#e7bec4] hover:shadow-[0_20px_38px_-25px_rgba(83,42,42,.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62]">{Content}</button>
+    : <article className="min-h-[134px] rounded-[1.35rem] border border-[#eadfd9] bg-[#fffdfb] p-4 shadow-[0_16px_35px_-28px_rgba(83,42,42,.6)]">{Content}</article>;
 }
 
 function statusStyle(status: Order["status"]) {
@@ -114,9 +114,11 @@ export function OverviewView({ selectedDate, onQuickAction, onTabChange, onSimul
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-        <div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#D54F62]">Business at a glance</p><h2 className="mt-1 font-serif text-2xl font-semibold tracking-tight text-[#492a25] sm:text-3xl">Good day, Cake Roven</h2><p className="mt-1 text-xs text-[#826a63]">A calm command view of the café workspace.</p></div>
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#efd8db] bg-white px-3 py-1.5 text-[10px] font-semibold text-[#8d5a5c]"><span className="h-1.5 w-1.5 rounded-full bg-[#D54F62]" /> All figures are local demo data</span>
+      <div className="relative overflow-hidden rounded-[1.7rem] bg-[linear-gradient(120deg,#3a201d_0%,#6e382c_56%,#b65a5b_100%)] px-5 py-6 text-white shadow-[0_22px_45px_-30px_rgba(75,32,29,.75)] sm:px-7 sm:py-7">
+        <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full border border-white/15" /><div className="absolute -right-4 -top-12 h-44 w-44 rounded-full border border-[#f0d493]/25" />
+        <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div><p className="text-[10px] font-bold uppercase tracking-[.24em] text-[#f0d493]">Business at a glance</p><h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-white sm:text-4xl">Good day, Cake Roven</h2><p className="mt-2 max-w-lg text-xs text-white/75">A calm command view of your café, orders, products and celebrations.</p></div>
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-semibold text-white/90 backdrop-blur"><span className="h-1.5 w-1.5 rounded-full bg-[#f0d493]" /> Preview data</span></div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">

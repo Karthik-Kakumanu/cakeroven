@@ -7,6 +7,18 @@ export function HeroFilmButton() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [filmPlaying, setFilmPlaying] = useState(false);
 
+  const INTRO_SEEN_KEY = "cakeroven-intro-film-seen-v1";
+
+  useEffect(() => {
+    // Show the introduction once per browser. The normal Watch film button
+    // remains available after that for visitors who want to replay it.
+    try {
+      if (window.localStorage.getItem(INTRO_SEEN_KEY) !== "1") setFilmPlaying(true);
+    } catch {
+      // If storage is blocked, keep the normal manual-play experience.
+    }
+  }, []);
+
   const stopFilm = () => {
     const video = videoRef.current;
     if (video) {
@@ -17,6 +29,11 @@ export function HeroFilmButton() {
         // Ignore seek failure if media metadata has not finished loading.
       }
     }
+    try {
+      window.localStorage.setItem(INTRO_SEEN_KEY, "1");
+    } catch {
+      // Ignore storage failures; closing the film still works.
+    }
     setFilmPlaying(false);
   };
 
@@ -25,7 +42,11 @@ export function HeroFilmButton() {
     if (!filmPlaying || !video) return;
     video.muted = true;
     video.defaultMuted = true;
-    void video.play().catch(() => setFilmPlaying(false));
+    video.load();
+    void video.play().catch(() => {
+      // Keep the film visible with native controls if autoplay is blocked.
+      // Browsers can block playback even when a video is muted.
+    });
 
     const onVisibilityChange = () => {
       if (document.visibilityState === "hidden") video.pause();
@@ -38,7 +59,14 @@ export function HeroFilmButton() {
     return (
       <button
         type="button"
-        onClick={() => setFilmPlaying(true)}
+        onClick={() => {
+          try {
+            window.localStorage.setItem(INTRO_SEEN_KEY, "1");
+          } catch {
+            // Ignore storage failures; the film can still be opened.
+          }
+          setFilmPlaying(true);
+        }}
         aria-label="Play Cake Roven showcase film"
         className="absolute bottom-3 left-3 z-[3] inline-flex min-h-10 items-center gap-2 rounded-full border border-white/75 bg-white/92 px-3.5 text-xs font-semibold text-[#783C2D] shadow-md backdrop-blur-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62]"
       >
@@ -55,6 +83,8 @@ export function HeroFilmButton() {
         aria-label="Cake Roven showcase film"
         muted
         playsInline
+        preload="metadata"
+        poster="/images/hero/cakeroven-final.webp"
         controls
         controlsList="nodownload nofullscreen noremoteplayback"
         disablePictureInPicture

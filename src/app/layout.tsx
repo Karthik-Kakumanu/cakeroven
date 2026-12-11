@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import dynamic from "next/dynamic";
-import { Navbar } from "@/components/common/Navbar";
-import { Footer } from "@/components/common/Footer";
-import { MobileBottomNav } from "@/components/common/MobileBottomNav";
-import { FloatingCartBar } from "@/components/common/FloatingCartBar";
+import { SiteChrome } from "@/components/common/SiteChrome";
+import { PageMain } from "@/components/common/PageMain";
 import { DemoRuntime } from "@/components/common/DemoRuntime";
 import { OfflineStatusBanner } from "@/components/common/OfflineStatusBanner";
 import { ChunkLoadRecovery } from "@/components/common/ChunkLoadRecovery";
@@ -60,12 +58,10 @@ export default function RootLayout({
         <DemoRuntime />
         <ChunkLoadRecovery />
         <OfflineStatusBanner />
-        <Navbar />
-        <main className="flex-1 pb-[calc(5.25rem_+_env(safe-area-inset-bottom))] md:pb-20 xl:pb-6">{children}</main>
-        <Footer />
-        <FloatingCartBar />
+        <SiteChrome position="top" />
+        <PageMain>{children}</PageMain>
+        <SiteChrome position="bottom" />
         <CartDrawer />
-        <MobileBottomNav />
       </body>
     </html>
   );

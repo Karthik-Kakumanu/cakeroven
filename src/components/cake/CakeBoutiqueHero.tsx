@@ -128,6 +128,21 @@ export function CakeBoutiqueHero({
               {BOUTIQUE_CAKES.length} Flavours · {photoCount} Real Craft Designs
             </span>
           </div>
+
+          <div
+            className="mx-auto mt-5 flex max-w-xl flex-wrap items-center justify-center gap-2 text-[10px] font-semibold text-[#E9D8CE] lg:mx-0 lg:justify-start"
+            aria-label="Cake ordering benefits"
+          >
+            <span className="rounded-full border border-[#E4C387]/25 bg-[#E4C387]/10 px-3 py-1.5 text-[#F2D69F]">
+              Freshly baked to order
+            </span>
+            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
+              Guntur delivery
+            </span>
+            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5">
+              ½ kg – 5 kg sizes
+            </span>
+          </div>
         </div>
 
         {/* Right: Pure Typographic Interactive Celebration Concierge & Tier Matrix (Zero Images) */}

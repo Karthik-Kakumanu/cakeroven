@@ -19,7 +19,6 @@ import {
   MapPin,
   Menu,
   Search,
-  ShieldCheck,
   ShoppingBag,
   Sparkles,
   User,
@@ -153,7 +152,6 @@ export function Navbar() {
     setMobileOpen(false);
   }, [pathname]);
 
-  const isAdmin = pathname.startsWith("/admin");
 
   const desktopNavClass = (active: boolean) =>
     `group relative inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full px-2 xl:px-2.5 text-[11.5px] xl:text-[12px] tracking-[-.01em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] ${active ? "font-bold text-[#783C2D]" : "font-semibold text-[#725c55] hover:text-[#783C2D]"}`;
@@ -270,10 +268,6 @@ export function Navbar() {
                       <Link href="/orders" onClick={() => setAccountOpen(false)} className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold text-[#783C2D] transition hover:bg-[#FFF3F5]">
                         <ShoppingBag className="h-4 w-4 text-[#D54F62]" />My orders
                       </Link>
-                      <div className="my-1 border-t border-[#f3e7e8]" />
-                      <Link href="/admin" onClick={() => setAccountOpen(false)} aria-current={isAdmin ? "page" : undefined} className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold text-[#783C2D] transition hover:bg-[#FFF3F5]">
-                        <ShieldCheck className="h-4 w-4 text-[#D54F62]" />Staff portal
-                      </Link>
                     </div>
                   )}
                 </div>
@@ -370,7 +364,6 @@ export function Navbar() {
               {mobileAccountOpen && (
                 <div className="pl-10">
                   <Link href={isAuthenticated ? "/profile" : "/login"} onClick={() => setMobileOpen(false)} className="flex min-h-10 items-center text-sm text-[#725c55] hover:text-[#D54F62]">{isAuthenticated ? "My account" : "Sign in / Create account"}</Link>
-                  <Link href="/admin" onClick={() => setMobileOpen(false)} className="flex min-h-10 items-center gap-2 text-sm text-[#725c55] hover:text-[#D54F62]"><ShieldCheck className="h-4 w-4" />Staff portal</Link>
                 </div>
               )}
             </div>

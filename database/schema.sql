@@ -1,4 +1,4 @@
--- Cake Roven main website database schema.
+      -- Cake Roven main website database schema.
 -- Run this against the empty Hostinger MySQL/MariaDB database.
 
 CREATE TABLE IF NOT EXISTS categories (

@@ -15,7 +15,7 @@ import {
   UserCheck,
 } from "lucide-react";
 
-const rewardsUrl = "https://cakeroven-crm.onrender.com";
+const rewardsUrl = process.env.NEXT_PUBLIC_CRM_REWARDS_URL || "https://cakeroven-crm.onrender.com";
 
 const faq = [
   {
@@ -305,38 +305,38 @@ export default function RewardsPage() {
               Scan our official Sweet Club QR code right at your table or tap below to launch the rewards portal
               immediately.
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <a
-                href={rewardsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#D54F62] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#bf3e51]"
-              >
-                Open Rewards Platform
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            </div>
           </div>
 
-          <a
-            href={rewardsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open the Sweet Club rewards platform from the original QR code"
-            className="mx-auto block w-fit rounded-[1.5rem] border border-[#EEDBD1] bg-[#FFF9F4] p-4 shadow-md transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62]"
-          >
-            <Image
-              src="/images/rewards/sweet-club-qr.png"
-              alt="Original Cake Roven Sweet Club QR code, extracted from the official poster"
-              width={203}
-              height={199}
-              sizes="(max-width: 640px) 180px, 203px"
-              className="h-[180px] w-[184px] object-contain sm:h-[199px] sm:w-[203px]"
-            />
-            <span className="mt-2 block text-center text-[10px] font-semibold uppercase tracking-[0.15em] text-[#8E7068]">
-              Official Sweet Club QR
-            </span>
-          </a>
+          <div className="mx-auto flex w-fit flex-col items-center gap-3">
+            <a
+              href={rewardsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open the Sweet Club rewards platform from the original QR code"
+              className="block w-fit rounded-[1.5rem] border border-[#EEDBD1] bg-[#FFF9F4] p-4 shadow-md transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62]"
+            >
+              <Image
+                src="/images/rewards/sweet-club-qr.png"
+                alt="Original Cake Roven Sweet Club QR code, extracted from the official poster"
+                width={203}
+                height={199}
+                sizes="(max-width: 640px) 180px, 203px"
+                className="h-[180px] w-[184px] object-contain sm:h-[199px] sm:w-[203px]"
+              />
+              <span className="mt-2 block text-center text-[10px] font-semibold uppercase tracking-[0.15em] text-[#8E7068]">
+                Official Sweet Club QR
+              </span>
+            </a>
+            <a
+              href={rewardsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#D54F62] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#bf3e51]"
+            >
+              Open Rewards Platform
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
         </div>
       </section>
 
