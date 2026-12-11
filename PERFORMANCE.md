@@ -30,6 +30,7 @@ npm.cmd run test:cart
 node scripts/verify-official-menu.cjs
 npm.cmd run verify
 npm.cmd run test:e2e
+npm.cmd run test:navigation
 npm.cmd run test:perf:budget
 ```
 
@@ -39,6 +40,8 @@ npm.cmd run test:perf:budget
   - Desktop: Performance >= `90`, LCP <= `1200ms`, CLS <= `0.05`, TBT <= `150ms`.
   - Mobile: Performance >= `80`, LCP <= `3600ms`, CLS <= `0.05`, TBT <= `350ms`.
 - No failed public-route smoke tests, broken image loads, horizontal overflows, or `< 16px` mobile form inputs (`tests/e2e/responsive-audit.spec.ts`).
+- Internal links are covered by `tests/e2e/navigation.spec.ts`; the test asserts that primary navigation changes the URL without requesting a new document.
+- Playwright runs the same standalone production server used by Hostinger (`node .next/standalone/server.js`), avoiding dev-server behavior and the unsupported `next start` warning with `output: 'standalone'`.
 
 ## Known limitations
 

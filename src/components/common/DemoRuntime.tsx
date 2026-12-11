@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useUserStore } from "@/store/user-store";
 
 const DEMO_STORAGE_KEYS = new Set([
   "cakeroven-cart-storage",
@@ -13,6 +14,24 @@ const DEMO_STORAGE_KEYS = new Set([
 /** Same-origin demo persistence sync. Lazy-loads target store modules only when another tab modifies them. */
 export function DemoRuntime() {
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const syncCustomer = (state: ReturnType<typeof useUserStore.getState>) => {
+      if (!state.isAuthenticated || !state.profile.name || !state.profile.phone) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        void fetch("/api/customer/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: state.profile.name, phone: state.profile.phone, email: state.profile.email, addresses: state.savedAddresses }) });
+      }, 500);
+    };
+    syncCustomer(useUserStore.getState());
+    const unsubscribe = useUserStore.subscribe(syncCustomer);
+    return () => { if (timer) clearTimeout(timer); unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    void import("@/store/demo-settings-store").then((m) => m.useDemoSettingsStore.getState().syncStoreSchedule());
+    const scheduleTimer = window.setInterval(() => {
+      void import("@/store/demo-settings-store").then((m) => m.useDemoSettingsStore.getState().syncStoreSchedule());
+    }, 30_000);
     const onStorage = (event: StorageEvent) => {
       if (!event.key || !DEMO_STORAGE_KEYS.has(event.key)) return;
       if (event.key === "cakeroven-cart-storage") {
@@ -28,7 +47,7 @@ export function DemoRuntime() {
       }
     };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    return () => { window.clearInterval(scheduleTimer); window.removeEventListener("storage", onStorage); };
   }, []);
 
   useEffect(() => {

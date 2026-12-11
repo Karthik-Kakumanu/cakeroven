@@ -28,7 +28,10 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Cake Roven · Bakery, Café & Celebrations in Guntur", description: "Discover handcrafted cakes, café favourites and celebrations at Cake Roven, Guntur." },
   manifest: "/manifest.json",
   icons: {
-    icon: "/favicon.svg",
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/logo.png", type: "image/png", sizes: "512x512" },
+    ],
     apple: "/logo.png",
   },
   appleWebApp: {

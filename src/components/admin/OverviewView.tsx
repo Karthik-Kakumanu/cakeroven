@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -56,6 +56,16 @@ export function OverviewView({ selectedDate, onQuickAction, onTabChange, onSimul
   const { outOfStockItemIds } = useCafeStore();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [liveStats, setLiveStats] = useState<Record<string, number> | null>(null);
+  const [liveError, setLiveError] = useState("");
+
+  useEffect(() => {
+    const token = window.localStorage.getItem("cr_adminToken");
+    if (!token) return;
+    fetch(`/api/admin/overview?date=${encodeURIComponent(selectedDate)}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" })
+      .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.message || "Unable to load live overview."); setLiveStats(data); setLiveError(""); })
+      .catch((error) => setLiveError(error instanceof Error ? error.message : "Unable to load live overview."));
+  }, [selectedDate]);
 
   const dateOrders = useMemo(() => orders.filter((order) => !selectedDate || localDateKey(new Date(order.createdAt)) === selectedDate), [orders, selectedDate]);
   const revenueOrders = dateOrders.filter((order) => !["rejected", "cancelled"].includes(order.status));
@@ -93,14 +103,14 @@ export function OverviewView({ selectedDate, onQuickAction, onTabChange, onSimul
   const maxRevenue = Math.max(...weekBars.map((bar) => bar.revenue), 1);
 
   const metrics = [
-    { label: "Today's revenue", value: formatINR(totalRevenue), hint: "From local demo order records", icon: IndianRupee, accent: "pink" as const },
-    { label: "Total orders", value: String(dateOrders.length), hint: "Selected date · demo store", icon: ShoppingBag, accent: "brown" as const, tab: "orders" as AdminTab },
-    { label: "Pending orders", value: String(pendingOrders.length), hint: "Placed, accepted, preparing or ready", icon: Clock3, accent: "cream" as const, tab: "orders" as AdminTab },
-    { label: "Completed orders", value: String(completedOrders.length), hint: "Local demo order records", icon: CheckCircle2, accent: "green" as const, tab: "orders" as AdminTab },
-    { label: "Custom cake enquiries", value: "Not connected", hint: "Enquiry inbox backend required", icon: Cake, accent: "pink" as const, tab: "cake-enquiries" as AdminTab },
-    { label: "Party hall enquiries", value: "Not connected", hint: "Booking inbox backend required", icon: PartyPopper, accent: "brown" as const, tab: "party-bookings" as AdminTab },
-    { label: "Average order value", value: formatINR(averageOrderValue), hint: "Calculated from local demo records", icon: TrendingUp, accent: "cream" as const },
-    { label: "Low-stock products", value: "Not tracked", hint: `Inventory quantities unavailable · ${outOfStockItemIds.length} marked out of stock`, icon: PackageSearch, accent: "green" as const, tab: "menu" as AdminTab },
+    { label: "Today's revenue", value: formatINR((liveStats?.revenuePaise ?? totalRevenue * 100) / 100), hint: liveStats ? "Live Hostinger database" : "Connecting to database", icon: IndianRupee, accent: "pink" as const },
+    { label: "Total orders", value: String(liveStats?.totalOrders ?? dateOrders.length), hint: "Selected date · live orders", icon: ShoppingBag, accent: "brown" as const, tab: "orders" as AdminTab },
+    { label: "Pending orders", value: String(liveStats?.pendingOrders ?? pendingOrders.length), hint: "Needs kitchen action", icon: Clock3, accent: "cream" as const, tab: "orders" as AdminTab },
+    { label: "Completed orders", value: String(liveStats?.completedOrders ?? completedOrders.length), hint: "Completed or delivered", icon: CheckCircle2, accent: "green" as const, tab: "orders" as AdminTab },
+    { label: "Custom cake enquiries", value: String(liveStats?.enquiryCount ?? 0), hint: `${liveStats?.newEnquiries ?? 0} new enquiries`, icon: Cake, accent: "pink" as const, tab: "cake-enquiries" as AdminTab },
+    { label: "Party hall bookings", value: String(liveStats?.bookingCount ?? 0), hint: `${liveStats?.newBookings ?? 0} new bookings`, icon: PartyPopper, accent: "brown" as const, tab: "party-bookings" as AdminTab },
+    { label: "Average order value", value: formatINR((liveStats?.averageOrderPaise ?? averageOrderValue * 100) / 100), hint: "Live selected-date average", icon: TrendingUp, accent: "cream" as const },
+    { label: "Unavailable products", value: String(liveStats?.unavailableProducts ?? outOfStockItemIds.length), hint: `${liveStats?.productCount ?? 0} products in live catalog`, icon: PackageSearch, accent: "green" as const, tab: "menu" as AdminTab },
   ];
 
   const quickActions: { label: string; icon: typeof Plus; action: QuickAction; color: string }[] = [
@@ -118,8 +128,10 @@ export function OverviewView({ selectedDate, onQuickAction, onTabChange, onSimul
         <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full border border-white/15" /><div className="absolute -right-4 -top-12 h-44 w-44 rounded-full border border-[#f0d493]/25" />
         <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div><p className="text-[10px] font-bold uppercase tracking-[.24em] text-[#f0d493]">Business at a glance</p><h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-white sm:text-4xl">Good day, Cake Roven</h2><p className="mt-2 max-w-lg text-xs text-white/75">A calm command view of your café, orders, products and celebrations.</p></div>
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-semibold text-white/90 backdrop-blur"><span className="h-1.5 w-1.5 rounded-full bg-[#f0d493]" /> Preview data</span></div>
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-semibold text-white/90 backdrop-blur"><span className={`h-1.5 w-1.5 rounded-full ${liveStats ? "bg-emerald-300" : "bg-[#f0d493]"}`} /> {liveStats ? "Live database" : "Connecting"}</span></div>
       </div>
+
+      {liveError && <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[10px] font-semibold leading-5 text-amber-900">{liveError}</div>}
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {metrics.map((metric, index) => <motion.div key={metric.label} initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : .22, delay: reduceMotion ? 0 : index * .025 }}>

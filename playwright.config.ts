@@ -17,7 +17,7 @@ export default defineConfig({
   webServer: baseURL === "http://127.0.0.1:3000" ? {
     // Test the same immutable production build customers use. Running the
     // dev server here can leave old chunk manifests behind during rebuilds.
-    command: "npm.cmd run start",
+    command: "node .next/standalone/server.js",
     url: "http://127.0.0.1:3000",
     reuseExistingServer: true,
     timeout: 120_000,
