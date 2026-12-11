@@ -27,6 +27,7 @@ export function MenuManagerView() {
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [seedingCatalog, setSeedingCatalog] = useState(false);
   const [draft, setDraft] = useState({ name: "", description: "", price: "", image: "", categoryId: CATEGORIES[0].id as CategoryId });
   const pageSize = 15;
 
@@ -58,6 +59,27 @@ export function MenuManagerView() {
       })
       .catch((error) => setSaveError(error instanceof Error ? error.message : "Unable to load the main website catalog."));
   }, []);
+
+  const importApprovedCatalog = async () => {
+    const token = window.localStorage.getItem("cr_adminToken");
+    if (!token) { setSaveError("Admin session expired. Please sign in again."); return; }
+    setSeedingCatalog(true);
+    setSaveError("");
+    try {
+      const response = await fetch("/api/admin/menu/seed", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = (await response.json().catch(() => ({}))) as { products?: number; message?: string };
+      if (!response.ok) throw new Error(data.message || "Unable to import the catalog.");
+      setSaveError(`Imported ${data.products ?? "the"} products. Refreshing the menu…`);
+      window.location.reload();
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Unable to import the catalog.");
+    } finally {
+      setSeedingCatalog(false);
+    }
+  };
 
   const openEdit = (item: MenuItem) => {
     setEditingItem(item);
@@ -132,6 +154,11 @@ export function MenuManagerView() {
         <button type="button" onClick={() => { setDraft({ name: "", description: "", price: "", image: "", categoryId: CATEGORIES[0].id }); setShowAddProduct(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#D54F62] px-4 text-[10px] font-bold text-white"><Plus className="h-3.5 w-3.5" />Add product</button>
         </div>
       </div>
+
+      {serverLoaded && serverItems.length === 0 && <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between">
+        <div><strong>No products are in MySQL yet.</strong><p className="mt-1 text-xs text-amber-800">Import the approved Cake Roven catalog to make the menu live.</p></div>
+        <button type="button" onClick={() => void importApprovedCatalog()} disabled={seedingCatalog} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-[#783C2D] px-4 text-xs font-bold text-white disabled:opacity-60">{seedingCatalog ? "Importing…" : "Import 236 products"}</button>
+      </div>}
 
       {/* Category Pills */}
       <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-2">
