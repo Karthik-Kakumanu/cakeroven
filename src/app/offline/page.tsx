@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { CloudOff, ShoppingBag } from "lucide-react";
+
+export default function OfflinePage() {
+  return <main className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-5 py-16 text-center"><span className="grid h-16 w-16 place-items-center rounded-2xl bg-[#FFF3F5] text-[#D54F62]"><CloudOff className="h-7 w-7" /></span><p className="mt-5 text-[10px] font-semibold uppercase tracking-[.18em] text-[#bd6472]">OFFLINE BROWSING</p><h1 className="mt-2 font-serif text-3xl text-[#783C2D]">You’re temporarily offline.</h1><p className="mt-3 text-sm leading-6 text-[#806b63]">Your locally saved cart remains on this device. Live product availability and prices cannot be confirmed offline, and orders cannot be submitted.</p><div className="mt-6 flex flex-wrap justify-center gap-3"><Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#D54F62] px-5 text-sm font-semibold text-white">Try Cake Roven again</Link><span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#ead3d6] px-4 text-xs font-semibold text-[#783C2D]"><ShoppingBag className="h-4 w-4" />Cart is device-local</span></div></main>;
+}

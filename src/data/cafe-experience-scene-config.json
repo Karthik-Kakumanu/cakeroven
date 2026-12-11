@@ -1,0 +1,96 @@
+{
+  "modelType": "2D rendered miniature; no 3D mesh or confirmed floor plan",
+  "miniature": "/images/cafe-experience/miniature-building.webp",
+  "miniatureStatus": "generated_demo",
+  "hotspotCoordinateSystem": "percent of intrinsic image width and height; use object-fit contain and position markers relative to rendered image bounds",
+  "scenes": [
+    {
+      "id": "entrance",
+      "title": "Main Entrance",
+      "image": "/images/cafe-experience/exterior.webp",
+      "hotspot": {
+        "xPercent": 39,
+        "yPercent": 82
+      },
+      "assetStatus": "user_reference",
+      "actionLabel": "Our Story"
+    },
+    {
+      "id": "billing",
+      "title": "Billing Counter",
+      "image": "/images/cafe-experience/billing-counter.webp",
+      "hotspot": {
+        "xPercent": 20,
+        "yPercent": 77
+      },
+      "assetStatus": "miniature_crop_demo",
+      "actionLabel": "Sweet Club / Ordering"
+    },
+    {
+      "id": "cake-display",
+      "title": "Cake Display Counter",
+      "image": "/images/cafe-experience/cake-display.webp",
+      "hotspot": {
+        "xPercent": 79,
+        "yPercent": 76
+      },
+      "assetStatus": "generated_demo",
+      "actionLabel": "Explore Cakes"
+    },
+    {
+      "id": "golden-seating",
+      "title": "Golden Seating Corner",
+      "image": "/images/cafe-experience/golden-seating.webp",
+      "hotspot": {
+        "xPercent": 53,
+        "yPercent": 72
+      },
+      "assetStatus": "user_reference",
+      "actionLabel": "Explore Cafe"
+    },
+    {
+      "id": "cafe-lounge",
+      "title": "Cafe Lounge",
+      "image": "/images/cafe-experience/cafe-lounge.webp",
+      "hotspot": {
+        "xPercent": 52,
+        "yPercent": 26
+      },
+      "assetStatus": "user_reference",
+      "actionLabel": "View Menu"
+    },
+    {
+      "id": "themed-seating",
+      "title": "Themed Seating",
+      "image": "/images/cafe-experience/themed-seating.webp",
+      "hotspot": {
+        "xPercent": 60,
+        "yPercent": 31
+      },
+      "assetStatus": "user_reference",
+      "actionLabel": "Explore Interior"
+    },
+    {
+      "id": "party-hall",
+      "title": "Party Hall",
+      "image": "/images/cafe-experience/party-hall.webp",
+      "hotspot": {
+        "xPercent": 22,
+        "yPercent": 27
+      },
+      "assetStatus": "generated_demo",
+      "actionLabel": "Party Hall Enquiry"
+    },
+    {
+      "id": "staircase",
+      "title": "Staircase",
+      "image": "/images/cafe-experience/staircase.webp",
+      "hotspot": {
+        "xPercent": 34,
+        "yPercent": 66
+      },
+      "assetStatus": "generated_demo",
+      "actionLabel": "Switch Floor"
+    }
+  ]
+}

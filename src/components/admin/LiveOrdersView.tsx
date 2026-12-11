@@ -1,0 +1,252 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { Order, OrderStatus } from "@/types/cafe";
+import { useOrderStore } from "@/store/order-store";
+import { formatINR, formatDate } from "@/lib/utils";
+import { VegBadge } from "@/components/common/VegBadge";
+import {
+  ChefHat,
+  Check,
+  X,
+  Bike,
+  Store,
+  Clock,
+  AlertCircle,
+  Flame,
+  CheckCircle2,
+} from "lucide-react";
+
+export function LiveOrdersView() {
+  const { orders, updateOrderStatus } = useOrderStore();
+  const [rejectOrderId, setRejectOrderId] = useState<string | null>(null);
+  const [rejectionReason, setRejectionReason] = useState("");
+
+  // Filter live / active orders
+  const activeOrders = orders.filter(
+    (o) =>
+      o.status === "placed" ||
+      o.status === "accepted" ||
+      o.status === "preparing" ||
+      o.status === "ready" ||
+      o.status === "assigned" ||
+      o.status === "picked-up" ||
+      o.status === "out-for-delivery"
+      || o.status === "delivery-issue"
+  );
+
+  const handleStatusChange = (orderId: string, status: OrderStatus, reason?: string) => {
+    updateOrderStatus(orderId, status, reason);
+  };
+  const confirmReject = () => {
+    if (!rejectOrderId || !rejectionReason) return;
+    handleStatusChange(rejectOrderId, "rejected", rejectionReason);
+    setRejectOrderId(null);
+    setRejectionReason("");
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Top Banner */}
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white rounded-2xl border border-[#E8DCB8] shadow-xs">
+        <div>
+          <h2 className="font-serif text-xl font-bold text-[#2B1D14]">
+            Kitchen Dispatch &amp; Live Orders
+          </h2>
+          <p className="text-xs text-[#7A5E38]">
+            Local browser order queue. Status changes are demo actions and are not sent to a server.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="text-xs font-bold text-[#2B1D14]">
+            {activeOrders.length} Active {activeOrders.length === 1 ? "Order" : "Orders"}
+          </span>
+        </div>
+      </div>
+
+      {activeOrders.length === 0 ? (
+        <div className="bg-white rounded-3xl p-10 text-center border border-[#E8DCB8] space-y-3">
+          <ChefHat className="w-12 h-12 text-[#9A7B4F] mx-auto opacity-50" />
+          <h3 className="font-serif text-lg font-bold text-[#2B1D14]">
+            Kitchen Queue is Clear
+          </h3>
+          <p className="text-xs text-[#7A5E38] max-w-sm mx-auto">
+            No pending incoming orders at this moment. You can place demo orders in the customer storefront to test live order processing!
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {activeOrders.map((order) => (
+            <div
+              key={order.id}
+              className="bg-white rounded-2xl border border-[#E8DCB8] p-4 shadow-subtle hover:shadow-warm transition-all flex flex-col justify-between space-y-4"
+            >
+              {/* Order Header */}
+              <div className="space-y-2">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-serif text-base font-bold text-[#2B1D14]">
+                        #{order.orderNumber}
+                      </span>
+                      <span
+                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                          order.status === "placed"
+                            ? "bg-rose-50 text-rose-700 border-rose-300 animate-pulse"
+                            : order.status === "accepted"
+                            ? "bg-amber-50 text-amber-800 border-amber-300"
+                            : order.status === "preparing"
+                            ? "bg-blue-50 text-blue-800 border-blue-300"
+                            : "bg-emerald-50 text-emerald-800 border-emerald-300"
+                        }`}
+                      >
+                        {order.status}
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-[#7A5E38] block mt-0.5">
+                      {formatDate(order.createdAt)} • ~{order.estimatedDeliveryTime}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1 text-xs font-bold text-[#5C4326] bg-[#FAF7F2] px-2 py-1 rounded-lg border border-[#E8DCB8]">
+                    {order.orderType === "delivery" ? (
+                      <>
+                        <Bike className="w-3.5 h-3.5 text-[#DD6B20]" />
+                        <span>Delivery</span>
+                      </>
+                    ) : (
+                      <>
+                        <Store className="w-3.5 h-3.5 text-[#DD6B20]" />
+                        <span>Pickup</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-dashed border-[#e7cdd1] bg-[#fffafb] p-2.5 text-[10px] text-[#846b65]">
+                  Customer contact and delivery details are hidden in this demo workspace.
+                </div>
+
+                {/* Items in Order */}
+                <div className="space-y-1.5 pt-1">
+                  <span className="text-[10px] font-bold text-[#9A7B4F] uppercase tracking-wider block">
+                    Ordered Dishes ({order.items.length})
+                  </span>
+                  <div className="space-y-1">
+                    {order.items.map((item) => (
+                      <div
+                        key={item.cartItemId}
+                        className="text-xs p-1.5 rounded-lg bg-[#FAF7F2] border border-[#E8DCB8]/40"
+                      >
+                        <div className="flex items-center justify-between font-bold text-[#2B1D14]">
+                          <span className="truncate">
+                            {item.quantity}x {item.menuItem.name}
+                          </span>
+                          <span className="shrink-0 ml-1">
+                            {formatINR(item.itemTotal)}
+                          </span>
+                        </div>
+
+                        {/* Customization Details */}
+                        <div className="flex flex-wrap gap-1 text-[10px] text-[#7A5E38] mt-0.5">
+                          {item.selectedSize && (
+                            <span className="bg-white px-1 rounded border border-[#E8DCB8]">
+                              {item.selectedSize.name}
+                            </span>
+                          )}
+                          {item.selectedCustomizations.map((g) =>
+                            g.selectedOptions.map((o) => (
+                              <span
+                                key={o.id}
+                                className="bg-white px-1 rounded border border-[#E8DCB8]"
+                              >
+                                {o.name}
+                              </span>
+                            ))
+                          )}
+                        </div>
+
+                        {item.specialInstructions && (
+                          <p className="text-[10px] italic text-[#DD6B20] mt-0.5">
+                            Note: &ldquo;{item.specialInstructions}&rdquo;
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {order.specialInstructions && (
+                  <div className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                    <strong>Delivery Note:</strong> {order.specialInstructions}
+                  </div>
+                )}
+              </div>
+
+              {/* Order Total & Controls */}
+              <div className="pt-3 border-t border-[#E8DCB8] space-y-3">
+                <div className="flex items-baseline justify-between text-xs">
+                  <span className="text-[#7A5E38]">
+                    {order.paymentMethod.toUpperCase()} • {order.items.length} items
+                  </span>
+                  <span className="font-serif text-base font-bold text-[#2B1D14]">
+                    {formatINR(order.total)}
+                  </span>
+                </div>
+
+                {/* Status Action Buttons */}
+                <div className="space-y-1.5">
+                  {order.status === "placed" && (
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() => handleStatusChange(order.id, "accepted")}
+                        className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all active:scale-95"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Accept Order</span>
+                      </button>
+                      <button
+                        onClick={() => { setRejectOrderId(order.id); setRejectionReason(""); }}
+                        className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs transition-all active:scale-95"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        <span>Reject</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {order.status === "accepted" && (
+                    <button
+                      onClick={() => handleStatusChange(order.id, "preparing")}
+                      className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#DD6B20] hover:bg-[#C05621] text-white font-bold text-xs shadow-caramel transition-all active:scale-95"
+                    >
+                      <ChefHat className="w-4 h-4" />
+                      <span>Start Preparing in Kitchen</span>
+                    </button>
+                  )}
+
+                  {order.status === "preparing" && (
+                    <button
+                      onClick={() => handleStatusChange(order.id, "ready")}
+                      className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition-all active:scale-95"
+                    >
+                      <Bike className="w-4 h-4" />
+                      <span>Mark Ready for Pickup/Delivery</span>
+                    </button>
+                  )}
+
+                  {order.status === "ready" && order.orderType === "delivery" && <button onClick={() => handleStatusChange(order.id, "assigned")} className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#D54F62] text-white font-bold text-xs"><Bike className="h-4 w-4" />Assign to delivery demo</button>}
+                  {order.status === "ready" && order.orderType === "pickup" && <button onClick={() => handleStatusChange(order.id, "completed")} className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-700 text-white font-bold text-xs"><CheckCircle2 className="w-4 h-4" />Complete pickup demo</button>}
+                  {order.status === "assigned" && <Link href="/delivery" className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#ead3d6] bg-[#FFF3F5] text-xs font-bold text-[#783C2D]">Open delivery partner portal</Link>}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {rejectOrderId && <div className="fixed inset-0 z-[120] grid place-items-center bg-[#301c1c]/45 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) setRejectOrderId(null); }}><section role="dialog" aria-modal="true" aria-labelledby="reject-order-title" className="w-full max-w-sm rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-2xl"><p className="text-[9px] font-bold uppercase tracking-wider text-[#D54F62]">Local demo order</p><h3 id="reject-order-title" className="mt-1 font-serif text-xl text-[#492a25]">Reject order?</h3><p className="mt-2 text-xs text-[#846b65]">Choose a reason. This status update stays in this browser and does not process a refund.</p><label className="mt-4 block text-[10px] font-semibold text-[#73564f]">Rejection reason<select autoFocus value={rejectionReason} onChange={(event) => setRejectionReason(event.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] bg-white px-3 text-xs outline-none focus:border-[#D54F62]"><option value="">Select a reason</option><option>Item unavailable</option><option>Outside service area</option><option>Unable to prepare in time</option><option>Other</option></select></label><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setRejectOrderId(null)} className="min-h-9 rounded-full border border-[#eadbdd] px-4 text-[10px] font-semibold">Cancel</button><button type="button" disabled={!rejectionReason} onClick={confirmReject} className="min-h-9 rounded-full bg-rose-700 px-4 text-[10px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Confirm rejection</button></div></section></div>}
+    </div>
+  );
+}

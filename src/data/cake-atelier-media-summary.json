@@ -1,0 +1,16 @@
+{
+    "photographs_received":  135,
+    "videos_received":  27,
+    "invalid_or_corrupt":  0,
+    "exact_duplicate_images":  0,
+    "exact_duplicate_videos":  0,
+    "excluded_non_gallery_photos":  3,
+    "usable_photographs":  132,
+    "usable_videos":  27,
+    "featured_runway_videos":  8,
+    "original_image_bytes":  18602869,
+    "original_video_bytes":  19481331,
+    "optimized_website_bytes":  30344783,
+    "manifest":  "F:\\downloads\\cakeroven\\CakeRoven\\CakeRoven\\src\\data\\cake-atelier-media.json",
+    "inventory_csv":  "F:\\downloads\\cakeroven\\CakeRoven\\CakeRoven\\src\\data\\cake-atelier-media.csv"
+}

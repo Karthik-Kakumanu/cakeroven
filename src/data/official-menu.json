@@ -1,0 +1,3473 @@
+{
+  "schemaVersion": 1,
+  "currency": "INR",
+  "source": "Main Menu final cake roven (3).pdf",
+  "productCount": 236,
+  "pricedConfigurations": 281,
+  "notes": [
+    "Prices are absolute INR amounts, not surcharges. Product price is the lowest variant price.",
+    "Null dietary means either mixed dietary variants (see variants) or not labelled by the PDF. Do not assume vegetarian.",
+    "Image paths are planned paths only, not existing assets.",
+    "The PDF does not specify ratings, review counts, prep times, live stock, allergens or custom cake prices.",
+    "Website offers below reflect user instructions and override printed page 21 delivery threshold."
+  ],
+  "categories": [
+    {
+      "id": "soups",
+      "name": "Soups",
+      "itemCount": 5,
+      "imagePath": "/images/categories/soups.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "eggitarians",
+      "name": "Eggitarians",
+      "itemCount": 5,
+      "imagePath": "/images/categories/eggitarians.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "veg-starters",
+      "name": "Veg Starters & Snacks",
+      "itemCount": 21,
+      "imagePath": "/images/categories/veg-starters.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "nonveg-starters",
+      "name": "Non-Veg Starters",
+      "itemCount": 19,
+      "imagePath": "/images/categories/nonveg-starters.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "seafood",
+      "name": "Seafood",
+      "itemCount": 7,
+      "imagePath": "/images/categories/seafood.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "sandwiches",
+      "name": "Sandwiches & Garlic Bread",
+      "itemCount": 18,
+      "imagePath": "/images/categories/sandwiches.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "burgers",
+      "name": "Burgers",
+      "itemCount": 14,
+      "imagePath": "/images/categories/burgers.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "fried-chicken",
+      "name": "Crispy Fried Chicken",
+      "itemCount": 4,
+      "imagePath": "/images/categories/fried-chicken.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "pasta",
+      "name": "Pasta",
+      "itemCount": 6,
+      "imagePath": "/images/categories/pasta.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "maggi",
+      "name": "Maggi Specials",
+      "itemCount": 8,
+      "imagePath": "/images/categories/maggi.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "wraps",
+      "name": "Wraps & Rolls",
+      "itemCount": 10,
+      "imagePath": "/images/categories/wraps.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "pizza",
+      "name": "Pizzas",
+      "itemCount": 19,
+      "imagePath": "/images/categories/pizza.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "noodles",
+      "name": "Indo-Chinese Noodles",
+      "itemCount": 16,
+      "imagePath": "/images/categories/noodles.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "fried-rice",
+      "name": "Fried Rice",
+      "itemCount": 21,
+      "imagePath": "/images/categories/fried-rice.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "shakes",
+      "name": "Shakes & Mojitos",
+      "itemCount": 22,
+      "imagePath": "/images/categories/shakes.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "beverages",
+      "name": "Lemonades & Coolers",
+      "itemCount": 10,
+      "imagePath": "/images/categories/beverages.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "desserts",
+      "name": "Desserts & Special Desserts",
+      "itemCount": 17,
+      "imagePath": "/images/categories/desserts.webp",
+      "imageStatus": "previous_asset_pack"
+    },
+    {
+      "id": "pastries",
+      "name": "Pastries",
+      "itemCount": 14,
+      "imagePath": "/images/categories/pastries.webp",
+      "imageStatus": "not_supplied"
+    }
+  ],
+  "products": [
+    {
+      "id": "soups-tomato-soup",
+      "slug": "tomato-soup",
+      "name": "Tomato Soup",
+      "categoryId": "soups",
+      "sourceGroup": "Soups",
+      "sourcePage": 4,
+      "dietary": "veg",
+      "price": 199,
+      "imagePath": "/images/products/soups/tomato-soup.webp",
+      "imageStatus": "ai_generated_pending_client_approval"
+    },
+    {
+      "id": "soups-sweet-corn-soup",
+      "slug": "sweet-corn-soup",
+      "name": "Sweet Corn Soup",
+      "categoryId": "soups",
+      "sourceGroup": "Soups",
+      "sourcePage": 4,
+      "dietary": null,
+      "price": 169,
+      "imagePath": "/images/products/soups/sweet-corn-soup.webp",
+      "imageStatus": "ai_generated_pending_client_approval",
+      "variants": [
+        {
+          "id": "veg",
+          "label": "Veg",
+          "price": 169,
+          "dietary": "veg",
+          "imagePath": "/images/products/soups/sweet-corn-soup.webp"
+        },
+        {
+          "id": "non-veg",
+          "label": "Non-Veg",
+          "price": 199,
+          "dietary": "non-veg",
+          "imagePath": "/images/products/soups/sweet-corn-soup-non-veg.webp"
+        }
+      ]
+    },
+    {
+      "id": "soups-manchow-soup",
+      "slug": "manchow-soup",
+      "name": "Manchow Soup",
+      "categoryId": "soups",
+      "sourceGroup": "Soups",
+      "sourcePage": 4,
+      "dietary": null,
+      "price": 179,
+      "imagePath": "/images/products/soups/manchow-soup.webp",
+      "imageStatus": "ai_generated_pending_client_approval",
+      "variants": [
+        {
+          "id": "veg",
+          "label": "Veg",
+          "price": 179,
+          "dietary": "veg",
+          "imagePath": "/images/products/soups/manchow-soup.webp"
+        },
+        {
+          "id": "non-veg",
+          "label": "Non-Veg",
+          "price": 199,
+          "dietary": "non-veg",
+          "imagePath": "/images/products/soups/manchow-soup-non-veg.webp"
+        }
+      ]
+    },
+    {
+      "id": "soups-broccoli-soup",
+      "slug": "broccoli-soup",
+      "name": "Broccoli Soup",
+      "categoryId": "soups",
+      "sourceGroup": "Soups",
+      "sourcePage": 4,
+      "dietary": null,
+      "price": 179,
+      "imagePath": "/images/products/soups/broccoli-soup.webp",
+      "imageStatus": "ai_generated_pending_client_approval",
+      "variants": [
+        {
+          "id": "veg",
+          "label": "Veg",
+          "price": 179,
+          "dietary": "veg",
+          "imagePath": "/images/products/soups/broccoli-soup.webp"
+        },
+        {
+          "id": "non-veg",
+          "label": "Non-Veg",
+          "price": 219,
+          "dietary": "non-veg",
+          "imagePath": "/images/products/soups/broccoli-soup-non-veg.webp"
+        }
+      ]
+    },
+    {
+      "id": "soups-hot-sour-soup",
+      "slug": "hot-sour-soup",
+      "name": "Hot & Sour Soup",
+      "categoryId": "soups",
+      "sourceGroup": "Soups",
+      "sourcePage": 4,
+      "dietary": null,
+      "price": 179,
+      "imagePath": "/images/products/soups/hot-sour-soup.webp",
+      "imageStatus": "ai_generated_pending_client_approval",
+      "variants": [
+        {
+          "id": "veg",
+          "label": "Veg",
+          "price": 179,
+          "dietary": "veg",
+          "imagePath": "/images/products/soups/hot-sour-soup.webp"
+        },
+        {
+          "id": "non-veg",
+          "label": "Non-Veg",
+          "price": 199,
+          "dietary": "non-veg",
+          "imagePath": "/images/products/soups/hot-sour-soup-non-veg.webp"
+        }
+      ]
+    },
+    {
+      "id": "eggitarians-chilli-egg",
+      "slug": "chilli-egg",
+      "name": "Chilli Egg",
+      "categoryId": "eggitarians",
+      "sourceGroup": "Eggitarians",
+      "sourcePage": 4,
+      "dietary": "egg",
+      "price": 249,
+      "imagePath": "/images/products/eggitarians/chilli-egg.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "eggitarians-egg-manchurian",
+      "slug": "egg-manchurian",
+      "name": "Egg Manchurian",
+      "categoryId": "eggitarians",
+      "sourceGroup": "Eggitarians",
+      "sourcePage": 4,
+      "dietary": "egg",
+      "price": 249,
+      "imagePath": "/images/products/eggitarians/egg-manchurian.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "eggitarians-egg-65",
+      "slug": "egg-65",
+      "name": "Egg 65",
+      "categoryId": "eggitarians",
+      "sourceGroup": "Eggitarians",
+      "sourcePage": 4,
+      "dietary": "egg",
+      "price": 249,
+      "imagePath": "/images/products/eggitarians/egg-65.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "eggitarians-crispy-egg",
+      "slug": "crispy-egg",
+      "name": "Crispy Egg",
+      "categoryId": "eggitarians",
+      "sourceGroup": "Eggitarians",
+      "sourcePage": 4,
+      "dietary": "egg",
+      "price": 279,
+      "imagePath": "/images/products/eggitarians/crispy-egg.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "eggitarians-special-cashew-egg",
+      "slug": "special-cashew-egg",
+      "name": "Special Cashew Egg",
+      "categoryId": "eggitarians",
+      "sourceGroup": "Eggitarians",
+      "sourcePage": 4,
+      "dietary": "egg",
+      "price": 299,
+      "imagePath": "/images/products/eggitarians/special-cashew-egg.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-veg-manchurian",
+      "slug": "veg-manchurian",
+      "name": "Veg Manchurian",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 219,
+      "imagePath": "/images/products/veg-starters/veg-manchurian.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-gobi-manchurian",
+      "slug": "gobi-manchurian",
+      "name": "Gobi Manchurian",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 219,
+      "imagePath": "/images/products/veg-starters/gobi-manchurian.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-chilli-baby-corn",
+      "slug": "chilli-baby-corn",
+      "name": "Chilli Baby Corn",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 249,
+      "imagePath": "/images/products/veg-starters/chilli-baby-corn.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-baby-corn-manchurian",
+      "slug": "baby-corn-manchurian",
+      "name": "Baby Corn Manchurian",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 249,
+      "imagePath": "/images/products/veg-starters/baby-corn-manchurian.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-chilli-mushroom",
+      "slug": "chilli-mushroom",
+      "name": "Chilli Mushroom",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 279,
+      "imagePath": "/images/products/veg-starters/chilli-mushroom.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-cashew-paneer",
+      "slug": "cashew-paneer",
+      "name": "Cashew Paneer",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 279,
+      "imagePath": "/images/products/veg-starters/cashew-paneer.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-mushroom-65",
+      "slug": "mushroom-65",
+      "name": "Mushroom 65",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 279,
+      "imagePath": "/images/products/veg-starters/mushroom-65.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-crispy-baby-corn",
+      "slug": "crispy-baby-corn",
+      "name": "Crispy Baby Corn",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 289,
+      "imagePath": "/images/products/veg-starters/crispy-baby-corn.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-crispy-corn",
+      "slug": "crispy-corn",
+      "name": "Crispy Corn",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 289,
+      "imagePath": "/images/products/veg-starters/crispy-corn.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-salt-pepper-mushroom",
+      "slug": "salt-pepper-mushroom",
+      "name": "Salt & Pepper Mushroom",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 289,
+      "imagePath": "/images/products/veg-starters/salt-pepper-mushroom.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-chilli-paneer",
+      "slug": "chilli-paneer",
+      "name": "Chilli Paneer",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 299,
+      "imagePath": "/images/products/veg-starters/chilli-paneer.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-paneer-65",
+      "slug": "paneer-65",
+      "name": "Paneer 65",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 299,
+      "imagePath": "/images/products/veg-starters/paneer-65.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-paneer-majestic",
+      "slug": "paneer-majestic",
+      "name": "Paneer Majestic",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 349,
+      "imagePath": "/images/products/veg-starters/paneer-majestic.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-veg-shangri-la",
+      "slug": "veg-shangri-la",
+      "name": "Veg Shangri-La",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 349,
+      "imagePath": "/images/products/veg-starters/veg-shangri-la.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-kasturi-paneer",
+      "slug": "kasturi-paneer",
+      "name": "Kasturi Paneer",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 349,
+      "imagePath": "/images/products/veg-starters/kasturi-paneer.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-italian-veg",
+      "slug": "italian-veg",
+      "name": "Italian Veg",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 359,
+      "imagePath": "/images/products/veg-starters/italian-veg.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-mozzarella-cheese-sticks",
+      "slug": "mozzarella-cheese-sticks",
+      "name": "Mozzarella Cheese Sticks",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 399,
+      "imagePath": "/images/products/veg-starters/mozzarella-cheese-sticks.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-potato-cheese-balls",
+      "slug": "potato-cheese-balls",
+      "name": "Potato Cheese Balls",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Veg Starters",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 399,
+      "imagePath": "/images/products/veg-starters/potato-cheese-balls.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-french-fries",
+      "slug": "french-fries",
+      "name": "French Fries",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Snacks",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 149,
+      "imagePath": "/images/products/veg-starters/french-fries.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-peri-peri-fries",
+      "slug": "peri-peri-fries",
+      "name": "Peri Peri Fries",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Snacks",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 189,
+      "imagePath": "/images/products/veg-starters/peri-peri-fries.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "veg-starters-veg-fingers",
+      "slug": "veg-fingers",
+      "name": "Veg Fingers",
+      "categoryId": "veg-starters",
+      "sourceGroup": "Snacks",
+      "sourcePage": 5,
+      "dietary": "veg",
+      "price": 239,
+      "imagePath": "/images/products/veg-starters/veg-fingers.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-chicken-manchurian",
+      "slug": "chicken-manchurian",
+      "name": "Chicken Manchurian",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 279,
+      "imagePath": "/images/products/nonveg-starters/chicken-manchurian.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-chilli-chicken",
+      "slug": "chilli-chicken",
+      "name": "Chilli Chicken",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 279,
+      "imagePath": "/images/products/nonveg-starters/chilli-chicken.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-chicken-65",
+      "slug": "chicken-65",
+      "name": "Chicken 65",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 279,
+      "imagePath": "/images/products/nonveg-starters/chicken-65.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-chicken-555",
+      "slug": "chicken-555",
+      "name": "Chicken 555",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 299,
+      "imagePath": "/images/products/nonveg-starters/chicken-555.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-schezwan-chicken",
+      "slug": "schezwan-chicken",
+      "name": "Schezwan Chicken",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 299,
+      "imagePath": "/images/products/nonveg-starters/schezwan-chicken.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-maharaja-chicken",
+      "slug": "maharaja-chicken",
+      "name": "Maharaja Chicken",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 319,
+      "imagePath": "/images/products/nonveg-starters/maharaja-chicken.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-chicken-majestic",
+      "slug": "chicken-majestic",
+      "name": "Chicken Majestic",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 319,
+      "imagePath": "/images/products/nonveg-starters/chicken-majestic.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-chicken-shangri-la",
+      "slug": "chicken-shangri-la",
+      "name": "Chicken Shangri-La",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 319,
+      "imagePath": "/images/products/nonveg-starters/chicken-shangri-la.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-hong-kong-chicken",
+      "slug": "hong-kong-chicken",
+      "name": "Hong Kong Chicken",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 319,
+      "imagePath": "/images/products/nonveg-starters/hong-kong-chicken.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-chicken-cheese-balls",
+      "slug": "chicken-cheese-balls",
+      "name": "Chicken Cheese Balls",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 329,
+      "imagePath": "/images/products/nonveg-starters/chicken-cheese-balls.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-italian-chicken",
+      "slug": "italian-chicken",
+      "name": "Italian Chicken",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 349,
+      "imagePath": "/images/products/nonveg-starters/italian-chicken.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-dragon-chicken",
+      "slug": "dragon-chicken",
+      "name": "Dragon Chicken",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 349,
+      "imagePath": "/images/products/nonveg-starters/dragon-chicken.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-basket-chicken",
+      "slug": "basket-chicken",
+      "name": "Basket Chicken",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 349,
+      "imagePath": "/images/products/nonveg-starters/basket-chicken.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-pepper-chicken",
+      "slug": "pepper-chicken",
+      "name": "Pepper Chicken",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 349,
+      "imagePath": "/images/products/nonveg-starters/pepper-chicken.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-chicken-drumstick",
+      "slug": "chicken-drumstick",
+      "name": "Chicken Drumstick",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 349,
+      "imagePath": "/images/products/nonveg-starters/chicken-drumstick.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-chicken-lollipop",
+      "slug": "chicken-lollipop",
+      "name": "Chicken Lollipop",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 379,
+      "imagePath": "/images/products/nonveg-starters/chicken-lollipop.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-kasturi-chicken",
+      "slug": "kasturi-chicken",
+      "name": "Kasturi Chicken",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 379,
+      "imagePath": "/images/products/nonveg-starters/kasturi-chicken.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-garlic-chicken",
+      "slug": "garlic-chicken",
+      "name": "Garlic Chicken",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 379,
+      "imagePath": "/images/products/nonveg-starters/garlic-chicken.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "nonveg-starters-broccoli-chicken",
+      "slug": "broccoli-chicken",
+      "name": "Broccoli Chicken",
+      "categoryId": "nonveg-starters",
+      "sourceGroup": "Non-Veg Starters",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 399,
+      "imagePath": "/images/products/nonveg-starters/broccoli-chicken.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "seafood-crispy-fish",
+      "slug": "crispy-fish",
+      "name": "Crispy Fish",
+      "categoryId": "seafood",
+      "sourceGroup": "Seafood",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 349,
+      "imagePath": "/images/products/seafood/crispy-fish.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "seafood-fish-manchurian",
+      "slug": "fish-manchurian",
+      "name": "Fish Manchurian",
+      "categoryId": "seafood",
+      "sourceGroup": "Seafood",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 349,
+      "imagePath": "/images/products/seafood/fish-manchurian.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "seafood-apollo-fish",
+      "slug": "apollo-fish",
+      "name": "Apollo Fish",
+      "categoryId": "seafood",
+      "sourceGroup": "Seafood",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 349,
+      "imagePath": "/images/products/seafood/apollo-fish.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "seafood-fish-strips",
+      "slug": "fish-strips",
+      "name": "Fish Strips",
+      "categoryId": "seafood",
+      "sourceGroup": "Seafood",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 349,
+      "imagePath": "/images/products/seafood/fish-strips.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "seafood-loose-prawns",
+      "slug": "loose-prawns",
+      "name": "Loose Prawns",
+      "categoryId": "seafood",
+      "sourceGroup": "Seafood",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 389,
+      "imagePath": "/images/products/seafood/loose-prawns.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "seafood-chilli-prawns",
+      "slug": "chilli-prawns",
+      "name": "Chilli Prawns",
+      "categoryId": "seafood",
+      "sourceGroup": "Seafood",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 399,
+      "imagePath": "/images/products/seafood/chilli-prawns.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "seafood-butter-garlic-prawns",
+      "slug": "butter-garlic-prawns",
+      "name": "Butter Garlic Prawns",
+      "categoryId": "seafood",
+      "sourceGroup": "Seafood",
+      "sourcePage": 6,
+      "dietary": "non-veg",
+      "price": 399,
+      "imagePath": "/images/products/seafood/butter-garlic-prawns.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-veg-grill-sandwich",
+      "slug": "veg-grill-sandwich",
+      "name": "Veg Grill Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "veg",
+      "price": 199,
+      "imagePath": "/images/products/sandwiches/veg-grill-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-fried-egg-sandwich",
+      "slug": "fried-egg-sandwich",
+      "name": "Fried Egg Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "egg",
+      "price": 199,
+      "imagePath": "/images/products/sandwiches/fried-egg-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-corn-spinach-sandwich",
+      "slug": "corn-spinach-sandwich",
+      "name": "Corn & Spinach Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "veg",
+      "price": 219,
+      "imagePath": "/images/products/sandwiches/corn-spinach-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-crispy-mixed-veg-sandwich",
+      "slug": "crispy-mixed-veg-sandwich",
+      "name": "Crispy Mixed Veg Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "veg",
+      "price": 239,
+      "imagePath": "/images/products/sandwiches/crispy-mixed-veg-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-spicy-paneer-sandwich",
+      "slug": "spicy-paneer-sandwich",
+      "name": "Spicy Paneer Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "veg",
+      "price": 249,
+      "imagePath": "/images/products/sandwiches/spicy-paneer-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-peri-peri-hot-spicy-sandwich",
+      "slug": "peri-peri-hot-spicy-sandwich",
+      "name": "Peri Peri Hot & Spicy Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "veg",
+      "price": 249,
+      "imagePath": "/images/products/sandwiches/peri-peri-hot-spicy-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-bbq-paneer-sandwich",
+      "slug": "bbq-paneer-sandwich",
+      "name": "BBQ Paneer Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "veg",
+      "price": 249,
+      "imagePath": "/images/products/sandwiches/bbq-paneer-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-hot-spicy-chicken-sandwich",
+      "slug": "hot-spicy-chicken-sandwich",
+      "name": "Hot & Spicy Chicken Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "non-veg",
+      "price": 249,
+      "imagePath": "/images/products/sandwiches/hot-spicy-chicken-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-chilli-chicken-sandwich",
+      "slug": "chilli-chicken-sandwich",
+      "name": "Chilli Chicken Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "non-veg",
+      "price": 249,
+      "imagePath": "/images/products/sandwiches/chilli-chicken-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-chicken-tikka-sandwich",
+      "slug": "chicken-tikka-sandwich",
+      "name": "Chicken Tikka Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "non-veg",
+      "price": 249,
+      "imagePath": "/images/products/sandwiches/chicken-tikka-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-bbq-chicken-sandwich",
+      "slug": "bbq-chicken-sandwich",
+      "name": "BBQ Chicken Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "non-veg",
+      "price": 259,
+      "imagePath": "/images/products/sandwiches/bbq-chicken-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-fried-egg-chicken-sandwich",
+      "slug": "fried-egg-chicken-sandwich",
+      "name": "Fried Egg Chicken Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "non-veg",
+      "price": 259,
+      "imagePath": "/images/products/sandwiches/fried-egg-chicken-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-fried-fish-sandwich",
+      "slug": "fried-fish-sandwich",
+      "name": "Fried Fish Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "non-veg",
+      "price": 269,
+      "imagePath": "/images/products/sandwiches/fried-fish-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-club-sandwich",
+      "slug": "club-sandwich",
+      "name": "Club Sandwich",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Sandwiches",
+      "sourcePage": 7,
+      "dietary": "non-veg",
+      "price": 359,
+      "imagePath": "/images/products/sandwiches/club-sandwich.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-cheese-garlic-bread",
+      "slug": "cheese-garlic-bread",
+      "name": "Cheese Garlic Bread",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Garlic Bread",
+      "sourcePage": 7,
+      "dietary": "veg",
+      "price": 209,
+      "imagePath": "/images/products/sandwiches/cheese-garlic-bread.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-veg-stuffed-garlic-bread",
+      "slug": "veg-stuffed-garlic-bread",
+      "name": "Veg Stuffed Garlic Bread",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Garlic Bread",
+      "sourcePage": 7,
+      "dietary": "veg",
+      "price": 229,
+      "imagePath": "/images/products/sandwiches/veg-stuffed-garlic-bread.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-paneer-stuffed-garlic-bread",
+      "slug": "paneer-stuffed-garlic-bread",
+      "name": "Paneer Stuffed Garlic Bread",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Garlic Bread",
+      "sourcePage": 7,
+      "dietary": "veg",
+      "price": 249,
+      "imagePath": "/images/products/sandwiches/paneer-stuffed-garlic-bread.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "sandwiches-chicken-stuffed-garlic-bread",
+      "slug": "chicken-stuffed-garlic-bread",
+      "name": "Chicken Stuffed Garlic Bread",
+      "categoryId": "sandwiches",
+      "sourceGroup": "Garlic Bread",
+      "sourcePage": 7,
+      "dietary": "non-veg",
+      "price": 279,
+      "imagePath": "/images/products/sandwiches/chicken-stuffed-garlic-bread.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-aloo-tikki-burger",
+      "slug": "aloo-tikki-burger",
+      "name": "Aloo Tikki Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "veg",
+      "price": 139,
+      "imagePath": "/images/products/burgers/aloo-tikki-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-crispy-veg-burger",
+      "slug": "crispy-veg-burger",
+      "name": "Crispy Veg Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "veg",
+      "price": 169,
+      "imagePath": "/images/products/burgers/crispy-veg-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-veg-cheese-burger",
+      "slug": "veg-cheese-burger",
+      "name": "Veg Cheese Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "veg",
+      "price": 169,
+      "imagePath": "/images/products/burgers/veg-cheese-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-butter-mushroom-burger",
+      "slug": "butter-mushroom-burger",
+      "name": "Butter Mushroom Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "veg",
+      "price": 189,
+      "imagePath": "/images/products/burgers/butter-mushroom-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-fried-paneer-burger",
+      "slug": "fried-paneer-burger",
+      "name": "Fried Paneer Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "veg",
+      "price": 199,
+      "imagePath": "/images/products/burgers/fried-paneer-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-peri-peri-cheese-burger",
+      "slug": "peri-peri-cheese-burger",
+      "name": "Peri Peri Cheese Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "veg",
+      "price": 239,
+      "imagePath": "/images/products/burgers/peri-peri-cheese-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-bbq-paneer-burger",
+      "slug": "bbq-paneer-burger",
+      "name": "BBQ Paneer Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "veg",
+      "price": 239,
+      "imagePath": "/images/products/burgers/bbq-paneer-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-fried-egg-burger",
+      "slug": "fried-egg-burger",
+      "name": "Fried Egg Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Non-Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "egg",
+      "price": 179,
+      "imagePath": "/images/products/burgers/fried-egg-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-bbq-chicken-burger",
+      "slug": "bbq-chicken-burger",
+      "name": "BBQ Chicken Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Non-Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "non-veg",
+      "price": 219,
+      "imagePath": "/images/products/burgers/bbq-chicken-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-chicken-tikka-burger",
+      "slug": "chicken-tikka-burger",
+      "name": "Chicken Tikka Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Non-Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "non-veg",
+      "price": 219,
+      "imagePath": "/images/products/burgers/chicken-tikka-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-chilli-chicken-burger",
+      "slug": "chilli-chicken-burger",
+      "name": "Chilli Chicken Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Non-Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "non-veg",
+      "price": 219,
+      "imagePath": "/images/products/burgers/chilli-chicken-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-spicy-chicken-burger",
+      "slug": "spicy-chicken-burger",
+      "name": "Spicy Chicken Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Non-Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "non-veg",
+      "price": 219,
+      "imagePath": "/images/products/burgers/spicy-chicken-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-fried-chicken-cheese-burger",
+      "slug": "fried-chicken-cheese-burger",
+      "name": "Fried Chicken Cheese Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Non-Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "non-veg",
+      "price": 249,
+      "imagePath": "/images/products/burgers/fried-chicken-cheese-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "burgers-fried-fish-burger",
+      "slug": "fried-fish-burger",
+      "name": "Fried Fish Burger",
+      "categoryId": "burgers",
+      "sourceGroup": "Non-Veg Burgers",
+      "sourcePage": 8,
+      "dietary": "non-veg",
+      "price": 269,
+      "imagePath": "/images/products/burgers/fried-fish-burger.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-chicken-crispy-fried-chicken",
+      "slug": "crispy-fried-chicken",
+      "name": "Crispy Fried Chicken",
+      "categoryId": "fried-chicken",
+      "sourceGroup": "Fried Chicken",
+      "sourcePage": 9,
+      "dietary": "non-veg",
+      "price": 209,
+      "imagePath": "/images/products/fried-chicken/crispy-fried-chicken.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "2",
+          "label": "2 Pieces",
+          "price": 209
+        },
+        {
+          "id": "4",
+          "label": "4 Pieces",
+          "price": 429
+        },
+        {
+          "id": "8",
+          "label": "8 Pieces",
+          "price": 649
+        },
+        {
+          "id": "12",
+          "label": "12 Pieces",
+          "price": 899
+        }
+      ]
+    },
+    {
+      "id": "fried-chicken-chicken-popcorn",
+      "slug": "chicken-popcorn",
+      "name": "Chicken Popcorn",
+      "categoryId": "fried-chicken",
+      "sourceGroup": "Fried Chicken",
+      "sourcePage": 9,
+      "dietary": "non-veg",
+      "price": 199,
+      "imagePath": "/images/products/fried-chicken/chicken-popcorn.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-chicken-chicken-boneless-strips-4-pcs",
+      "slug": "chicken-boneless-strips-4-pcs",
+      "name": "Chicken Boneless Strips (4 Pcs)",
+      "categoryId": "fried-chicken",
+      "sourceGroup": "Fried Chicken",
+      "sourcePage": 9,
+      "dietary": "non-veg",
+      "price": 289,
+      "imagePath": "/images/products/fried-chicken/chicken-boneless-strips-4-pcs.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-chicken-chicken-fried-wings-4-pcs",
+      "slug": "chicken-fried-wings-4-pcs",
+      "name": "Chicken Fried Wings (4 Pcs)",
+      "categoryId": "fried-chicken",
+      "sourceGroup": "Fried Chicken",
+      "sourcePage": 9,
+      "dietary": "non-veg",
+      "price": 289,
+      "imagePath": "/images/products/fried-chicken/chicken-fried-wings-4-pcs.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pasta-alfredo-red-sauce-penne-pasta",
+      "slug": "alfredo-red-sauce-penne-pasta",
+      "name": "Alfredo Red Sauce Penne Pasta",
+      "categoryId": "pasta",
+      "sourceGroup": "Pasta",
+      "sourcePage": 9,
+      "dietary": "veg",
+      "price": 269,
+      "imagePath": "/images/products/pasta/alfredo-red-sauce-penne-pasta.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pasta-macaroni-white-cheese-pasta",
+      "slug": "macaroni-white-cheese-pasta",
+      "name": "Macaroni White Cheese Pasta",
+      "categoryId": "pasta",
+      "sourceGroup": "Pasta",
+      "sourcePage": 9,
+      "dietary": "veg",
+      "price": 289,
+      "imagePath": "/images/products/pasta/macaroni-white-cheese-pasta.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pasta-mixed-sauce-pasta",
+      "slug": "mixed-sauce-pasta",
+      "name": "Mixed Sauce Pasta",
+      "categoryId": "pasta",
+      "sourceGroup": "Pasta",
+      "sourcePage": 9,
+      "dietary": "veg",
+      "price": 339,
+      "imagePath": "/images/products/pasta/mixed-sauce-pasta.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pasta-alfredo-red-sauce-penne-chicken-pasta",
+      "slug": "alfredo-red-sauce-penne-chicken-pasta",
+      "name": "Alfredo Red Sauce Penne Chicken Pasta",
+      "categoryId": "pasta",
+      "sourceGroup": "Pasta",
+      "sourcePage": 9,
+      "dietary": "non-veg",
+      "price": 339,
+      "imagePath": "/images/products/pasta/alfredo-red-sauce-penne-chicken-pasta.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pasta-macaroni-white-cheese-chicken-pasta",
+      "slug": "macaroni-white-cheese-chicken-pasta",
+      "name": "Macaroni White Cheese Chicken Pasta",
+      "categoryId": "pasta",
+      "sourceGroup": "Pasta",
+      "sourcePage": 9,
+      "dietary": "non-veg",
+      "price": 349,
+      "imagePath": "/images/products/pasta/macaroni-white-cheese-chicken-pasta.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pasta-mixed-sauce-chicken-pasta",
+      "slug": "mixed-sauce-chicken-pasta",
+      "name": "Mixed Sauce Chicken Pasta",
+      "categoryId": "pasta",
+      "sourceGroup": "Pasta",
+      "sourcePage": 9,
+      "dietary": "non-veg",
+      "price": 389,
+      "imagePath": "/images/products/pasta/mixed-sauce-chicken-pasta.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "maggi-veg-maggi",
+      "slug": "veg-maggi",
+      "name": "Veg Maggi",
+      "categoryId": "maggi",
+      "sourceGroup": "Maggi",
+      "sourcePage": 10,
+      "dietary": "veg",
+      "price": 199,
+      "imagePath": "/images/products/maggi/veg-maggi.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "maggi-paneer-maggi",
+      "slug": "paneer-maggi",
+      "name": "Paneer Maggi",
+      "categoryId": "maggi",
+      "sourceGroup": "Maggi",
+      "sourcePage": 10,
+      "dietary": "veg",
+      "price": 229,
+      "imagePath": "/images/products/maggi/paneer-maggi.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "maggi-cheese-maggi",
+      "slug": "cheese-maggi",
+      "name": "Cheese Maggi",
+      "categoryId": "maggi",
+      "sourceGroup": "Maggi",
+      "sourcePage": 10,
+      "dietary": "veg",
+      "price": 229,
+      "imagePath": "/images/products/maggi/cheese-maggi.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "maggi-mushroom-maggi",
+      "slug": "mushroom-maggi",
+      "name": "Mushroom Maggi",
+      "categoryId": "maggi",
+      "sourceGroup": "Maggi",
+      "sourcePage": 10,
+      "dietary": "veg",
+      "price": 229,
+      "imagePath": "/images/products/maggi/mushroom-maggi.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "maggi-egg-maggi",
+      "slug": "egg-maggi",
+      "name": "Egg Maggi",
+      "categoryId": "maggi",
+      "sourceGroup": "Maggi",
+      "sourcePage": 10,
+      "dietary": "egg",
+      "price": 229,
+      "imagePath": "/images/products/maggi/egg-maggi.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "maggi-chicken-maggi",
+      "slug": "chicken-maggi",
+      "name": "Chicken Maggi",
+      "categoryId": "maggi",
+      "sourceGroup": "Maggi",
+      "sourcePage": 10,
+      "dietary": "non-veg",
+      "price": 229,
+      "imagePath": "/images/products/maggi/chicken-maggi.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "maggi-chicken-cheese-maggi",
+      "slug": "chicken-cheese-maggi",
+      "name": "Chicken Cheese Maggi",
+      "categoryId": "maggi",
+      "sourceGroup": "Maggi",
+      "sourcePage": 10,
+      "dietary": "non-veg",
+      "price": 249,
+      "imagePath": "/images/products/maggi/chicken-cheese-maggi.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "maggi-chilli-chicken-maggi",
+      "slug": "chilli-chicken-maggi",
+      "name": "Chilli Chicken Maggi",
+      "categoryId": "maggi",
+      "sourceGroup": "Maggi",
+      "sourcePage": 10,
+      "dietary": "non-veg",
+      "price": 249,
+      "imagePath": "/images/products/maggi/chilli-chicken-maggi.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "wraps-classic-veg-wrap",
+      "slug": "classic-veg-wrap",
+      "name": "Classic Veg Wrap",
+      "categoryId": "wraps",
+      "sourceGroup": "Wraps",
+      "sourcePage": 10,
+      "dietary": "veg",
+      "price": 189,
+      "imagePath": "/images/products/wraps/classic-veg-wrap.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "wraps-butter-mushroom-wrap",
+      "slug": "butter-mushroom-wrap",
+      "name": "Butter Mushroom Wrap",
+      "categoryId": "wraps",
+      "sourceGroup": "Wraps",
+      "sourcePage": 10,
+      "dietary": "veg",
+      "price": 219,
+      "imagePath": "/images/products/wraps/butter-mushroom-wrap.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "wraps-crispy-veg-wrap",
+      "slug": "crispy-veg-wrap",
+      "name": "Crispy Veg Wrap",
+      "categoryId": "wraps",
+      "sourceGroup": "Wraps",
+      "sourcePage": 10,
+      "dietary": "veg",
+      "price": 229,
+      "imagePath": "/images/products/wraps/crispy-veg-wrap.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "wraps-peri-peri-cheese-wrap",
+      "slug": "peri-peri-cheese-wrap",
+      "name": "Peri Peri Cheese Wrap",
+      "categoryId": "wraps",
+      "sourceGroup": "Wraps",
+      "sourcePage": 10,
+      "dietary": "veg",
+      "price": 229,
+      "imagePath": "/images/products/wraps/peri-peri-cheese-wrap.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "wraps-paneer-cheese-wrap",
+      "slug": "paneer-cheese-wrap",
+      "name": "Paneer Cheese Wrap",
+      "categoryId": "wraps",
+      "sourceGroup": "Wraps",
+      "sourcePage": 10,
+      "dietary": "veg",
+      "price": 259,
+      "imagePath": "/images/products/wraps/paneer-cheese-wrap.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "wraps-chilli-chicken-wrap",
+      "slug": "chilli-chicken-wrap",
+      "name": "Chilli Chicken Wrap",
+      "categoryId": "wraps",
+      "sourceGroup": "Wraps",
+      "sourcePage": 10,
+      "dietary": "non-veg",
+      "price": 229,
+      "imagePath": "/images/products/wraps/chilli-chicken-wrap.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "wraps-chicken-tikka-wrap",
+      "slug": "chicken-tikka-wrap",
+      "name": "Chicken Tikka Wrap",
+      "categoryId": "wraps",
+      "sourceGroup": "Wraps",
+      "sourcePage": 10,
+      "dietary": "non-veg",
+      "price": 229,
+      "imagePath": "/images/products/wraps/chicken-tikka-wrap.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "wraps-bbq-chicken-wrap",
+      "slug": "bbq-chicken-wrap",
+      "name": "BBQ Chicken Wrap",
+      "categoryId": "wraps",
+      "sourceGroup": "Wraps",
+      "sourcePage": 10,
+      "dietary": "non-veg",
+      "price": 229,
+      "imagePath": "/images/products/wraps/bbq-chicken-wrap.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "wraps-hot-spicy-chicken-wrap",
+      "slug": "hot-spicy-chicken-wrap",
+      "name": "Hot & Spicy Chicken Wrap",
+      "categoryId": "wraps",
+      "sourceGroup": "Wraps",
+      "sourcePage": 10,
+      "dietary": "non-veg",
+      "price": 229,
+      "imagePath": "/images/products/wraps/hot-spicy-chicken-wrap.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "wraps-crunchy-chicken-wrap",
+      "slug": "crunchy-chicken-wrap",
+      "name": "Crunchy Chicken Wrap",
+      "categoryId": "wraps",
+      "sourceGroup": "Wraps",
+      "sourcePage": 10,
+      "dietary": "non-veg",
+      "price": 249,
+      "imagePath": "/images/products/wraps/crunchy-chicken-wrap.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pizza-simple-veg-pizza",
+      "slug": "simple-veg-pizza",
+      "name": "Simple Veg Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Veg Pizzas",
+      "sourcePage": 11,
+      "dietary": "veg",
+      "price": 249,
+      "imagePath": "/images/products/pizza/simple-veg-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 249
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 299
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 379
+        }
+      ],
+      "ingredientsAsPrinted": "Onions, Capsicum, Jalapenos"
+    },
+    {
+      "id": "pizza-veg-supreme-pizza",
+      "slug": "veg-supreme-pizza",
+      "name": "Veg Supreme Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Veg Pizzas",
+      "sourcePage": 11,
+      "dietary": "veg",
+      "price": 249,
+      "imagePath": "/images/products/pizza/veg-supreme-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 249
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 299
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 379
+        }
+      ],
+      "ingredientsAsPrinted": "Corn, Onions, Capsicum, Olives"
+    },
+    {
+      "id": "pizza-spinach-pizza",
+      "slug": "spinach-pizza",
+      "name": "Spinach Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Veg Pizzas",
+      "sourcePage": 11,
+      "dietary": "veg",
+      "price": 249,
+      "imagePath": "/images/products/pizza/spinach-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 249
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 299
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 349
+        }
+      ],
+      "ingredientsAsPrinted": "Spinach, Garlic, Olives"
+    },
+    {
+      "id": "pizza-butter-mushroom-pizza",
+      "slug": "butter-mushroom-pizza",
+      "name": "Butter Mushroom Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Veg Pizzas",
+      "sourcePage": 11,
+      "dietary": "veg",
+      "price": 259,
+      "imagePath": "/images/products/pizza/butter-mushroom-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 259
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 309
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 419
+        }
+      ],
+      "ingredientsAsPrinted": "Butter Mushroom, Onions, Bell Pepper"
+    },
+    {
+      "id": "pizza-margherita-pizza",
+      "slug": "margherita-pizza",
+      "name": "Margherita Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Veg Pizzas",
+      "sourcePage": 11,
+      "dietary": "veg",
+      "price": 269,
+      "imagePath": "/images/products/pizza/margherita-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 269
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 319
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 399
+        }
+      ],
+      "ingredientsAsPrinted": "Cheese & Basil"
+    },
+    {
+      "id": "pizza-corn-onion-pizza",
+      "slug": "corn-onion-pizza",
+      "name": "Corn & Onion Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Veg Pizzas",
+      "sourcePage": 11,
+      "dietary": "veg",
+      "price": 269,
+      "imagePath": "/images/products/pizza/corn-onion-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 269
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 319
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 399
+        }
+      ],
+      "ingredientsAsPrinted": "Corn, Onion, Basil"
+    },
+    {
+      "id": "pizza-tandoori-paneer-pizza",
+      "slug": "tandoori-paneer-pizza",
+      "name": "Tandoori Paneer Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Veg Pizzas",
+      "sourcePage": 11,
+      "dietary": "veg",
+      "price": 299,
+      "imagePath": "/images/products/pizza/tandoori-paneer-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 299
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 349
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 439
+        }
+      ],
+      "ingredientsAsPrinted": "Tandoori Paneer, Onions, Capsicum, Chaat Masala"
+    },
+    {
+      "id": "pizza-bbq-paneer-pizza",
+      "slug": "bbq-paneer-pizza",
+      "name": "BBQ Paneer Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Veg Pizzas",
+      "sourcePage": 11,
+      "dietary": "veg",
+      "price": 299,
+      "imagePath": "/images/products/pizza/bbq-paneer-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 299
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 349
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 439
+        }
+      ],
+      "ingredientsAsPrinted": "Onions, Paneer Cubes, Chilli Flakes"
+    },
+    {
+      "id": "pizza-veg-exotica-pizza",
+      "slug": "veg-exotica-pizza",
+      "name": "Veg Exotica Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Veg Pizzas",
+      "sourcePage": 11,
+      "dietary": "veg",
+      "price": 349,
+      "imagePath": "/images/products/pizza/veg-exotica-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 349
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 349
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 439
+        }
+      ],
+      "ingredientsAsPrinted": "Paneer, Mushroom, Baby Corn, Chilli Flakes"
+    },
+    {
+      "id": "pizza-cake-roven-special-pizza",
+      "slug": "cake-roven-special-pizza",
+      "name": "Cake Roven Special Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Veg Pizzas",
+      "sourcePage": 11,
+      "dietary": "veg",
+      "price": 369,
+      "imagePath": "/images/products/pizza/cake-roven-special-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 369
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 419
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 539
+        }
+      ],
+      "ingredientsAsPrinted": "Fried Veggies, Jalapenos, Red Paprika, Baby Corn, Mushroom, Paneer"
+    },
+    {
+      "id": "pizza-simply-chicken-pizza",
+      "slug": "simply-chicken-pizza",
+      "name": "Simply Chicken Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Non-Veg Pizzas",
+      "sourcePage": 12,
+      "dietary": "non-veg",
+      "price": 309,
+      "imagePath": "/images/products/pizza/simply-chicken-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 309
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 359
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 479
+        }
+      ],
+      "ingredientsAsPrinted": "Spicy Chicken, Onion, Capsicum"
+    },
+    {
+      "id": "pizza-bbq-chicken-pizza",
+      "slug": "bbq-chicken-pizza",
+      "name": "BBQ Chicken Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Non-Veg Pizzas",
+      "sourcePage": 12,
+      "dietary": "non-veg",
+      "price": 329,
+      "imagePath": "/images/products/pizza/bbq-chicken-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 329
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 379
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 499
+        }
+      ],
+      "ingredientsAsPrinted": "Barbecue Chicken, Onion, Chilli Flakes"
+    },
+    {
+      "id": "pizza-chilli-chicken-pizza",
+      "slug": "chilli-chicken-pizza",
+      "name": "Chilli Chicken Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Non-Veg Pizzas",
+      "sourcePage": 12,
+      "dietary": "non-veg",
+      "price": 329,
+      "imagePath": "/images/products/pizza/chilli-chicken-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 329
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 379
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 499
+        }
+      ],
+      "ingredientsAsPrinted": "Chilli Chicken, Onions, Capsicum"
+    },
+    {
+      "id": "pizza-chicken-tikka-pizza",
+      "slug": "chicken-tikka-pizza",
+      "name": "Chicken Tikka Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Non-Veg Pizzas",
+      "sourcePage": 12,
+      "dietary": "non-veg",
+      "price": 359,
+      "imagePath": "/images/products/pizza/chicken-tikka-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 359
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 409
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 529
+        }
+      ],
+      "ingredientsAsPrinted": "Chicken Tikka, Onions, Bell Pepper"
+    },
+    {
+      "id": "pizza-mexican-chicken-pizza",
+      "slug": "mexican-chicken-pizza",
+      "name": "Mexican Chicken Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Non-Veg Pizzas",
+      "sourcePage": 12,
+      "dietary": "non-veg",
+      "price": 359,
+      "imagePath": "/images/products/pizza/mexican-chicken-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 359
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 409
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 549
+        }
+      ],
+      "ingredientsAsPrinted": "Red Paprika, Spicy Chicken, Bell Pepper"
+    },
+    {
+      "id": "pizza-chicken-pepperoni-pizza",
+      "slug": "chicken-pepperoni-pizza",
+      "name": "Chicken Pepperoni Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Non-Veg Pizzas",
+      "sourcePage": 12,
+      "dietary": "non-veg",
+      "price": 359,
+      "imagePath": "/images/products/pizza/chicken-pepperoni-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 359
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 409
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 549
+        }
+      ],
+      "ingredientsAsPrinted": "Chicken, Pepperoni, Olives, Basil Leaf"
+    },
+    {
+      "id": "pizza-crispy-chicken-pizza",
+      "slug": "crispy-chicken-pizza",
+      "name": "Crispy Chicken Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Non-Veg Pizzas",
+      "sourcePage": 12,
+      "dietary": "non-veg",
+      "price": 359,
+      "imagePath": "/images/products/pizza/crispy-chicken-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 359
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 409
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 549
+        }
+      ],
+      "ingredientsAsPrinted": "Crispy Chicken, Onions, Jalapenos"
+    },
+    {
+      "id": "pizza-spinach-chicken-pizza",
+      "slug": "spinach-chicken-pizza",
+      "name": "Spinach Chicken Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Non-Veg Pizzas",
+      "sourcePage": 12,
+      "dietary": "non-veg",
+      "price": 359,
+      "imagePath": "/images/products/pizza/spinach-chicken-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 359
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 409
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 549
+        }
+      ],
+      "ingredientsAsPrinted": "Garlic Spinach, Chicken, Olives"
+    },
+    {
+      "id": "pizza-cake-roven-special-chicken-pizza",
+      "slug": "cake-roven-special-chicken-pizza",
+      "name": "Cake Roven Special Chicken Pizza",
+      "categoryId": "pizza",
+      "sourceGroup": "Non-Veg Pizzas",
+      "sourcePage": 12,
+      "dietary": "non-veg",
+      "price": 399,
+      "imagePath": "/images/products/pizza/cake-roven-special-chicken-pizza.webp",
+      "imageStatus": "not_supplied",
+      "variants": [
+        {
+          "id": "s",
+          "label": "Small",
+          "price": 399
+        },
+        {
+          "id": "m",
+          "label": "Medium",
+          "price": 449
+        },
+        {
+          "id": "l",
+          "label": "Large",
+          "price": 579
+        }
+      ],
+      "ingredientsAsPrinted": "Chilli Chicken, Spicy Chicken, Onion, Capsicum, Olives, Jalapenos, Red Paprika"
+    },
+    {
+      "id": "noodles-veg-noodles",
+      "slug": "veg-noodles",
+      "name": "Veg Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "veg",
+      "price": 199,
+      "imagePath": "/images/products/noodles/veg-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-street-style-veg-noodles",
+      "slug": "street-style-veg-noodles",
+      "name": "Street-Style Veg Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "veg",
+      "price": 199,
+      "imagePath": "/images/products/noodles/street-style-veg-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-schezwan-veg-noodles",
+      "slug": "schezwan-veg-noodles",
+      "name": "Schezwan Veg Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "veg",
+      "price": 219,
+      "imagePath": "/images/products/noodles/schezwan-veg-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-mushroom-noodles",
+      "slug": "mushroom-noodles",
+      "name": "Mushroom Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "veg",
+      "price": 219,
+      "imagePath": "/images/products/noodles/mushroom-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-ginger-capsicum-noodles",
+      "slug": "ginger-capsicum-noodles",
+      "name": "Ginger Capsicum Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "veg",
+      "price": 219,
+      "imagePath": "/images/products/noodles/ginger-capsicum-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-hakka-veg-noodles",
+      "slug": "hakka-veg-noodles",
+      "name": "Hakka Veg Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "veg",
+      "price": 229,
+      "imagePath": "/images/products/noodles/hakka-veg-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-burnt-garlic-noodles",
+      "slug": "burnt-garlic-noodles",
+      "name": "Burnt Garlic Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "veg",
+      "price": 229,
+      "imagePath": "/images/products/noodles/burnt-garlic-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-veg-manchurian-noodles",
+      "slug": "veg-manchurian-noodles",
+      "name": "Veg Manchurian Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "veg",
+      "price": 249,
+      "imagePath": "/images/products/noodles/veg-manchurian-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-paneer-noodles",
+      "slug": "paneer-noodles",
+      "name": "Paneer Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "veg",
+      "price": 249,
+      "imagePath": "/images/products/noodles/paneer-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-egg-noodles",
+      "slug": "egg-noodles",
+      "name": "Egg Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Non-Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "egg",
+      "price": 219,
+      "imagePath": "/images/products/noodles/egg-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-chicken-noodles",
+      "slug": "chicken-noodles",
+      "name": "Chicken Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Non-Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "non-veg",
+      "price": 239,
+      "imagePath": "/images/products/noodles/chicken-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-street-style-chicken-noodles",
+      "slug": "street-style-chicken-noodles",
+      "name": "Street-Style Chicken Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Non-Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "non-veg",
+      "price": 239,
+      "imagePath": "/images/products/noodles/street-style-chicken-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-schezwan-chicken-noodles",
+      "slug": "schezwan-chicken-noodles",
+      "name": "Schezwan Chicken Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Non-Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "non-veg",
+      "price": 249,
+      "imagePath": "/images/products/noodles/schezwan-chicken-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-burnt-garlic-chicken-noodles",
+      "slug": "burnt-garlic-chicken-noodles",
+      "name": "Burnt Garlic Chicken Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Non-Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "non-veg",
+      "price": 249,
+      "imagePath": "/images/products/noodles/burnt-garlic-chicken-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-chicken-manchurian-noodles",
+      "slug": "chicken-manchurian-noodles",
+      "name": "Chicken Manchurian Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Non-Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "non-veg",
+      "price": 259,
+      "imagePath": "/images/products/noodles/chicken-manchurian-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "noodles-chicken-hakka-noodles",
+      "slug": "chicken-hakka-noodles",
+      "name": "Chicken Hakka Noodles",
+      "categoryId": "noodles",
+      "sourceGroup": "Non-Veg Noodles",
+      "sourcePage": 13,
+      "dietary": "non-veg",
+      "price": 259,
+      "imagePath": "/images/products/noodles/chicken-hakka-noodles.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-veg-fried-rice",
+      "slug": "veg-fried-rice",
+      "name": "Veg Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "veg",
+      "price": 199,
+      "imagePath": "/images/products/fried-rice/veg-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-gobi-fried-rice",
+      "slug": "gobi-fried-rice",
+      "name": "Gobi Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "veg",
+      "price": 219,
+      "imagePath": "/images/products/fried-rice/gobi-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-veg-manchurian-rice",
+      "slug": "veg-manchurian-rice",
+      "name": "Veg Manchurian Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "veg",
+      "price": 229,
+      "imagePath": "/images/products/fried-rice/veg-manchurian-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-schezwan-fried-rice",
+      "slug": "schezwan-fried-rice",
+      "name": "Schezwan Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "veg",
+      "price": 229,
+      "imagePath": "/images/products/fried-rice/schezwan-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-jeera-fried-rice",
+      "slug": "jeera-fried-rice",
+      "name": "Jeera Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "veg",
+      "price": 239,
+      "imagePath": "/images/products/fried-rice/jeera-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-burnt-garlic-fried-rice",
+      "slug": "burnt-garlic-fried-rice",
+      "name": "Burnt Garlic Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "veg",
+      "price": 239,
+      "imagePath": "/images/products/fried-rice/burnt-garlic-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-mushroom-fried-rice",
+      "slug": "mushroom-fried-rice",
+      "name": "Mushroom Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "veg",
+      "price": 249,
+      "imagePath": "/images/products/fried-rice/mushroom-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-corn-fried-rice",
+      "slug": "corn-fried-rice",
+      "name": "Corn Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "veg",
+      "price": 249,
+      "imagePath": "/images/products/fried-rice/corn-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-paneer-fried-rice",
+      "slug": "paneer-fried-rice",
+      "name": "Paneer Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "veg",
+      "price": 259,
+      "imagePath": "/images/products/fried-rice/paneer-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-fried-paneer-rice-bowl",
+      "slug": "fried-paneer-rice-bowl",
+      "name": "Fried Paneer Rice Bowl",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "veg",
+      "price": 269,
+      "imagePath": "/images/products/fried-rice/fried-paneer-rice-bowl.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-veg-kaju-fried-rice",
+      "slug": "veg-kaju-fried-rice",
+      "name": "Veg Kaju Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "veg",
+      "price": 329,
+      "imagePath": "/images/products/fried-rice/veg-kaju-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-cake-roven-special-veg-rice",
+      "slug": "cake-roven-special-veg-rice",
+      "name": "Cake Roven Special Veg Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "veg",
+      "price": 329,
+      "imagePath": "/images/products/fried-rice/cake-roven-special-veg-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-egg-fried-rice",
+      "slug": "egg-fried-rice",
+      "name": "Egg Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Non-Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "egg",
+      "price": 219,
+      "imagePath": "/images/products/fried-rice/egg-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-chicken-fried-rice",
+      "slug": "chicken-fried-rice",
+      "name": "Chicken Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Non-Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "non-veg",
+      "price": 239,
+      "imagePath": "/images/products/fried-rice/chicken-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-schezwan-chicken-fried-rice",
+      "slug": "schezwan-chicken-fried-rice",
+      "name": "Schezwan Chicken Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Non-Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "non-veg",
+      "price": 249,
+      "imagePath": "/images/products/fried-rice/schezwan-chicken-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-burnt-garlic-chicken-fried-rice",
+      "slug": "burnt-garlic-chicken-fried-rice",
+      "name": "Burnt Garlic Chicken Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Non-Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "non-veg",
+      "price": 249,
+      "imagePath": "/images/products/fried-rice/burnt-garlic-chicken-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-chicken-manchurian-fried-rice",
+      "slug": "chicken-manchurian-fried-rice",
+      "name": "Chicken Manchurian Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Non-Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "non-veg",
+      "price": 259,
+      "imagePath": "/images/products/fried-rice/chicken-manchurian-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-chicken-65-fried-rice",
+      "slug": "chicken-65-fried-rice",
+      "name": "Chicken 65 Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Non-Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "non-veg",
+      "price": 289,
+      "imagePath": "/images/products/fried-rice/chicken-65-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-chicken-popcorn-rice-spicy",
+      "slug": "chicken-popcorn-rice-spicy",
+      "name": "Chicken Popcorn Rice (Spicy)",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Non-Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "non-veg",
+      "price": 299,
+      "imagePath": "/images/products/fried-rice/chicken-popcorn-rice-spicy.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-prawns-fried-rice",
+      "slug": "prawns-fried-rice",
+      "name": "Prawns Fried Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Non-Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "non-veg",
+      "price": 369,
+      "imagePath": "/images/products/fried-rice/prawns-fried-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "fried-rice-cake-roven-special-non-veg-rice",
+      "slug": "cake-roven-special-non-veg-rice",
+      "name": "Cake Roven Special Non-Veg Rice",
+      "categoryId": "fried-rice",
+      "sourceGroup": "Non-Veg Fried Rice",
+      "sourcePage": 14,
+      "dietary": "non-veg",
+      "price": 379,
+      "imagePath": "/images/products/fried-rice/cake-roven-special-non-veg-rice.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-vanilla-wow",
+      "slug": "vanilla-wow",
+      "name": "Vanilla Wow",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 189,
+      "imagePath": "/images/products/shakes/vanilla-wow.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-strawberry",
+      "slug": "strawberry",
+      "name": "Strawberry",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 189,
+      "imagePath": "/images/products/shakes/strawberry.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-melty-chocolate",
+      "slug": "melty-chocolate",
+      "name": "Melty Chocolate",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 199,
+      "imagePath": "/images/products/shakes/melty-chocolate.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-masti-mango",
+      "slug": "masti-mango",
+      "name": "Masti Mango",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 199,
+      "imagePath": "/images/products/shakes/masti-mango.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-black-currant-blast",
+      "slug": "black-currant-blast",
+      "name": "Black Currant Blast",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 199,
+      "imagePath": "/images/products/shakes/black-currant-blast.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-blueberry-breeze",
+      "slug": "blueberry-breeze",
+      "name": "Blueberry Breeze",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 199,
+      "imagePath": "/images/products/shakes/blueberry-breeze.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-crunchy-butterscotch",
+      "slug": "crunchy-butterscotch",
+      "name": "Crunchy Butterscotch",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 199,
+      "imagePath": "/images/products/shakes/crunchy-butterscotch.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-american-dry-fruits",
+      "slug": "american-dry-fruits",
+      "name": "American Dry Fruits",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 199,
+      "imagePath": "/images/products/shakes/american-dry-fruits.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-caramel-nuts",
+      "slug": "caramel-nuts",
+      "name": "Caramel Nuts",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 199,
+      "imagePath": "/images/products/shakes/caramel-nuts.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-dry-fruits-shake",
+      "slug": "dry-fruits-shake",
+      "name": "Dry Fruits Shake",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 229,
+      "imagePath": "/images/products/shakes/dry-fruits-shake.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-killing-kitkat",
+      "slug": "killing-kitkat",
+      "name": "Killing KitKat",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 259,
+      "imagePath": "/images/products/shakes/killing-kitkat.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-oreo-wonder",
+      "slug": "oreo-wonder",
+      "name": "Oreo Wonder",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 259,
+      "imagePath": "/images/products/shakes/oreo-wonder.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-ferrero-rocher",
+      "slug": "ferrero-rocher",
+      "name": "Ferrero Rocher",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 289,
+      "imagePath": "/images/products/shakes/ferrero-rocher.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-brownie-shake",
+      "slug": "brownie-shake",
+      "name": "Brownie Shake",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 289,
+      "imagePath": "/images/products/shakes/brownie-shake.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-red-velvet-shake",
+      "slug": "red-velvet-shake",
+      "name": "Red Velvet Shake",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 289,
+      "imagePath": "/images/products/shakes/red-velvet-shake.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-fantasy-shake",
+      "slug": "fantasy-shake",
+      "name": "Fantasy Shake",
+      "categoryId": "shakes",
+      "sourceGroup": "Shakes",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 289,
+      "imagePath": "/images/products/shakes/fantasy-shake.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-virgin-mojito",
+      "slug": "virgin-mojito",
+      "name": "Virgin Mojito",
+      "categoryId": "shakes",
+      "sourceGroup": "Mojito",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 169,
+      "imagePath": "/images/products/shakes/virgin-mojito.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-blood-orange",
+      "slug": "blood-orange",
+      "name": "Blood Orange",
+      "categoryId": "shakes",
+      "sourceGroup": "Mojito",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 179,
+      "imagePath": "/images/products/shakes/blood-orange.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-lovely-lychee",
+      "slug": "lovely-lychee",
+      "name": "Lovely Lychee",
+      "categoryId": "shakes",
+      "sourceGroup": "Mojito",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 189,
+      "imagePath": "/images/products/shakes/lovely-lychee.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-bubblegum",
+      "slug": "bubblegum",
+      "name": "Bubblegum",
+      "categoryId": "shakes",
+      "sourceGroup": "Mojito",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 189,
+      "imagePath": "/images/products/shakes/bubblegum.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-raspberry",
+      "slug": "raspberry",
+      "name": "Raspberry",
+      "categoryId": "shakes",
+      "sourceGroup": "Mojito",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 189,
+      "imagePath": "/images/products/shakes/raspberry.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "shakes-cranberry",
+      "slug": "cranberry",
+      "name": "Cranberry",
+      "categoryId": "shakes",
+      "sourceGroup": "Mojito",
+      "sourcePage": 15,
+      "dietary": null,
+      "price": 189,
+      "imagePath": "/images/products/shakes/cranberry.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "beverages-blue-ocean",
+      "slug": "blue-ocean",
+      "name": "Blue Ocean",
+      "categoryId": "beverages",
+      "sourceGroup": "Lemonades",
+      "sourcePage": 16,
+      "dietary": null,
+      "price": 179,
+      "imagePath": "/images/products/beverages/blue-ocean.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "beverages-red-angel",
+      "slug": "red-angel",
+      "name": "Red Angel",
+      "categoryId": "beverages",
+      "sourceGroup": "Lemonades",
+      "sourcePage": 16,
+      "dietary": null,
+      "price": 189,
+      "imagePath": "/images/products/beverages/red-angel.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "beverages-watermelon",
+      "slug": "watermelon",
+      "name": "Watermelon",
+      "categoryId": "beverages",
+      "sourceGroup": "Lemonades",
+      "sourcePage": 16,
+      "dietary": null,
+      "price": 189,
+      "imagePath": "/images/products/beverages/watermelon.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "beverages-green-apple",
+      "slug": "green-apple",
+      "name": "Green Apple",
+      "categoryId": "beverages",
+      "sourceGroup": "Lemonades",
+      "sourcePage": 16,
+      "dietary": null,
+      "price": 189,
+      "imagePath": "/images/products/beverages/green-apple.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "beverages-mango",
+      "slug": "mango",
+      "name": "Mango",
+      "categoryId": "beverages",
+      "sourceGroup": "Lemonades",
+      "sourcePage": 16,
+      "dietary": null,
+      "price": 189,
+      "imagePath": "/images/products/beverages/mango.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "beverages-black-panda",
+      "slug": "black-panda",
+      "name": "Black Panda",
+      "categoryId": "beverages",
+      "sourceGroup": "Coolers",
+      "sourcePage": 16,
+      "dietary": null,
+      "price": 250,
+      "imagePath": "/images/products/beverages/black-panda.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "beverages-red-bull-cooler",
+      "slug": "red-bull-cooler",
+      "name": "Red Bull Cooler",
+      "categoryId": "beverages",
+      "sourceGroup": "Coolers",
+      "sourcePage": 16,
+      "dietary": null,
+      "price": 250,
+      "imagePath": "/images/products/beverages/red-bull-cooler.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "beverages-green-apple-red-bull",
+      "slug": "green-apple-red-bull",
+      "name": "Green Apple Red Bull",
+      "categoryId": "beverages",
+      "sourceGroup": "Coolers",
+      "sourcePage": 16,
+      "dietary": null,
+      "price": 269,
+      "imagePath": "/images/products/beverages/green-apple-red-bull.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "beverages-watermelon-red-bull",
+      "slug": "watermelon-red-bull",
+      "name": "Watermelon Red Bull",
+      "categoryId": "beverages",
+      "sourceGroup": "Coolers",
+      "sourcePage": 16,
+      "dietary": null,
+      "price": 269,
+      "imagePath": "/images/products/beverages/watermelon-red-bull.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "beverages-strawberry-red-bull",
+      "slug": "strawberry-red-bull",
+      "name": "Strawberry Red Bull",
+      "categoryId": "beverages",
+      "sourceGroup": "Coolers",
+      "sourcePage": 16,
+      "dietary": null,
+      "price": 269,
+      "imagePath": "/images/products/beverages/strawberry-red-bull.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-donuts",
+      "slug": "donuts",
+      "name": "Donuts",
+      "categoryId": "desserts",
+      "sourceGroup": "Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 90,
+      "imagePath": "/images/products/desserts/donuts.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-honey-boat",
+      "slug": "honey-boat",
+      "name": "Honey Boat",
+      "categoryId": "desserts",
+      "sourceGroup": "Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 90,
+      "imagePath": "/images/products/desserts/honey-boat.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-choco-lava",
+      "slug": "choco-lava",
+      "name": "Choco Lava",
+      "categoryId": "desserts",
+      "sourceGroup": "Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 90,
+      "imagePath": "/images/products/desserts/choco-lava.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-rum-ball",
+      "slug": "rum-ball",
+      "name": "Rum Ball",
+      "categoryId": "desserts",
+      "sourceGroup": "Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 90,
+      "imagePath": "/images/products/desserts/rum-ball.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-brownie",
+      "slug": "brownie",
+      "name": "Brownie",
+      "categoryId": "desserts",
+      "sourceGroup": "Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 90,
+      "imagePath": "/images/products/desserts/brownie.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-choco-cupcake",
+      "slug": "choco-cupcake",
+      "name": "Choco Cupcake",
+      "categoryId": "desserts",
+      "sourceGroup": "Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 90,
+      "imagePath": "/images/products/desserts/choco-cupcake.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-red-velvet-cupcake",
+      "slug": "red-velvet-cupcake",
+      "name": "Red Velvet Cupcake",
+      "categoryId": "desserts",
+      "sourceGroup": "Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 90,
+      "imagePath": "/images/products/desserts/red-velvet-cupcake.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-eclair",
+      "slug": "eclair",
+      "name": "Eclair",
+      "categoryId": "desserts",
+      "sourceGroup": "Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 99,
+      "imagePath": "/images/products/desserts/eclair.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-macarons",
+      "slug": "macarons",
+      "name": "Macarons",
+      "categoryId": "desserts",
+      "sourceGroup": "Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 99,
+      "imagePath": "/images/products/desserts/macarons.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-tart",
+      "slug": "tart",
+      "name": "Tart",
+      "categoryId": "desserts",
+      "sourceGroup": "Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 159,
+      "imagePath": "/images/products/desserts/tart.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-apricot-delight",
+      "slug": "apricot-delight",
+      "name": "Apricot Delight",
+      "categoryId": "desserts",
+      "sourceGroup": "Special Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 159,
+      "imagePath": "/images/products/desserts/apricot-delight.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-red-velvet-jar",
+      "slug": "red-velvet-jar",
+      "name": "Red Velvet Jar",
+      "categoryId": "desserts",
+      "sourceGroup": "Special Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 159,
+      "imagePath": "/images/products/desserts/red-velvet-jar.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-chocolate-jar",
+      "slug": "chocolate-jar",
+      "name": "Chocolate Jar",
+      "categoryId": "desserts",
+      "sourceGroup": "Special Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 159,
+      "imagePath": "/images/products/desserts/chocolate-jar.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-gulab-jamun-jar",
+      "slug": "gulab-jamun-jar",
+      "name": "Gulab Jamun Jar",
+      "categoryId": "desserts",
+      "sourceGroup": "Special Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 159,
+      "imagePath": "/images/products/desserts/gulab-jamun-jar.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-rasmalai-jar",
+      "slug": "rasmalai-jar",
+      "name": "Rasmalai Jar",
+      "categoryId": "desserts",
+      "sourceGroup": "Special Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 159,
+      "imagePath": "/images/products/desserts/rasmalai-jar.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-coffee-tiramisu-jar",
+      "slug": "coffee-tiramisu-jar",
+      "name": "Coffee Tiramisu Jar",
+      "categoryId": "desserts",
+      "sourceGroup": "Special Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 199,
+      "imagePath": "/images/products/desserts/coffee-tiramisu-jar.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "desserts-tres-leches",
+      "slug": "tres-leches",
+      "name": "Tres Leches",
+      "categoryId": "desserts",
+      "sourceGroup": "Special Desserts",
+      "sourcePage": 17,
+      "dietary": null,
+      "price": 199,
+      "imagePath": "/images/products/desserts/tres-leches.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-pineapple",
+      "slug": "pineapple",
+      "name": "Pineapple",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 100,
+      "imagePath": "/images/products/pastries/pineapple.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-mango",
+      "slug": "mango",
+      "name": "Mango",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 100,
+      "imagePath": "/images/products/pastries/mango.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-blueberry",
+      "slug": "blueberry",
+      "name": "Blueberry",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 100,
+      "imagePath": "/images/products/pastries/blueberry.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-milky-badham",
+      "slug": "milky-badham",
+      "name": "Milky Badham",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 100,
+      "imagePath": "/images/products/pastries/milky-badham.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-honey-almond",
+      "slug": "honey-almond",
+      "name": "Honey Almond",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 100,
+      "imagePath": "/images/products/pastries/honey-almond.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-black-forest",
+      "slug": "black-forest",
+      "name": "Black Forest",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 100,
+      "imagePath": "/images/products/pastries/black-forest.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-choco-chip",
+      "slug": "choco-chip",
+      "name": "Choco Chip",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 140,
+      "imagePath": "/images/products/pastries/choco-chip.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-choco-nut",
+      "slug": "choco-nut",
+      "name": "Choco Nut",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 140,
+      "imagePath": "/images/products/pastries/choco-nut.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-red-velvet",
+      "slug": "red-velvet",
+      "name": "Red Velvet",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 140,
+      "imagePath": "/images/products/pastries/red-velvet.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-rainbow",
+      "slug": "rainbow",
+      "name": "Rainbow",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 140,
+      "imagePath": "/images/products/pastries/rainbow.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-cheese-cake",
+      "slug": "cheese-cake",
+      "name": "Cheese Cake",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 160,
+      "imagePath": "/images/products/pastries/cheese-cake.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-tart-cake",
+      "slug": "tart-cake",
+      "name": "Tart Cake",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 160,
+      "imagePath": "/images/products/pastries/tart-cake.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-belgium-chocolate",
+      "slug": "belgium-chocolate",
+      "name": "Belgium Chocolate",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 200,
+      "imagePath": "/images/products/pastries/belgium-chocolate.webp",
+      "imageStatus": "not_supplied"
+    },
+    {
+      "id": "pastries-choco-fantasy",
+      "slug": "choco-fantasy",
+      "name": "Choco Fantasy",
+      "categoryId": "pastries",
+      "sourceGroup": "Pastries",
+      "sourcePage": 18,
+      "dietary": null,
+      "price": 200,
+      "imagePath": "/images/products/pastries/choco-fantasy.webp",
+      "imageStatus": "not_supplied"
+    }
+  ],
+  "addOns": [
+    {
+      "id": "half-extra-soup",
+      "name": "Any Soup ½ Extra",
+      "sourcePage": 4,
+      "priceByDietary": {
+        "veg": 39,
+        "non-veg": 49
+      },
+      "appliesToCategory": "soups"
+    }
+  ],
+  "enquiryOnly": [
+    {
+      "id": "custom-cakes",
+      "name": "Customized Cakes",
+      "sourcePage": 2,
+      "price": null
+    },
+    {
+      "id": "biryani",
+      "name": "Party Catering & Biryani",
+      "sourcePage": 20,
+      "minimumGuests": 30,
+      "price": null
+    }
+  ],
+  "offers": {
+    "couponCode": "ROVEN50",
+    "tiers": [
+      {
+        "minimumSubtotal": 399,
+        "discount": 50
+      },
+      {
+        "minimumSubtotal": 1000,
+        "discount": 125
+      }
+    ],
+    "stackable": false,
+    "freeDeliveryMinimumSubtotal": 500,
+    "deliveryBelowThreshold": 100,
+    "thresholdBasis": "food subtotal before discounts",
+    "deliveryForEmptyCart": 0
+  },
+  "loyalty": {
+    "minimumSingleBill": 500,
+    "stampsPerQualifyingBill": 1,
+    "stampsForReward": 12,
+    "rewardValue": 1000,
+    "sourcePage": 19
+  },
+  "business": {
+    "name": "Cake Roven",
+    "tagline": "Bakery & Continental",
+    "established": "2021-01-08",
+    "address": "3, Lakshmipuram Main Rd, Brindavan Gardens, Guntur, Andhra Pradesh 522006, India",
+    "website": "https://www.cakeroven.com",
+    "email": "cakeroven@gmail.com",
+    "phones": [
+      "+919985895175"
+    ],
+    "sourcePages": [
+      1,
+      3,
+      20,
+      21
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Download } from "lucide-react";
+
+interface InstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
+}
+
+export function PwaInstallButton() {
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [iosSafari, setIosSafari] = useState(false);
+  const [installed, setInstalled] = useState(false);
+
+  useEffect(() => {
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (standalone) { setInstalled(true); return; }
+    const agent = navigator.userAgent;
+    setIosSafari(/iPhone|iPad|iPod/i.test(agent) && /Safari/i.test(agent) && !/(CriOS|FxiOS|EdgiOS)/i.test(agent));
+    const capture = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    const markInstalled = () => { setInstalled(true); setInstallPrompt(null); };
+    window.addEventListener("beforeinstallprompt", capture);
+    window.addEventListener("appinstalled", markInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", capture);
+      window.removeEventListener("appinstalled", markInstalled);
+    };
+  }, []);
+
+  if (installed) return null;
+  if (iosSafari) return <p className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[10px] leading-4 text-[#d6c8bd]">To add Cake Roven on iPhone, tap Share in Safari, then choose Add to Home Screen.</p>;
+  if (!installPrompt) return null;
+
+  return <button type="button" onClick={async () => { const prompt = installPrompt; setInstallPrompt(null); await prompt.prompt(); await prompt.userChoice; }} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-3 text-[11px] font-medium text-[#f6ede3] transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f1dfbd]"><Download className="h-3.5 w-3.5 text-[#d79689]" />Install Cake Roven</button>;
+}

@@ -1,0 +1,4 @@
+{
+  "extends": ["next/core-web-vitals"],
+  "ignorePatterns": [".next/**", ".next-*/*", "node_modules/**", "playwright-report/**", "test-results/**"]
+}

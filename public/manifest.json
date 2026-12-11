@@ -1,0 +1,19 @@
+{
+  "name": "Cake Roven — Artisan Café & Bakehouse",
+  "short_name": "Cake Roven",
+  "description": "Order handcrafted artisan coffee, sourdough pizzas, gourmet smash burgers and bakehouse desserts.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#2B1D14",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "categories": ["food", "lifestyle", "shopping"]
+}
