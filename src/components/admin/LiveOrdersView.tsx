@@ -18,12 +18,20 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
+function parseDatabaseJson<T>(value: unknown, fallback: T): T {
+  if (value == null) return fallback;
+  if (typeof value === "object") return value as T;
+  if (typeof value !== "string") return fallback;
+  try { return JSON.parse(value) as T; } catch { return fallback; }
+}
+
 function mapDatabaseOrder(row: Record<string, unknown>): Order {
-  const rawItems = Array.isArray(row.items) ? row.items as Array<Record<string, unknown>> : [];
+  const rawItems = parseDatabaseJson<Array<Record<string, unknown>>>(row.items, []);
+  const deliveryAddress = parseDatabaseJson<Order["customer"]["deliveryAddress"] | undefined>(row.delivery_address, undefined);
   return {
     id: String(row.id), orderNumber: String(row.order_number), createdAt: String(row.created_at), status: String(row.status) as OrderStatus,
     orderType: String(row.order_type) as Order["orderType"],
-    customer: { name: String(row.customer_name || "Customer"), phone: String(row.customer_phone || ""), email: row.customer_email ? String(row.customer_email) : undefined, deliveryAddress: row.delivery_address ? JSON.parse(String(row.delivery_address)) : undefined },
+    customer: { name: String(row.customer_name || "Customer"), phone: String(row.customer_phone || ""), email: row.customer_email ? String(row.customer_email) : undefined, deliveryAddress },
     items: rawItems.map((item) => ({ cartItemId: String(item.id), quantity: Number(item.quantity), itemTotal: Number(item.itemTotalPaise || 0) / 100, menuItem: { id: String(item.menuItemId), name: String(item.name), price: Number(item.unitPricePaise || 0) / 100, image: "/images/products/temporary-placeholder.svg", description: "", slug: String(item.menuItemId), categoryId: "cakes", dietary: null, customizationGroups: [] } as never, selectedCustomizations: [], selectedSize: undefined, specialInstructions: item.specialInstructions ? String(item.specialInstructions) : undefined })),
     subtotal: Number(row.subtotal_paise || 0) / 100, deliveryFee: Number(row.delivery_fee_paise || 0) / 100, packagingFee: Number(row.packaging_fee_paise || 0) / 100, tax: Number(row.tax_paise || 0) / 100, discount: Number(row.discount_paise || 0) / 100, deliveryTip: Number(row.delivery_tip_paise || 0) / 100, couponCode: row.coupon_code ? String(row.coupon_code) : undefined, total: Number(row.total_paise || 0) / 100, specialInstructions: row.special_instructions ? String(row.special_instructions) : undefined, paymentMethod: String(row.payment_method) as Order["paymentMethod"], estimatedDeliveryTime: String(row.estimated_delivery_time || "Pending"), rejectionReason: row.rejection_reason ? String(row.rejection_reason) : undefined,
   };
@@ -38,7 +46,7 @@ export function LiveOrdersView() {
   useEffect(() => {
     const token = window.localStorage.getItem("cr_adminToken");
     if (!token) return;
-    const load = () => fetch("/api/admin/orders", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }).then(async (response) => { if (!response.ok) throw new Error("Unable to load production orders."); const data = await response.json() as { orders?: Array<Record<string, unknown>> }; setServerOrders((data.orders || []).map(mapDatabaseOrder)); }).catch(() => undefined);
+    const load = () => fetch("/api/admin/orders", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }).then(async (response) => { if (!response.ok) throw new Error(`Unable to load production orders (${response.status}).`); const data = await response.json() as { orders?: Array<Record<string, unknown>> }; setServerOrders((data.orders || []).map(mapDatabaseOrder)); }).catch((error) => { console.error("Production orders could not be loaded", error); setServerOrders([]); });
     void load();
     const timer = window.setInterval(() => void load(), 10000);
     return () => window.clearInterval(timer);
@@ -152,8 +160,12 @@ export function LiveOrdersView() {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-dashed border-[#e7cdd1] bg-[#fffafb] p-2.5 text-[10px] text-[#846b65]">
-                  Customer contact and delivery details are hidden in this demo workspace.
+                <div className="rounded-xl border border-[#e7cdd1] bg-[#fffafb] p-3 text-[10px] text-[#846b65]">
+                  <p className="font-bold uppercase tracking-wider text-[#9A7B4F]">Customer &amp; delivery</p>
+                  <p className="mt-1 font-semibold text-[#2B1D14]">{order.customer.name} · {order.customer.phone}</p>
+                  {order.customer.email && <p className="mt-0.5 break-all">{order.customer.email}</p>}
+                  {order.orderType === "delivery" && order.customer.deliveryAddress && <p className="mt-1 leading-4">{order.customer.deliveryAddress.flat}, {order.customer.deliveryAddress.street}{order.customer.deliveryAddress.landmark ? `, ${order.customer.deliveryAddress.landmark}` : ""}, {order.customer.deliveryAddress.city} - {order.customer.deliveryAddress.pincode}</p>}
+                  {order.customer.deliveryAddress?.latitude != null && order.customer.deliveryAddress.longitude != null && <a className="mt-1 inline-block font-semibold text-[#a24d59] underline" href={`https://www.google.com/maps?q=${order.customer.deliveryAddress.latitude},${order.customer.deliveryAddress.longitude}`} target="_blank" rel="noreferrer">Open pinned location</a>}
                 </div>
 
                 {/* Items in Order */}
