@@ -26,24 +26,29 @@ export async function POST(request: Request) {
   const pool = getDbPool();
   const connection = await pool.getConnection();
   let transactionStarted = false;
+  let queryStep = "begin transaction";
   try {
     await connection.beginTransaction();
     transactionStarted = true;
     const customerId = crypto.randomUUID();
+    queryStep = "save customer";
     await connection.query(
       `INSERT INTO customers (id, name, phone, email) VALUES (?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE name = ?, email = ?`,
       [customerId, name, phone, text(customer.email) || null, name, text(customer.email) || null],
     );
+    queryStep = "find customer";
     const [customerRows] = await connection.query("SELECT id FROM customers WHERE phone = ? LIMIT 1", [phone]);
     const savedCustomerId = (customerRows as Array<{ id: string }>)[0]?.id || customerId;
     if (orderType === "delivery" && address) {
+      queryStep = "save customer address";
       await connection.query(
         `INSERT INTO customer_addresses (id, customer_id, tag, flat, street, landmark, city, pincode, latitude, longitude, location_source, is_default)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE)`,
         [crypto.randomUUID(), savedCustomerId, ["Home", "Work", "Friends", "Other"].includes(text(address.tag)) ? text(address.tag) : "Home", text(address.flat), text(address.street), text(address.landmark) || null, text(address.city), text(address.pincode), address.latitude ?? null, address.longitude ?? null, text(address.locationSource) || null],
       );
     }
+    queryStep = "save order";
     await connection.query(
       `INSERT INTO orders (id, order_number, customer_id, status, order_type, customer_name, customer_phone, customer_email, delivery_address, subtotal_paise, delivery_fee_paise, packaging_fee_paise, tax_paise, discount_paise, delivery_tip_paise, coupon_code, total_paise, special_instructions, payment_method, payment_status, estimated_delivery_time)
        VALUES (?, ?, ?, 'placed', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)` ,
@@ -51,12 +56,15 @@ export async function POST(request: Request) {
     );
     for (const item of items) {
       const menuItem = (item.menuItem && typeof item.menuItem === "object" ? item.menuItem : {}) as Record<string, unknown>;
+      queryStep = "save order item";
       await connection.query(
         `INSERT INTO order_items (order_id, menu_item_id, item_name, unit_price_paise, quantity, selected_size, selected_customizations, special_instructions, item_total_paise) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [orderId, text(menuItem.id) || "unknown", text(menuItem.name) || "Menu item", money(menuItem.price), Math.max(1, Number(item.quantity) || 1), item.selectedSize ? JSON.stringify(item.selectedSize) : null, item.selectedCustomizations ? JSON.stringify(item.selectedCustomizations) : null, text(item.specialInstructions) || null, money(item.itemTotal)],
       );
     }
+    queryStep = "save order status history";
     await connection.query("INSERT INTO order_status_history (order_id, status, note) VALUES (?, 'placed', 'Order received from website')", [orderId]);
+    queryStep = "commit transaction";
     await connection.commit();
     return NextResponse.json({ ok: true, orderId, orderNumber }, { status: 201 });
   } catch (error) {
@@ -65,6 +73,7 @@ export async function POST(request: Request) {
     const errorId = `order_${Date.now().toString(36)}`;
     console.error("Order creation failed", {
       errorId,
+      queryStep,
       code: databaseError.code,
       errno: databaseError.errno,
       message: databaseError.message,
