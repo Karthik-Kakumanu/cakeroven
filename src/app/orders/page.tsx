@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useOrderStore } from "@/store/order-store";
 import { useCartStore } from "@/store/cart-store";
@@ -12,8 +12,34 @@ import { Clock, ShoppingBag, ArrowRight } from "lucide-react";
 export default function OrdersPage() {
   const { orders, activeTrackingId, setActiveTrackingId } = useOrderStore();
   const { addItem, setCartDrawerOpen } = useCartStore();
+  const [liveOrders, setLiveOrders] = useState<Order[] | null>(null);
 
-  const activeOrder = orders.find((o) => o.id === activeTrackingId) || orders[0];
+  useEffect(() => {
+    if (!orders.length) return;
+    let cancelled = false;
+    const refresh = async () => {
+      const phone = orders[0]?.customer.phone.replace(/\D/g, "").slice(-10);
+      if (!phone) return;
+      try {
+        const ids = orders.map((order) => order.id).join(",");
+        const response = await fetch(`/api/orders?ids=${encodeURIComponent(ids)}&phone=${encodeURIComponent(phone)}`, { cache: "no-store" });
+        if (!response.ok) return;
+        const data = (await response.json()) as { orders?: Array<{ id: string; status: Order["status"]; rejection_reason?: string | null; estimated_delivery_time?: string | null }> };
+        const updates = new Map((data.orders || []).map((row) => [row.id, row]));
+        if (!cancelled && updates.size) setLiveOrders(orders.map((order) => {
+          const update = updates.get(order.id);
+          return update ? { ...order, status: update.status, rejectionReason: update.rejection_reason || undefined, estimatedDeliveryTime: update.estimated_delivery_time || order.estimatedDeliveryTime } : order;
+        }));
+      } catch { /* Keep the locally saved order visible if the refresh is temporarily unavailable. */ }
+    };
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 10000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [orders]);
+
+  const visibleOrders = liveOrders ?? orders;
+
+  const activeOrder = visibleOrders.find((o) => o.id === activeTrackingId) || visibleOrders[0];
 
   const handleReorder = (order: Order) => {
     order.items.forEach((item) => {
@@ -39,7 +65,7 @@ export default function OrdersPage() {
         </p>
       </div>
 
-      {orders.length === 0 ? (
+      {visibleOrders.length === 0 ? (
         <div className="bg-white rounded-3xl p-12 text-center border border-[#E8DCB8] shadow-subtle space-y-4">
           <div className="w-20 h-20 rounded-full bg-[#F5EFE6] border-2 border-dashed border-[#D4C29A] flex items-center justify-center text-[#9A7B4F] mx-auto">
             <Clock className="w-9 h-9" />
@@ -77,13 +103,13 @@ export default function OrdersPage() {
           <div className="lg:col-span-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-serif text-lg font-bold text-[#2B1D14]">
-                Order History ({orders.length})
+                Order History ({visibleOrders.length})
               </h3>
               <span className="text-[11px] text-[#9A7B4F]">Click to view details</span>
             </div>
 
             <div className="space-y-2.5 max-h-[750px] overflow-y-auto pr-1">
-              {orders.map((ord) => (
+              {visibleOrders.map((ord) => (
                 <OrderHistoryCard
                   key={ord.id}
                   order={ord}

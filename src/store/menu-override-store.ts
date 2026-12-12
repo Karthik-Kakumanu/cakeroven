@@ -1,46 +1,12 @@
-import { useMemo } from "react";
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import { MENU_ITEMS } from "@/data/cake-roven-menu";
-import type { MenuItem } from "@/types/cafe";
+import { useEffect, useState } from "react";
+import type { CategoryId, MenuItem } from "@/types/cafe";
 
-type MenuEdits = Record<string, Partial<MenuItem>>;
-interface MenuOverrideState {
-  edits: MenuEdits;
-  additions: MenuItem[];
-  saveEdit: (id: string, edit: Partial<MenuItem>) => void;
-  addProduct: (product: MenuItem) => void;
-  resetEdit: (id: string) => void;
+function mapItem(item: Record<string, unknown>): MenuItem {
+  return { id: String(item.id), name: String(item.name), slug: String(item.slug), description: String(item.description || ""), price: Number(item.price_paise || 0) / 100, categoryId: String(item.category_id) as CategoryId, dietary: (item.dietary as MenuItem["dietary"]) || null, image: String(item.image_url || "/images/products/temporary-placeholder.svg"), rating: item.rating ? Number(item.rating) : undefined, reviewCount: Number(item.review_count || 0), prepTimeMinutes: item.prep_time_minutes ? Number(item.prep_time_minutes) : undefined, calories: item.calories ? Number(item.calories) : undefined, isBestseller: Boolean(item.is_bestseller), isRecommended: Boolean(item.is_recommended), isNew: Boolean(item.is_new), isSpicy: Boolean(item.is_spicy), isAvailable: Boolean(item.is_available), customizationGroups: [] };
 }
 
-export const useMenuOverrideStore = create<MenuOverrideState>()(
-  persist(
-    (set) => ({
-      edits: {},
-      additions: [],
-      saveEdit: (id, edit) =>
-        set((state) => ({ edits: { ...state.edits, [id]: { ...state.edits[id], ...edit } } })),
-      addProduct: (product) => set((state) => ({ additions: [product, ...state.additions] })),
-      resetEdit: (id) =>
-        set((state) => {
-          const edits = { ...state.edits };
-          delete edits[id];
-          return { edits };
-        }),
-    }),
-    { name: "cakeroven-menu-demo-edits", version: 1 },
-  ),
-);
-
 export function useMenuCatalog(): MenuItem[] {
-  const edits = useMenuOverrideStore((state) => state.edits);
-  const additions = useMenuOverrideStore((state) => state.additions);
-  return useMemo(() => {
-    const hasEdits = Object.keys(edits).length > 0;
-    if (!hasEdits && additions.length === 0) return MENU_ITEMS;
-    const base = hasEdits
-      ? MENU_ITEMS.map((item) => (edits[item.id] ? { ...item, ...edits[item.id] } : item))
-      : MENU_ITEMS;
-    return additions.length > 0 ? base.concat(additions) : base;
-  }, [edits, additions]);
+  const [items, setItems] = useState<MenuItem[]>([]);
+  useEffect(() => { const controller = new AbortController(); fetch("/api/menu", { signal: controller.signal, cache: "no-store" }).then(async (response) => { if (!response.ok) throw new Error("menu unavailable"); const data = await response.json() as { items?: Array<Record<string, unknown>> }; setItems((data.items || []).map(mapItem)); }).catch(() => undefined); return () => controller.abort(); }, []);
+  return items;
 }

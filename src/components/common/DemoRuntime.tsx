@@ -42,8 +42,6 @@ export function DemoRuntime() {
         void import("@/store/user-store").then((m) => m.useUserStore.persist.rehydrate());
       } else if (event.key === "cakeroven-demo-settings") {
         void import("@/store/demo-settings-store").then((m) => m.useDemoSettingsStore.persist.rehydrate());
-      } else if (event.key === "cakeroven-menu-demo-edits") {
-        void import("@/store/menu-override-store").then((m) => m.useMenuOverrideStore.persist.rehydrate());
       }
     };
     window.addEventListener("storage", onStorage);

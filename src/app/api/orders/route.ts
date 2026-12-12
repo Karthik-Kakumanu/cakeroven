@@ -7,6 +7,24 @@ export const dynamic = "force-dynamic";
 function text(value: unknown) { return typeof value === "string" ? value.trim() : ""; }
 function money(value: unknown) { return Number.isFinite(Number(value)) ? Math.max(0, Math.round(Number(value) * 100)) : 0; }
 
+const orderSelect = `SELECT o.*, COALESCE(JSON_ARRAYAGG(JSON_OBJECT('id', oi.id, 'menuItemId', oi.menu_item_id, 'name', oi.item_name, 'unitPricePaise', oi.unit_price_paise, 'quantity', oi.quantity, 'selectedSize', oi.selected_size, 'selectedCustomizations', oi.selected_customizations, 'specialInstructions', oi.special_instructions, 'itemTotalPaise', oi.item_total_paise)), JSON_ARRAY()) AS items FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id`;
+
+export async function GET(request: Request) {
+  const params = new URL(request.url).searchParams;
+  const ids = (params.get("ids") || "").split(",").map((id) => id.trim()).filter((id) => /^[0-9a-f-]{20,}$/i.test(id)).slice(0, 50);
+  const phone = (params.get("phone") || "").replace(/\D/g, "").slice(-10);
+  if (!ids.length || phone.length !== 10) return NextResponse.json({ orders: [] });
+  try {
+    const pool = getDbPool();
+    const placeholders = ids.map(() => "?").join(", ");
+    const [rows] = await pool.query(`${orderSelect} WHERE o.id IN (${placeholders}) AND o.customer_phone = ? GROUP BY o.id ORDER BY o.created_at DESC`, [...ids, phone]);
+    return NextResponse.json({ orders: rows }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    console.error("Customer orders GET failed", error);
+    return NextResponse.json({ message: "Unable to refresh order status." }, { status: 500 });
+  }
+}
+
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null) as Record<string, unknown> | null;
   if (!body) return NextResponse.json({ message: "Invalid order payload." }, { status: 400 });

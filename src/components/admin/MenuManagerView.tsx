@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { CATEGORIES } from "@/data/cake-roven-menu";
-import { useMenuCatalog, useMenuOverrideStore } from "@/store/menu-override-store";
 import { useCafeStore } from "@/store/cafe-store";
 import { formatINR } from "@/lib/utils";
 import { VegBadge } from "@/components/common/VegBadge";
@@ -13,13 +12,10 @@ import type { CategoryId, MenuItem } from "@/types/cafe";
 
 export function MenuManagerView() {
   const { isItemInStock, toggleItemStock } = useCafeStore();
-  const localMenuItems = useMenuCatalog();
   const [serverItems, setServerItems] = useState<MenuItem[]>([]);
   const [serverLoaded, setServerLoaded] = useState(false);
   const [saveError, setSaveError] = useState("");
-  const menuItems = serverLoaded ? serverItems : localMenuItems;
-  const saveEdit = useMenuOverrideStore((state) => state.saveEdit);
-  const addProduct = useMenuOverrideStore((state) => state.addProduct);
+  const menuItems = serverItems;
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCat, setSelectedCat] = useState<string>("all");
   const [page, setPage] = useState(1);
@@ -44,7 +40,7 @@ export function MenuManagerView() {
 
   useEffect(() => {
     const token = window.localStorage.getItem("cr_adminToken");
-    if (!token) return;
+    if (!token) { setSaveError("Admin session expired. Please sign in again."); return; }
     fetch("/api/admin/menu", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("Unable to load the main website catalog.");
@@ -94,20 +90,15 @@ export function MenuManagerView() {
       const token = window.localStorage.getItem("cr_adminToken");
       const endpoint = editingItem ? `/api/admin/menu/${encodeURIComponent(editingItem.id)}` : "/api/admin/menu";
       const response = await fetch(endpoint, { method: editingItem ? "PATCH" : "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` }, body: JSON.stringify({ id: editingItem?.id, name: draft.name.trim(), description: draft.description.trim(), pricePaise: Math.round(price * 100), categoryId: draft.categoryId, imageUrl: draft.image.trim() || "/images/products/temporary-placeholder.svg", isAvailable: true }) });
-      if (!response.ok) { const data = await response.json().catch(() => ({})); setSaveError(data.message || "Unable to save the menu item."); return; }
-      const updated = editingItem ? { ...editingItem, name: draft.name.trim(), description: draft.description.trim(), price, categoryId: draft.categoryId, slug, image: draft.image.trim() || "/images/products/temporary-placeholder.svg" } : { id: `menu-${Date.now()}`, name: draft.name.trim(), description: draft.description.trim(), price, categoryId: draft.categoryId, slug, dietary: null, image: draft.image.trim() || "/images/products/temporary-placeholder.svg", isAvailable: true, customizationGroups: [] };
+      const data = await response.json().catch(() => ({})) as { id?: string; message?: string };
+      if (!response.ok) { setSaveError(data.message || "Unable to save the menu item."); return; }
+      const updated = editingItem ? { ...editingItem, name: draft.name.trim(), description: draft.description.trim(), price, categoryId: draft.categoryId, slug, image: draft.image.trim() || "/images/products/temporary-placeholder.svg" } : { id: data.id || `menu-${Date.now()}`, name: draft.name.trim(), description: draft.description.trim(), price, categoryId: draft.categoryId, slug, dietary: null, image: draft.image.trim() || "/images/products/temporary-placeholder.svg", isAvailable: true, customizationGroups: [] };
       setServerItems((items) => editingItem ? items.map((item) => item.id === editingItem.id ? updated : item) : [updated, ...items]);
       setEditingItem(null);
       setShowAddProduct(false);
       return;
     }
-    if (editingItem) {
-      saveEdit(editingItem.id, { name: draft.name.trim(), description: draft.description.trim(), price, categoryId: draft.categoryId, slug, image: draft.image.trim() || editingItem.image });
-    } else {
-      const id = `demo-${Date.now()}`;
-      addProduct({ id, name: draft.name.trim(), slug, description: draft.description.trim(), price, categoryId: draft.categoryId, dietary: null, image: "/images/products/temporary-placeholder.svg", imageIsPlaceholder: true, isAvailable: true, customizationGroups: [] });
-      setShowAddProduct(false);
-    }
+    setSaveError("The production catalog is still loading. Please try again.");
   };
 
   const uploadProductImage = async (file: File) => {

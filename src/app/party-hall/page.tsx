@@ -56,8 +56,10 @@ export default function PartyHallPage() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [message, setMessage] = useState("");
 
-  const openWhatsAppDraft = (event: FormEvent<HTMLFormElement>) => {
+  const openWhatsAppDraft = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const response = await fetch("/api/enquiries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "party", name: customerName, phone: customerPhone, occasion: eventType, eventDate, guestCount, message: `${includeCake ? "Cake requested. " : ""}${message}` }) });
+    if (!response.ok) { window.alert("We could not save your enquiry. Please try again."); return; }
     const text = [
       "Hello Cake Roven, I would like to enquire about a celebration.",
       `Name: ${customerName.trim()}`,

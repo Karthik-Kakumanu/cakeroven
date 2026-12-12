@@ -39,7 +39,9 @@ export function CustomCakeOrderModal({ cake, onClose }: CustomCakeOrderModalProp
 
   if (!cake) return null;
 
-  const handleWhatsAppInquiry = () => {
+  const handleWhatsAppInquiry = async () => {
+    const response = await fetch("/api/enquiries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "cake", name: customerName, phone: customerPhone, occasion: cake.category, eventDate: deliveryDate, servings: Math.round(weightKg * 8), message: `Design: ${cake.name}; Weight: ${weightKg} kg; Flavour: ${selectedFlavor}; ${isEggless ? "Eggless" : "Regular"}; Cake message: ${cakeMessage}; Slot: ${deliverySlot}; Notes: ${specialInstructions}` }) });
+    if (!response.ok) { window.alert("We could not save your enquiry. Please try again."); return; }
     const text = `*New Cake Roven Custom Cake Inquiry* 🎂
 • *Design:* ${cake.name} (${cake.category.toUpperCase()})
 • *Weight:* ${weightKg} kg
