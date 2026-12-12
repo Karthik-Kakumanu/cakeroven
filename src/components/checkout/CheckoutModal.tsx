@@ -202,8 +202,8 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newOrder),
       });
-      const data = (await response.json().catch(() => ({}))) as { message?: string };
-      if (!response.ok) throw new Error(data.message || "Unable to place your order.");
+      const data = (await response.json().catch(() => ({}))) as { message?: string; errorId?: string };
+      if (!response.ok) throw new Error(`${data.message || "Unable to place your order."}${data.errorId ? ` Reference: ${data.errorId}` : ""}`);
       placeOrder(newOrder);
     } catch (error) {
       setIsSubmitting(false);

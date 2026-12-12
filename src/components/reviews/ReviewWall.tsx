@@ -19,7 +19,7 @@ export function ReviewWall({ reviews = FEATURED_REVIEWS, showHeader = true, show
         <span className="text-[11px] font-bold text-[#765638]">{GOOGLE_RATING_SNAPSHOT.toFixed(1)} Google rating</span>
         <span className="text-[10px] text-[#9b806a]">({GOOGLE_RATING_COUNT_SNAPSHOT.toLocaleString()} ratings)</span>
       </div>}
-      <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 items-stretch gap-2.5 sm:gap-4 lg:grid-cols-4">
         {reviews.map((review, index) => <ReviewCard key={review.id} review={review} index={index} />)}
       </div>
       {showActions && <div className="mt-7 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row sm:items-center sm:gap-3">

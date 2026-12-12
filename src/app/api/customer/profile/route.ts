@@ -18,8 +18,8 @@ export async function POST(request: Request) {
     const id = crypto.randomUUID();
     await pool.query(
       `INSERT INTO customers (id, name, phone, email) VALUES (?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE name = VALUES(name), email = VALUES(email)`,
-      [id, name, phone, email],
+       ON DUPLICATE KEY UPDATE name = ?, email = ?`,
+      [id, name, phone, email, name, email],
     );
     const [customerRows] = await pool.query("SELECT id FROM customers WHERE phone = ? LIMIT 1", [phone]);
     const customerId = (customerRows as Array<{ id: string }>)[0]?.id;
@@ -37,8 +37,8 @@ export async function POST(request: Request) {
       await pool.query(
         `INSERT INTO customer_addresses (id, customer_id, tag, flat, street, landmark, city, pincode, latitude, longitude, accuracy_meters, location_source, is_default)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE customer_id = VALUES(customer_id), tag = VALUES(tag), flat = VALUES(flat), street = VALUES(street), landmark = VALUES(landmark), city = VALUES(city), pincode = VALUES(pincode), latitude = VALUES(latitude), longitude = VALUES(longitude), accuracy_meters = VALUES(accuracy_meters), location_source = VALUES(location_source), is_default = VALUES(is_default)`,
-        [addressId, customerId, ["Home", "Work", "Friends", "Other"].includes(asText(address.tag)) ? asText(address.tag) : "Home", flat, street, asText(address.landmark) || null, city, pincode, address.latitude ?? null, address.longitude ?? null, address.accuracyMeters ?? null, address.locationSource ?? null, Boolean(address.isDefault)],
+         ON DUPLICATE KEY UPDATE customer_id = ?, tag = ?, flat = ?, street = ?, landmark = ?, city = ?, pincode = ?, latitude = ?, longitude = ?, accuracy_meters = ?, location_source = ?, is_default = ?`,
+        [addressId, customerId, ["Home", "Work", "Friends", "Other"].includes(asText(address.tag)) ? asText(address.tag) : "Home", flat, street, asText(address.landmark) || null, city, pincode, address.latitude ?? null, address.longitude ?? null, address.accuracyMeters ?? null, address.locationSource ?? null, Boolean(address.isDefault), customerId, ["Home", "Work", "Friends", "Other"].includes(asText(address.tag)) ? asText(address.tag) : "Home", flat, street, asText(address.landmark) || null, city, pincode, address.latitude ?? null, address.longitude ?? null, address.accuracyMeters ?? null, address.locationSource ?? null, Boolean(address.isDefault)],
       );
     }
     return NextResponse.json({ customerId, savedAddresses: addresses.length });

@@ -25,13 +25,15 @@ export async function POST(request: Request) {
 
   const pool = getDbPool();
   const connection = await pool.getConnection();
+  let transactionStarted = false;
   try {
     await connection.beginTransaction();
+    transactionStarted = true;
     const customerId = crypto.randomUUID();
     await connection.query(
       `INSERT INTO customers (id, name, phone, email) VALUES (?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE name = VALUES(name), email = VALUES(email)`,
-      [customerId, name, phone, text(customer.email) || null],
+       ON DUPLICATE KEY UPDATE name = ?, email = ?`,
+      [customerId, name, phone, text(customer.email) || null, name, text(customer.email) || null],
     );
     const [customerRows] = await connection.query("SELECT id FROM customers WHERE phone = ? LIMIT 1", [phone]);
     const savedCustomerId = (customerRows as Array<{ id: string }>)[0]?.id || customerId;
@@ -58,8 +60,16 @@ export async function POST(request: Request) {
     await connection.commit();
     return NextResponse.json({ ok: true, orderId, orderNumber }, { status: 201 });
   } catch (error) {
-    await connection.rollback();
-    console.error("Order creation failed", error);
-    return NextResponse.json({ message: "Unable to save the order. Please try again." }, { status: 500 });
+    if (transactionStarted) await connection.rollback();
+    const databaseError = error as { code?: string; errno?: number; sqlMessage?: string; message?: string };
+    const errorId = `order_${Date.now().toString(36)}`;
+    console.error("Order creation failed", {
+      errorId,
+      code: databaseError.code,
+      errno: databaseError.errno,
+      message: databaseError.message,
+      sqlMessage: databaseError.sqlMessage,
+    });
+    return NextResponse.json({ message: "Unable to save the order. Please try again.", errorId }, { status: 500 });
   } finally { connection.release(); }
 }
