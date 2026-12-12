@@ -247,6 +247,7 @@ export function GoogleMapLocationPicker({
       addressDetails.pincode
     );
   }, [coords, addressDetails.city, addressDetails.pincode]);
+  const canSaveAddress = hasCustomerPin && hasCompleteAddress && deliveryEligibility.isDeliverable;
   const deliveryStatusMessage = !hasCustomerPin
     ? "Set a customer pin with GPS, address search, or the interactive map before saving."
     : isOutsideRadius
@@ -516,6 +517,13 @@ export function GoogleMapLocationPicker({
       return;
     }
 
+    if (isOutsideRadius || !deliveryEligibility.isDeliverable) {
+      setStatusMessage(
+        `This address cannot be delivered to because it is outside Cake Roven's ${MAX_GUNTUR_DELIVERY_RADIUS_KM} km delivery radius.`
+      );
+      return;
+    }
+
     if (
       !addressDetails.flat.trim() ||
       !addressDetails.street.trim() ||
@@ -672,7 +680,7 @@ export function GoogleMapLocationPicker({
       </div>
 
       {/* Interactive map with a draggable customer marker */}
-      <div className="relative h-[290px] sm:h-[360px] flex-none overflow-hidden bg-stone-100">
+      <div className="relative h-[300px] sm:h-[380px] flex-none overflow-hidden border-y border-[#E8DCB8] bg-[#F5EFE6] shadow-[inset_0_1px_0_rgba(255,255,255,.7)]">
         {process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ? <GoogleDeliveryMap
           position={coords}
           storePosition={CAKE_ROVEN_LOCATION}
@@ -700,7 +708,7 @@ export function GoogleMapLocationPicker({
               }`} />
             </div>
             <span className={`text-[11px] font-bold ${isOutsideRadius ? "text-rose-800" : "text-[#2B1D14]"}`}>
-              {distanceKm.toFixed(2)} km straight-line
+              {hasCustomerPin ? `${distanceKm.toFixed(2)} km away` : "Choose a delivery pin"}
             </span>
           </div>
 
@@ -711,7 +719,7 @@ export function GoogleMapLocationPicker({
           }`}>
             <span>
               {!hasCustomerPin
-                ? "Set pin"
+                ? "Pin required"
                 : isOutsideRadius
                   ? `Outside ${MAX_GUNTUR_DELIVERY_RADIUS_KM} km`
                   : "Within radius"}
@@ -720,8 +728,9 @@ export function GoogleMapLocationPicker({
         </div>
       </div>
 
-      <div className="px-3 py-1.5 border-b border-[#E8DCB8] bg-white text-[10px] font-semibold text-[#7A5E38]">
-        Drag the orange pin or tap the map to move it. Use + / − to zoom.
+      <div className="flex items-center justify-between gap-3 border-b border-[#E8DCB8] bg-white px-3 py-2 text-[10px] font-semibold text-[#7A5E38]">
+        <span>Move the orange pin to your doorstep</span>
+        <span className="shrink-0 text-[#A88962]">Dashed ring = 7 km delivery area</span>
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
@@ -731,7 +740,7 @@ export function GoogleMapLocationPicker({
             <circle cx="32" cy="32" r="4" fill="#783C2D" />
           </svg>
           <div className="min-w-0 text-[11px] leading-5 text-[#783C2D]">
-            <strong className="block">{distanceKm.toFixed(2)} km straight-line from Cake Roven</strong>
+            <strong className="block">{hasCustomerPin ? `${distanceKm.toFixed(2)} km from Cake Roven` : "Choose your exact delivery point"}</strong>
             <span>Delivery radius: {MAX_GUNTUR_DELIVERY_RADIUS_KM} km.</span>{" "}
             <span>We currently deliver only within Guntur.</span>
             <span className="block truncate font-mono text-[10px] text-stone-500">
@@ -884,20 +893,26 @@ export function GoogleMapLocationPicker({
         <button
           type="submit"
           form="delivery-address-form"
-          disabled={!hasCustomerPin || !hasCompleteAddress}
+          disabled={!canSaveAddress}
           className={`flex-1 py-2.5 rounded-xl text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-warm transition-all ${
-            hasCustomerPin && hasCompleteAddress
+            canSaveAddress
               ? "bg-[#DD6B20] hover:bg-[#C05621] active:scale-95"
               : "bg-stone-300 cursor-not-allowed opacity-80"
           }`}
         >
-          {hasCustomerPin && hasCompleteAddress ? (
+          {canSaveAddress ? (
             <>
               <Check className="w-4 h-4 stroke-[3]" />
               <span>Save Address</span>
             </>
           ) : (
-            <span>{!hasCustomerPin ? "Set Customer Pin First" : "Complete Address Details"}</span>
+            <span>
+              {!hasCustomerPin
+                ? "Set Customer Pin First"
+                : isOutsideRadius || !deliveryEligibility.isDeliverable
+                  ? `Cannot deliver beyond ${MAX_GUNTUR_DELIVERY_RADIUS_KM} km`
+                  : "Complete Address Details"}
+            </span>
           )}
         </button>
       </div>

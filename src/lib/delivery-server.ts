@@ -1,0 +1,7 @@
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+
+const secret = () => process.env.ADMIN_SESSION_SECRET || "change-this-admin-session-secret";
+export function hashDeliveryPassword(password: string) { const salt = randomBytes(16).toString("hex"); return `${salt}:${scryptSync(password, salt, 64).toString("hex")}`; }
+export function verifyDeliveryPassword(password: string, stored: string) { const [salt, digest] = stored.split(":"); if (!salt || !digest) return false; const actual = scryptSync(password, salt, 64); const expected = Buffer.from(digest, "hex"); return actual.length === expected.length && timingSafeEqual(actual, expected); }
+export function issueDeliveryToken(id: string) { const payload = Buffer.from(JSON.stringify({ id, exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 14 })).toString("base64url"); return `${payload}.${createHmac("sha256", secret()).update(payload).digest("base64url")}`; }
+export function readDeliveryToken(request: Request) { const value = request.headers.get("authorization"); if (!value?.startsWith("Bearer ")) return null; const [payload, signature] = value.slice(7).split("."); if (!payload || !signature) return null; const expected = createHmac("sha256", secret()).update(payload).digest("base64url"); if (signature !== expected) return null; try { const data = JSON.parse(Buffer.from(payload, "base64url").toString()) as { id?: string; exp?: number }; return data.id && data.exp && data.exp > Math.floor(Date.now() / 1000) ? data.id : null; } catch { return null; } }

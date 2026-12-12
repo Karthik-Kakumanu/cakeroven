@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Order, OrderStatus } from "@/types/cafe";
 import { useOrderStore } from "@/store/order-store";
@@ -18,10 +18,32 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
+function mapDatabaseOrder(row: Record<string, unknown>): Order {
+  const rawItems = Array.isArray(row.items) ? row.items as Array<Record<string, unknown>> : [];
+  return {
+    id: String(row.id), orderNumber: String(row.order_number), createdAt: String(row.created_at), status: String(row.status) as OrderStatus,
+    orderType: String(row.order_type) as Order["orderType"],
+    customer: { name: String(row.customer_name || "Customer"), phone: String(row.customer_phone || ""), email: row.customer_email ? String(row.customer_email) : undefined, deliveryAddress: row.delivery_address ? JSON.parse(String(row.delivery_address)) : undefined },
+    items: rawItems.map((item) => ({ cartItemId: String(item.id), quantity: Number(item.quantity), itemTotal: Number(item.itemTotalPaise || 0) / 100, menuItem: { id: String(item.menuItemId), name: String(item.name), price: Number(item.unitPricePaise || 0) / 100, image: "/images/products/temporary-placeholder.svg", description: "", slug: String(item.menuItemId), categoryId: "cakes", dietary: null, customizationGroups: [] } as never, selectedCustomizations: [], selectedSize: undefined, specialInstructions: item.specialInstructions ? String(item.specialInstructions) : undefined })),
+    subtotal: Number(row.subtotal_paise || 0) / 100, deliveryFee: Number(row.delivery_fee_paise || 0) / 100, packagingFee: Number(row.packaging_fee_paise || 0) / 100, tax: Number(row.tax_paise || 0) / 100, discount: Number(row.discount_paise || 0) / 100, deliveryTip: Number(row.delivery_tip_paise || 0) / 100, couponCode: row.coupon_code ? String(row.coupon_code) : undefined, total: Number(row.total_paise || 0) / 100, specialInstructions: row.special_instructions ? String(row.special_instructions) : undefined, paymentMethod: String(row.payment_method) as Order["paymentMethod"], estimatedDeliveryTime: String(row.estimated_delivery_time || "Pending"), rejectionReason: row.rejection_reason ? String(row.rejection_reason) : undefined,
+  };
+}
+
 export function LiveOrdersView() {
-  const { orders, updateOrderStatus } = useOrderStore();
+  const { orders: localOrders, updateOrderStatus } = useOrderStore();
+  const [serverOrders, setServerOrders] = useState<Order[] | null>(null);
   const [rejectOrderId, setRejectOrderId] = useState<string | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
+
+  useEffect(() => {
+    const token = window.localStorage.getItem("cr_adminToken");
+    if (!token) return;
+    const load = () => fetch("/api/admin/orders", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }).then(async (response) => { if (!response.ok) throw new Error("Unable to load production orders."); const data = await response.json() as { orders?: Array<Record<string, unknown>> }; setServerOrders((data.orders || []).map(mapDatabaseOrder)); }).catch(() => undefined);
+    void load();
+    const timer = window.setInterval(() => void load(), 10000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const orders = serverOrders ?? localOrders;
 
   // Filter live / active orders
   const activeOrders = orders.filter(
@@ -37,6 +59,11 @@ export function LiveOrdersView() {
   );
 
   const handleStatusChange = (orderId: string, status: OrderStatus, reason?: string) => {
+    if (serverOrders) {
+      const token = window.localStorage.getItem("cr_adminToken");
+      void fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` }, body: JSON.stringify({ status, rejectionReason: reason }) }).then(() => setServerOrders((current) => current?.map((order) => order.id === orderId ? { ...order, status, rejectionReason: reason } : order) || null));
+      return;
+    }
     updateOrderStatus(orderId, status, reason);
   };
   const confirmReject = () => {
@@ -55,7 +82,7 @@ export function LiveOrdersView() {
             Kitchen Dispatch &amp; Live Orders
           </h2>
           <p className="text-xs text-[#7A5E38]">
-            Local browser order queue. Status changes are demo actions and are not sent to a server.
+            Production order queue from the Hostinger database. Status changes are saved for the kitchen.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -73,7 +100,7 @@ export function LiveOrdersView() {
             Kitchen Queue is Clear
           </h3>
           <p className="text-xs text-[#7A5E38] max-w-sm mx-auto">
-            No pending incoming orders at this moment. You can place demo orders in the customer storefront to test live order processing!
+            No pending incoming orders at this moment.
           </p>
         </div>
       ) : (

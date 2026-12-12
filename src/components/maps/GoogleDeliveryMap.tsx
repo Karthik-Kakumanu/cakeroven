@@ -45,10 +45,20 @@ export function GoogleDeliveryMap({ position, storePosition, hasCustomerPin, onP
     const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
     if (!apiKey || !containerRef.current) return;
     let disposed = false;
+    let resizeObserver: ResizeObserver | null = null;
     void loadGoogleMaps(apiKey).then(() => {
       if (disposed || !containerRef.current) return;
       const google = (window as any).google;
       const map = new google.maps.Map(containerRef.current, { center: position, zoom: 15, mapTypeControl: false, streetViewControl: false, fullscreenControl: false, gestureHandling: "greedy" });
+      const refreshMapSize = () => {
+        if (!disposed) google.maps.event.trigger(map, "resize");
+      };
+      window.requestAnimationFrame(refreshMapSize);
+      window.setTimeout(refreshMapSize, 180);
+      resizeObserver = typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(refreshMapSize)
+        : null;
+      if (resizeObserver && containerRef.current) resizeObserver.observe(containerRef.current);
       const marker = new google.maps.Marker({ map: hasCustomerPin ? map : null, position, draggable: true, title: "Delivery location" });
       new google.maps.Marker({ map, position: storePosition, title: "Cake Roven", clickable: false, icon: { path: google.maps.SymbolPath.CIRCLE, scale: 7, fillColor: "#2B1D14", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 } });
       new google.maps.Circle({ map, center: storePosition, radius: 7000, fillColor: "#DD6B20", fillOpacity: 0.08, strokeColor: "#783C2D", strokeOpacity: 0.7, strokeWeight: 2, clickable: false });
@@ -66,7 +76,12 @@ export function GoogleDeliveryMap({ position, storePosition, hasCustomerPin, onP
       map.addListener("click", (event: any) => { if (!event.latLng) return; marker.setMap(map); marker.setPosition(event.latLng); report(event.latLng.lat(), event.latLng.lng()); });
       mapRef.current = map; markerRef.current = marker;
     }).catch(() => { if (!disposed) errorRef.current("Google Maps could not load. Use the fallback map or enter your address manually."); });
-    return () => { disposed = true; mapRef.current = null; markerRef.current = null; };
+    return () => {
+      disposed = true;
+      resizeObserver?.disconnect();
+      mapRef.current = null;
+      markerRef.current = null;
+    };
   }, []);
 
   useEffect(() => {

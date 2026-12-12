@@ -111,6 +111,35 @@ export const MENU_ITEMS: MenuItem[] = officialMenu.products.map((product) => {
       priceMode: "add-on",
       options: soupOptions,
     });
+
+    customizationGroups.push({
+      id: "spice-level",
+      name: "Spice level",
+      required: true,
+      minSelections: 1,
+      maxSelections: 1,
+      priceMode: "add-on",
+      options: [
+        { id: "less-spicy", name: "Less spicy", price: 0 },
+        { id: "medium-spicy", name: "Medium", price: 0 },
+        { id: "extra-spicy", name: "Extra spicy", price: 0 },
+      ],
+    });
+  }
+
+  if (product.categoryId === "pizza") {
+    customizationGroups.push({
+      id: "pizza-toppings",
+      name: "Add toppings",
+      required: false,
+      maxSelections: 3,
+      priceMode: "add-on",
+      options: [
+        { id: "extra-cheese", name: "Extra cheese", price: 50 },
+        { id: "paneer-topping", name: "Paneer", price: 50 },
+        { id: "extra-veggies", name: "Extra veggies", price: 50 },
+      ],
+    });
   }
 
   return {

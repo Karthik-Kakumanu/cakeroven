@@ -101,7 +101,7 @@ CREATE TABLE IF NOT EXISTS orders (
   coupon_code VARCHAR(40) NULL,
   total_paise INT UNSIGNED NOT NULL,
   special_instructions TEXT NULL,
-  payment_method ENUM('upi', 'card', 'wallet') NOT NULL,
+  payment_method ENUM('upi', 'card', 'wallet', 'cod') NOT NULL,
   payment_status ENUM('pending', 'authorized', 'paid', 'failed', 'refunded') NOT NULL DEFAULT 'pending',
   estimated_delivery_time VARCHAR(120) NULL,
   rejection_reason VARCHAR(500) NULL,

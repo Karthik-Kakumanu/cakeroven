@@ -21,6 +21,7 @@ export function InteractiveDeliveryMap({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
   const markerRef = useRef<LeafletMarker | null>(null);
+  const coverageCircleRef = useRef<any>(null);
   const onPinChangeRef = useRef(onPinChange);
   const onMapErrorRef = useRef(onMapError);
   const currentStateRef = useRef({ position, storePosition, hasCustomerPin });
@@ -33,6 +34,7 @@ export function InteractiveDeliveryMap({
     let disposed = false;
     let map: LeafletMap | null = null;
     let marker: LeafletMarker | null = null;
+    let resizeObserver: ResizeObserver | null = null;
 
     void import("leaflet")
       .then((L) => {
@@ -47,6 +49,20 @@ export function InteractiveDeliveryMap({
         });
         mapRef.current = map;
         L.control.zoom({ position: "bottomleft" }).addTo(map);
+
+        // The picker opens inside an animated modal. Leaflet can measure the
+        // container before the modal settles, leaving tiles in a narrow strip.
+        const refreshMapSize = () => {
+          if (!disposed && mapRef.current) {
+            mapRef.current.invalidateSize({ animate: false, pan: false });
+          }
+        };
+        window.requestAnimationFrame(refreshMapSize);
+        window.setTimeout(refreshMapSize, 180);
+        resizeObserver = typeof ResizeObserver !== "undefined"
+          ? new ResizeObserver(refreshMapSize)
+          : null;
+        if (resizeObserver && containerRef.current) resizeObserver.observe(containerRef.current);
 
         let tileErrorReported = false;
         const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -75,6 +91,20 @@ export function InteractiveDeliveryMap({
         )
           .addTo(map)
           .bindTooltip("Cake Roven");
+
+        coverageCircleRef.current = L.circle(
+          [current.storePosition.lat, current.storePosition.lng],
+          {
+            radius: 7000,
+            color: "#783C2D",
+            weight: 2,
+            opacity: 0.72,
+            dashArray: "7 7",
+            fillColor: "#DD6B20",
+            fillOpacity: 0.08,
+            interactive: false,
+          }
+        ).addTo(map);
 
         const makeMarker = (lat: number, lng: number) => {
           const nextMarker = L.marker([lat, lng], {
@@ -120,9 +150,11 @@ export function InteractiveDeliveryMap({
 
     return () => {
       disposed = true;
+      resizeObserver?.disconnect();
       map?.remove();
       mapRef.current = null;
       markerRef.current = null;
+      coverageCircleRef.current = null;
     };
   }, []);
 

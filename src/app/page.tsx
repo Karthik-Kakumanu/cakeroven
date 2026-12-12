@@ -12,9 +12,23 @@ import { CakeRunwayHomeFeature } from "@/components/cake/CakeRunwayHomeFeature";
 import { ReviewWall } from "@/components/reviews/ReviewWall";
 import { MENU_ITEMS } from "@/data/cake-roven-menu";
 
-const INITIAL_DEFAULT_POPULAR = MENU_ITEMS.slice(0, 8);
-const ALL_VEG_ITEMS = MENU_ITEMS.filter((item) => item.dietary === "veg");
-const INITIAL_VEG_POPULAR = ALL_VEG_ITEMS.slice(0, 8);
+const POPULAR_DISH_SLUGS = [
+  "crispy-fried-chicken",
+  "cake-roven-special-pizza",
+  "mixed-sauce-pasta",
+  "chicken-fried-rice",
+  "kasturi-chicken",
+  "italian-veg",
+  "apricot-delight",
+  "coffee-tiramisu-jar",
+  "brownie",
+  "cheese-maggi",
+];
+const INITIAL_DEFAULT_POPULAR = POPULAR_DISH_SLUGS
+  .map((slug) => MENU_ITEMS.find((item) => item.slug === slug))
+  .filter((item): item is (typeof MENU_ITEMS)[number] => Boolean(item));
+const ALL_VEG_ITEMS = INITIAL_DEFAULT_POPULAR.filter((item) => item.dietary === "veg");
+const INITIAL_VEG_POPULAR = ALL_VEG_ITEMS;
 
 export default function HomePage() {
   return (

@@ -1,0 +1,65 @@
+import { NextResponse } from "next/server";
+import { getDbPool } from "@/lib/db";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+function text(value: unknown) { return typeof value === "string" ? value.trim() : ""; }
+function money(value: unknown) { return Number.isFinite(Number(value)) ? Math.max(0, Math.round(Number(value) * 100)) : 0; }
+
+export async function POST(request: Request) {
+  const body = await request.json().catch(() => null) as Record<string, unknown> | null;
+  if (!body) return NextResponse.json({ message: "Invalid order payload." }, { status: 400 });
+
+  const customer = (body.customer && typeof body.customer === "object" ? body.customer : {}) as Record<string, unknown>;
+  const address = (customer.deliveryAddress && typeof customer.deliveryAddress === "object" ? customer.deliveryAddress : null) as Record<string, unknown> | null;
+  const items = Array.isArray(body.items) ? body.items as Array<Record<string, unknown>> : [];
+  const orderId = text(body.id) || crypto.randomUUID();
+  const orderNumber = text(body.orderNumber) || `CR-${Math.floor(1000 + Math.random() * 9000)}`;
+  const name = text(customer.name);
+  const phone = text(customer.phone).replace(/\D/g, "").slice(-10);
+  const orderType = body.orderType === "pickup" ? "pickup" : "delivery";
+  const paymentMethod = ["upi", "card", "wallet", "cod"].includes(text(body.paymentMethod)) ? text(body.paymentMethod) : "upi";
+  if (!name || phone.length !== 10 || items.length === 0) return NextResponse.json({ message: "Customer name, valid phone number, and at least one item are required." }, { status: 400 });
+  if (orderType === "delivery" && (!address || !text(address.flat) || !text(address.street) || !text(address.city) || !text(address.pincode))) return NextResponse.json({ message: "Complete delivery address is required." }, { status: 400 });
+
+  const pool = getDbPool();
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const customerId = crypto.randomUUID();
+    await connection.query(
+      `INSERT INTO customers (id, name, phone, email) VALUES (?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE name = VALUES(name), email = VALUES(email)`,
+      [customerId, name, phone, text(customer.email) || null],
+    );
+    const [customerRows] = await connection.query("SELECT id FROM customers WHERE phone = ? LIMIT 1", [phone]);
+    const savedCustomerId = (customerRows as Array<{ id: string }>)[0]?.id || customerId;
+    if (orderType === "delivery" && address) {
+      await connection.query(
+        `INSERT INTO customer_addresses (id, customer_id, tag, flat, street, landmark, city, pincode, latitude, longitude, location_source, is_default)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE)`,
+        [crypto.randomUUID(), savedCustomerId, ["Home", "Work", "Friends", "Other"].includes(text(address.tag)) ? text(address.tag) : "Home", text(address.flat), text(address.street), text(address.landmark) || null, text(address.city), text(address.pincode), address.latitude ?? null, address.longitude ?? null, text(address.locationSource) || null],
+      );
+    }
+    await connection.query(
+      `INSERT INTO orders (id, order_number, customer_id, status, order_type, customer_name, customer_phone, customer_email, delivery_address, subtotal_paise, delivery_fee_paise, packaging_fee_paise, tax_paise, discount_paise, delivery_tip_paise, coupon_code, total_paise, special_instructions, payment_method, payment_status, estimated_delivery_time)
+       VALUES (?, ?, ?, 'placed', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)` ,
+      [orderId, orderNumber, savedCustomerId, orderType, name, phone, text(customer.email) || null, address ? JSON.stringify(address) : null, money(body.subtotal), money(body.deliveryFee), money(body.packagingFee), money(body.tax), money(body.discount), money(body.deliveryTip), text(body.couponCode) || null, money(body.total), text(body.specialInstructions) || null, paymentMethod, text(body.estimatedDeliveryTime) || "Pending store confirmation"],
+    );
+    for (const item of items) {
+      const menuItem = (item.menuItem && typeof item.menuItem === "object" ? item.menuItem : {}) as Record<string, unknown>;
+      await connection.query(
+        `INSERT INTO order_items (order_id, menu_item_id, item_name, unit_price_paise, quantity, selected_size, selected_customizations, special_instructions, item_total_paise) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [orderId, text(menuItem.id) || "unknown", text(menuItem.name) || "Menu item", money(menuItem.price), Math.max(1, Number(item.quantity) || 1), item.selectedSize ? JSON.stringify(item.selectedSize) : null, item.selectedCustomizations ? JSON.stringify(item.selectedCustomizations) : null, text(item.specialInstructions) || null, money(item.itemTotal)],
+      );
+    }
+    await connection.query("INSERT INTO order_status_history (order_id, status, note) VALUES (?, 'placed', 'Order received from website')", [orderId]);
+    await connection.commit();
+    return NextResponse.json({ ok: true, orderId, orderNumber }, { status: 201 });
+  } catch (error) {
+    await connection.rollback();
+    console.error("Order creation failed", error);
+    return NextResponse.json({ message: "Unable to save the order. Please try again." }, { status: 500 });
+  } finally { connection.release(); }
+}

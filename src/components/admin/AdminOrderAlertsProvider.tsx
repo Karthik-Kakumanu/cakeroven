@@ -84,6 +84,7 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
   const [frequencySeconds, setFrequencySeconds] = useState(3);
   const [noticeOrderId, setNoticeOrderId] = useState<string | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
+  const notificationRef = useRef<Notification | null>(null);
   const knownIdsRef = useRef<Set<string> | null>(null);
   const pendingOrders = orders.filter((order) => order.status === "placed");
 
@@ -103,8 +104,36 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
     if (!knownIdsRef.current) { knownIdsRef.current = currentIds; return; }
     const incoming = orders.find((order) => order.status === "placed" && !knownIdsRef.current?.has(order.id));
     knownIdsRef.current = currentIds;
-    if (incoming) setNoticeOrderId(incoming.id);
+    if (incoming) {
+      setNoticeOrderId(incoming.id);
+      if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "granted") {
+        try {
+          notificationRef.current?.close();
+          const notification = new Notification(`New Cake Roven order #${incoming.orderNumber}`, {
+            body: `${incoming.items.reduce((sum, item) => sum + item.quantity, 0)} item(s) · ${formatINR(incoming.total)} · Accept or reject in Admin`,
+            tag: `cakeroven-order-${incoming.id}`,
+            requireInteraction: true,
+          });
+          notification.onclick = () => {
+            window.focus();
+            notification.close();
+          };
+          notificationRef.current = notification;
+        } catch {
+          // Some browsers disable constructor-based notifications; the in-page alarm remains active.
+        }
+      }
+    }
   }, [orders]);
+
+  useEffect(() => {
+    if (pendingOrders.length === 0) {
+      notificationRef.current?.close();
+      notificationRef.current = null;
+    }
+  }, [pendingOrders.length]);
+
+  useEffect(() => () => notificationRef.current?.close(), []);
 
   const persistSettings = useCallback((next: { tone: AlarmTone; frequencySeconds: number }) => {
     try { window.localStorage.setItem("cakeroven-admin-alarm-settings", JSON.stringify(next)); } catch { /* Browser storage may be disabled. */ }
@@ -139,6 +168,9 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
     try {
       audioContextRef.current ??= new AudioContextConstructor();
       await audioContextRef.current.resume();
+      if ("Notification" in window && Notification.permission === "default") {
+        await Notification.requestPermission();
+      }
       setAlarmEnabled(true);
       beep();
     } catch { setAlarmEnabled(false); }
@@ -185,5 +217,5 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
 
 export function OrderAlertSettings() {
   const { alarmEnabled, pendingCount, tone, frequencySeconds, setTone, setFrequencySeconds, enableAlarm, disableAlarm, playTest } = useAdminOrderAlerts();
-  return <section className="rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-[0_10px_25px_-22px_rgba(83,42,42,.45)]"><div className="flex items-start justify-between gap-3"><div><p className="text-[9px] font-bold uppercase tracking-[.18em] text-[#D54F62]">Order alert settings</p><h3 className="mt-1 font-semibold text-[#563a35]">Browser demo alarm</h3><p className="mt-1 text-[10px] leading-5 text-[#8c746d]">Repeats only while this admin page is open and the browser is active. It cannot sound when the browser is closed or the device sleeps.</p></div><BellRing className={`h-5 w-5 shrink-0 ${alarmEnabled && pendingCount ? "animate-pulse text-[#D54F62]" : "text-[#b8908d]"}`} /></div><div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-[10px] font-semibold text-[#73564f]">Sound<select value={tone} onChange={(event) => setTone(event.target.value as AlarmTone)} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] bg-white px-3 text-xs outline-none focus:border-[#D54F62]"><option value="classic">Classic restaurant beep</option><option value="digital">Digital order bell</option><option value="urgent">Urgent kitchen alert</option></select></label><label className="text-[10px] font-semibold text-[#73564f]">Repeat frequency<select value={frequencySeconds} onChange={(event) => setFrequencySeconds(Number(event.target.value))} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] bg-white px-3 text-xs outline-none focus:border-[#D54F62]"><option value={3}>Every 3 seconds</option><option value={5}>Every 5 seconds</option><option value={10}>Every 10 seconds</option></select></label></div><div className="mt-4 flex flex-wrap items-center gap-2"><button type="button" onClick={alarmEnabled ? disableAlarm : () => void enableAlarm()} disabled={alarmEnabled && pendingCount > 0} aria-describedby={alarmEnabled && pendingCount > 0 ? "alarm-pending-lock" : undefined} className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[10px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-60 ${alarmEnabled ? "bg-[#783C2D] hover:bg-[#603126]" : "bg-[#D54F62] hover:bg-[#c74458]"}`}><Volume2 className="h-3.5 w-3.5" />{alarmEnabled ? pendingCount ? "Alert active until orders are handled" : "Disable alarm" : "Enable sound & alerts"}</button><button type="button" onClick={playTest} disabled={!alarmEnabled} className="min-h-10 rounded-full border border-[#ead3d6] px-4 text-[10px] font-semibold text-[#783C2D] disabled:opacity-40">Test alarm</button><span role="status" className="text-[10px] text-[#846b65]">{alarmEnabled ? pendingCount ? `${pendingCount} sample order${pendingCount === 1 ? "" : "s"} awaiting decision` : "Sound permission enabled; awaiting a new order" : "Browser audio permission not enabled"}</span>{alarmEnabled && pendingCount > 0 && <span id="alarm-pending-lock" className="basis-full text-[9px] text-[#846b65]">Active order alerts cannot be silenced until pending orders are accepted or rejected.</span>}</div><p className="mt-3 flex items-start gap-1.5 text-[9px] leading-4 text-[#947a73]"><ShieldAlert className="mt-0.5 h-3 w-3 shrink-0" />Sample order actions are local browser updates, not server-confirmed order changes.</p></section>;
+  return <section className="rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-[0_10px_25px_-22px_rgba(83,42,42,.45)]"><div className="flex items-start justify-between gap-3"><div><p className="text-[9px] font-bold uppercase tracking-[.18em] text-[#D54F62]">Order alert settings</p><h3 className="mt-1 font-semibold text-[#563a35]">Admin order alarm</h3><p className="mt-1 text-[10px] leading-5 text-[#8c746d]">Enable once from this admin page. The alarm repeats until every pending order is accepted or rejected, including when another admin tab places the order.</p></div><BellRing className={`h-5 w-5 shrink-0 ${alarmEnabled && pendingCount ? "animate-pulse text-[#D54F62]" : "text-[#b8908d]"}`} /></div><div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="text-[10px] font-semibold text-[#73564f]">Sound<select value={tone} onChange={(event) => setTone(event.target.value as AlarmTone)} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] bg-white px-3 text-xs outline-none focus:border-[#D54F62]"><option value="classic">Classic restaurant beep</option><option value="digital">Digital order bell</option><option value="urgent">Urgent kitchen alert</option></select></label><label className="text-[10px] font-semibold text-[#73564f]">Repeat frequency<select value={frequencySeconds} onChange={(event) => setFrequencySeconds(Number(event.target.value))} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] bg-white px-3 text-xs outline-none focus:border-[#D54F62]"><option value={3}>Every 3 seconds</option><option value={5}>Every 5 seconds</option><option value={10}>Every 10 seconds</option></select></label></div><div className="mt-4 flex flex-wrap items-center gap-2"><button type="button" onClick={alarmEnabled ? disableAlarm : () => void enableAlarm()} disabled={alarmEnabled && pendingCount > 0} aria-describedby={alarmEnabled && pendingCount > 0 ? "alarm-pending-lock" : undefined} className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[10px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-60 ${alarmEnabled ? "bg-[#783C2D] hover:bg-[#603126]" : "bg-[#D54F62] hover:bg-[#c74458]"}`}><Volume2 className="h-3.5 w-3.5" />{alarmEnabled ? pendingCount ? "Alert active until orders are handled" : "Disable alarm" : "Enable sound & notifications"}</button><button type="button" onClick={playTest} disabled={!alarmEnabled} className="min-h-10 rounded-full border border-[#ead3d6] px-4 text-[10px] font-semibold text-[#783C2D] disabled:opacity-40">Test alarm</button><span role="status" className="text-[10px] text-[#846b65]">{alarmEnabled ? pendingCount ? `${pendingCount} order${pendingCount === 1 ? "" : "s"} awaiting decision` : "Sound and notification permission enabled" : "Click enable once to allow sound and notifications"}</span>{alarmEnabled && pendingCount > 0 && <span id="alarm-pending-lock" className="basis-full text-[9px] text-[#846b65]">Active order alerts cannot be silenced until pending orders are accepted or rejected.</span>}</div><p className="mt-3 flex items-start gap-1.5 text-[9px] leading-4 text-[#947a73]"><ShieldAlert className="mt-0.5 h-3 w-3 shrink-0" />Browser audio cannot play after the browser is fully closed. Notifications work while the admin page is in the background.</p></section>;
 }

@@ -19,6 +19,7 @@ export function PortraitVideoPlayer({
   footerLabel = "Cake Roven Café · Guntur",
   autoPlayInView = false,
 }: PortraitVideoPlayerProps) {
+  void footerLabel;
   const inlineRef = useRef<HTMLVideoElement | null>(null);
   const fullRef = useRef<HTMLVideoElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -162,16 +163,6 @@ export function PortraitVideoPlayer({
           </button>
         </div>
 
-        <div className="flex items-center justify-between gap-2 bg-[#241614] px-4 py-2.5 text-[11px] text-[#E7D8D1] sm:text-xs">
-          <span className="truncate">{footerLabel}</span>
-          <button
-            type="button"
-            onClick={openFullView}
-            className="shrink-0 font-semibold text-[#E6C596] hover:underline"
-          >
-            9:16 Mobile View
-          </button>
-        </div>
       </div>
 
       {fullViewOpen && (

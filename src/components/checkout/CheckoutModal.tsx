@@ -68,7 +68,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
   const [remainingOtpSeconds, setRemainingOtpSeconds] = useState(0);
   const [phoneVerified, setPhoneVerified] = useState(false);
   const [otpError, setOtpError] = useState("");
-  const productionBuild = process.env.NODE_ENV === "production";
+  const demoOtpEnabled = process.env.NEXT_PUBLIC_DEMO_OTP_ENABLED === "true";
 
   // Form states
   const [name, setName] = useState(profile.name);
@@ -113,7 +113,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
   const isOutsideDeliveryRadius =
     deliveryDistanceKm != null &&
     !isWithinDeliveryRadius(deliveryDistanceKm, MAX_GUNTUR_DELIVERY_RADIUS_KM);
-  const canPlaceOrder = !productionBuild && storeOpen && phoneVerified && (orderType === "delivery" ? deliveryEligibility.isDeliverable : STORE_CONFIG.pickupEnabled);
+  const canPlaceOrder = storeOpen && phoneVerified && (orderType === "delivery" ? deliveryEligibility.isDeliverable : STORE_CONFIG.pickupEnabled);
 
   useEffect(() => {
     if (!otpExpiresAt) return;
@@ -125,7 +125,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
 
   const sendOtp = () => {
     if (phone.replace(/\D/g, "").length !== 10) { setOtpError("Enter a valid 10-digit mobile number."); return; }
-    if (productionBuild) { setOtpError("Phone verification is unavailable until the OTP service is connected."); return; }
+    if (!demoOtpEnabled) { setOtpError("Phone verification is temporarily unavailable. Please try again later."); return; }
     const code = String(Math.floor(100000 + Math.random() * 900000));
     setDemoOtp(code); setEnteredOtp(""); setPhoneVerified(false); setOtpError(""); setOtpExpiresAt(Date.now() + 120000);
   };
@@ -136,7 +136,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
     setPhoneVerified(true); setOtpError("");
   };
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
+  const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!items.length) { alert("Your cart is empty. Add a menu item before reviewing checkout."); return; }
     if (!storeOpen) {
@@ -196,7 +196,20 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
       deliveryPartner: undefined,
     };
 
-    placeOrder(newOrder);
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newOrder),
+      });
+      const data = (await response.json().catch(() => ({}))) as { message?: string };
+      if (!response.ok) throw new Error(data.message || "Unable to place your order.");
+      placeOrder(newOrder);
+    } catch (error) {
+      setIsSubmitting(false);
+      alert(error instanceof Error ? error.message : "Unable to place your order. Please try again.");
+      return;
+    }
     try {
       triggerCelebrationConfetti();
     } catch {}
@@ -258,8 +271,8 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
           <section className="space-y-3 rounded-2xl border border-[#f0e1e2] bg-white p-4">
             <div><label className="text-xs font-bold text-[#2B1D14]">1. Customer details</label><p className="mt-1 text-[10px] text-[#806c63]">We use your phone number to confirm the order.</p></div>
             <input required value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="Your name *" className="min-h-11 w-full rounded-xl border border-[#E8DCB8] bg-[#fffdfc] px-3 text-base sm:text-xs outline-none focus:border-[#D54F62]" />
-            <div className="flex gap-2"><span className="flex min-h-11 items-center rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#563a35]">+91</span><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={(event) => { setPhone(event.target.value.replace(/\D/g, "").slice(-10)); setPhoneVerified(false); setDemoOtp(""); }} placeholder="10-digit mobile number *" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs outline-none focus:border-[#D54F62]" /><button type="button" onClick={sendOtp} disabled={productionBuild} className="min-h-11 rounded-xl bg-[#D54F62] px-3 text-[11px] font-bold text-white disabled:opacity-45">{demoOtp ? "Send again" : "Send code"}</button></div>
-            {demoOtp && !phoneVerified && <div className="flex flex-wrap items-center gap-2"><input value={enteredOtp} onChange={(event) => setEnteredOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" placeholder="6-digit code" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs tracking-[.2em]" /><button type="button" onClick={verifyOtp} className="min-h-11 rounded-xl border border-[#ead3d6] px-3 text-[11px] font-bold text-[#783C2D]">Verify</button><span className="text-[10px] text-[#806c63]">{remainingOtpSeconds}s</span><p className="w-full rounded-lg bg-[#FFF3F5] px-2.5 py-2 text-[10px] font-semibold text-[#8d4650]">Verification code sent for this order. It expires in 2 minutes.</p></div>}
+            <div className="flex gap-2"><span className="flex min-h-11 items-center rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#563a35]">+91</span><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={(event) => { setPhone(event.target.value.replace(/\D/g, "").slice(-10)); setPhoneVerified(false); setDemoOtp(""); }} placeholder="10-digit mobile number *" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs outline-none focus:border-[#D54F62]" /><button type="button" onClick={sendOtp} disabled={!demoOtpEnabled} className="min-h-11 rounded-xl bg-[#D54F62] px-3 text-[11px] font-bold text-white disabled:opacity-45">{demoOtp ? "Send again" : "Send code"}</button></div>
+            {demoOtp && !phoneVerified && <div className="flex flex-wrap items-center gap-2"><input value={enteredOtp} onChange={(event) => setEnteredOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" placeholder="6-digit code" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs tracking-[.2em]" /><button type="button" onClick={verifyOtp} className="min-h-11 rounded-xl border border-[#ead3d6] px-3 text-[11px] font-bold text-[#783C2D]">Verify</button><span className="text-[10px] text-[#806c63]">{remainingOtpSeconds}s</span><p className="w-full rounded-lg bg-[#FFF3F5] px-2.5 py-2 text-[10px] font-semibold text-[#8d4650]">Temporary demo OTP: <strong>{demoOtp}</strong> · expires in 2 minutes.</p></div>}
             {phoneVerified && <p role="status" className="text-[10px] font-semibold text-emerald-700">Phone verified.</p>}
             {otpError && <p role="alert" className="text-[10px] text-rose-700">{otpError}</p>}
           </section>
@@ -494,13 +507,33 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
                 </span>
               </label>
 
+              <label
+                onClick={() => setPaymentMethod("cod")}
+                className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
+                  paymentMethod === "cod"
+                    ? "border-[#D54F62] bg-[#FEEBC8]/30 shadow-xs"
+                    : "border-[#E8DCB8] bg-[#FAF7F2]/50 hover:border-[#B89B6C]"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-800 text-emerald-100 text-[10px] font-black">₹</div>
+                  <div>
+                    <span className="block text-xs font-bold text-[#2B1D14]">Cash on Delivery</span>
+                    <span className="text-[10px] text-[#7A5E38]">Pay the delivery partner when your order arrives</span>
+                  </div>
+                </div>
+                <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${paymentMethod === "cod" ? "border-[#D54F62] bg-[#D54F62]" : "border-[#B89B6C]"}`}>
+                  {paymentMethod === "cod" && <span className="h-2 w-2 rounded-full bg-white" />}
+                </span>
+              </label>
+
 
             </div>
           </div>
 
           {/* Delivery Note */}
           <p className="rounded-xl border border-[#f2c5cc] bg-[#FFF3F5] px-3 py-2 text-[11px] font-semibold text-[#783C2D]">
-            All online orders must be prepaid. Payment confirmation is required before the order is accepted.
+            {paymentMethod === "cod" ? "COD order: please keep the exact amount ready for delivery." : "Online payment will be connected with Razorpay in the next release."}
           </p>
           <div className="space-y-1">
             <label className="text-[11px] font-semibold text-[#7A5E38] block">
@@ -544,7 +577,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
             ) : !canPlaceOrder ? (
               <div className="flex items-center gap-1.5 text-xs text-center">
                 <AlertTriangle className="w-4 h-4 text-rose-600" />
-                <span>{productionBuild ? "Ordering disabled · backend required" : !storeOpen ? "Store paused" : !phoneVerified ? "Verify phone to continue" : STORE_CONFIG.googlePlaceVerified ? "Outside 7 km · Switch to Pickup" : "Delivery unavailable · Choose Pickup"}</span>
+                <span>{!storeOpen ? "Store paused" : !phoneVerified ? "Verify phone to continue" : STORE_CONFIG.googlePlaceVerified ? "Outside 7 km · Switch to Pickup" : "Delivery unavailable · Choose Pickup"}</span>
               </div>
             ) : (
               <div className="flex items-center gap-2">

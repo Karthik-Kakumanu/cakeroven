@@ -117,7 +117,7 @@ export type OrderStatus =
 
 export type OrderType = "delivery" | "pickup";
 
-export type PaymentMethod = "upi" | "card" | "wallet";
+export type PaymentMethod = "upi" | "card" | "wallet" | "cod";
 
 export interface SavedAddress {
   id: string;
