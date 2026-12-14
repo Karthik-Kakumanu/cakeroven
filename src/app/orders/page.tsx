@@ -24,11 +24,11 @@ export default function OrdersPage() {
         const ids = orders.map((order) => order.id).join(",");
         const response = await fetch(`/api/orders?ids=${encodeURIComponent(ids)}&phone=${encodeURIComponent(phone)}`, { cache: "no-store" });
         if (!response.ok) return;
-        const data = (await response.json()) as { orders?: Array<{ id: string; status: Order["status"]; rejection_reason?: string | null; estimated_delivery_time?: string | null }> };
+        const data = (await response.json()) as { orders?: Array<{ id: string; status: Order["status"]; rejection_reason?: string | null; estimated_delivery_time?: string | null; rider_latitude?: number | string | null; rider_longitude?: number | string | null; rider_accuracy?: number | string | null; rider_location_at?: string | null }> };
         const updates = new Map((data.orders || []).map((row) => [row.id, row]));
         if (!cancelled && updates.size) setLiveOrders(orders.map((order) => {
           const update = updates.get(order.id);
-          return update ? { ...order, status: update.status, rejectionReason: update.rejection_reason || undefined, estimatedDeliveryTime: update.estimated_delivery_time || order.estimatedDeliveryTime } : order;
+          return update ? { ...order, status: update.status, rejectionReason: update.rejection_reason || undefined, estimatedDeliveryTime: update.estimated_delivery_time || order.estimatedDeliveryTime, deliveryPartnerLocation: update.rider_latitude != null && update.rider_longitude != null ? { latitude: Number(update.rider_latitude), longitude: Number(update.rider_longitude), accuracy: update.rider_accuracy != null ? Number(update.rider_accuracy) : undefined, updatedAt: update.rider_location_at || undefined } : order.deliveryPartnerLocation } : order;
         }));
       } catch { /* Keep the locally saved order visible if the refresh is temporarily unavailable. */ }
     };
@@ -61,7 +61,7 @@ export default function OrdersPage() {
           Live Kitchen Tracking &amp; History
         </h1>
         <p className="text-xs sm:text-sm text-[#7A5E38]">
-          Follow status updates saved in this browser demo. Live kitchen synchronization and driver tracking are not connected.
+          Follow live kitchen updates from Cake Roven. Rider GPS appears after the assigned delivery partner starts the delivery.
         </p>
       </div>
 

@@ -190,6 +190,7 @@ export interface Order {
   estimatedDeliveryTime: string;
   rejectionReason?: string;
   deliveryPartner?: DeliveryPartner;
+  deliveryPartnerLocation?: { latitude: number; longitude: number; accuracy?: number; updatedAt?: string };
   review?: OrderReview;
 }
 

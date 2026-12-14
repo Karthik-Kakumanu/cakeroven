@@ -6,6 +6,7 @@ import { Order, OrderStatus } from "@/types/cafe";
 import { useOrderStore } from "@/store/order-store";
 import { formatINR, formatDate } from "@/lib/utils";
 import { VegBadge } from "@/components/common/VegBadge";
+import { LiveRiderMap } from "@/components/maps/LiveRiderMap";
 import {
   ChefHat,
   Check,
@@ -33,7 +34,7 @@ function mapDatabaseOrder(row: Record<string, unknown>): Order {
     orderType: String(row.order_type) as Order["orderType"],
     customer: { name: String(row.customer_name || "Customer"), phone: String(row.customer_phone || ""), email: row.customer_email ? String(row.customer_email) : undefined, deliveryAddress },
     items: rawItems.map((item) => ({ cartItemId: String(item.id), quantity: Number(item.quantity), itemTotal: Number(item.itemTotalPaise || 0) / 100, menuItem: { id: String(item.menuItemId), name: String(item.name), price: Number(item.unitPricePaise || 0) / 100, image: "/images/products/temporary-placeholder.svg", description: "", slug: String(item.menuItemId), categoryId: "cakes", dietary: null, customizationGroups: [] } as never, selectedCustomizations: [], selectedSize: undefined, specialInstructions: item.specialInstructions ? String(item.specialInstructions) : undefined })),
-    subtotal: Number(row.subtotal_paise || 0) / 100, deliveryFee: Number(row.delivery_fee_paise || 0) / 100, packagingFee: Number(row.packaging_fee_paise || 0) / 100, tax: Number(row.tax_paise || 0) / 100, discount: Number(row.discount_paise || 0) / 100, deliveryTip: Number(row.delivery_tip_paise || 0) / 100, couponCode: row.coupon_code ? String(row.coupon_code) : undefined, total: Number(row.total_paise || 0) / 100, specialInstructions: row.special_instructions ? String(row.special_instructions) : undefined, paymentMethod: String(row.payment_method) as Order["paymentMethod"], estimatedDeliveryTime: String(row.estimated_delivery_time || "Pending"), rejectionReason: row.rejection_reason ? String(row.rejection_reason) : undefined,
+    subtotal: Number(row.subtotal_paise || 0) / 100, deliveryFee: Number(row.delivery_fee_paise || 0) / 100, packagingFee: Number(row.packaging_fee_paise || 0) / 100, tax: Number(row.tax_paise || 0) / 100, discount: Number(row.discount_paise || 0) / 100, deliveryTip: Number(row.delivery_tip_paise || 0) / 100, couponCode: row.coupon_code ? String(row.coupon_code) : undefined, total: Number(row.total_paise || 0) / 100, specialInstructions: row.special_instructions ? String(row.special_instructions) : undefined, paymentMethod: String(row.payment_method) as Order["paymentMethod"], estimatedDeliveryTime: String(row.estimated_delivery_time || "Pending"), rejectionReason: row.rejection_reason ? String(row.rejection_reason) : undefined, deliveryPartnerLocation: row.rider_latitude != null && row.rider_longitude != null ? { latitude: Number(row.rider_latitude), longitude: Number(row.rider_longitude), accuracy: row.rider_accuracy != null ? Number(row.rider_accuracy) : undefined, updatedAt: row.rider_location_at ? String(row.rider_location_at) : undefined } : undefined,
   };
 }
 
@@ -83,6 +84,11 @@ export function LiveOrdersView() {
     handleStatusChange(rejectOrderId, "rejected", rejectionReason);
     setRejectOrderId(null);
     setRejectionReason("");
+  };
+  const adjustEta = async (order: Order, minutes: number) => {
+    const token = window.localStorage.getItem("cr_adminToken") || "";
+    const response = await fetch(`/api/admin/orders/${encodeURIComponent(order.id)}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ status: order.status, addMinutes: minutes }) });
+    if (response.ok) setServerOrders((current) => current?.map((value) => value.id === order.id ? { ...value, estimatedDeliveryTime: `${Number(String(value.estimatedDeliveryTime).match(/\d+/)?.[0] || 0) + minutes} minutes` } : value) || null);
   };
   const openAssignment = async (order: Order) => {
     setAssigningOrder(order); setAssignError(""); setSelectedPartner("");
@@ -246,6 +252,7 @@ export function LiveOrdersView() {
                     <strong>Delivery Note:</strong> {order.specialInstructions}
                   </div>
                 )}
+                {order.orderType === "delivery" && ["assigned", "picked-up", "out-for-delivery"].includes(order.status) && <LiveRiderMap rider={order.deliveryPartnerLocation} destination={order.customer.deliveryAddress ? { latitude: order.customer.deliveryAddress.latitude, longitude: order.customer.deliveryAddress.longitude } : undefined} label="Rider location" />}
               </div>
 
               {/* Order Total & Controls */}
@@ -259,6 +266,7 @@ export function LiveOrdersView() {
                   </span>
                 </div>
 
+                {(order.status === "accepted" || order.status === "preparing" || order.status === "ready") && <div className="rounded-xl border border-amber-200 bg-amber-50 p-3"><p className="text-[10px] font-bold text-amber-900">Preparation estimate: {order.estimatedDeliveryTime}</p><div className="mt-2 flex flex-wrap gap-1.5">{[2, 5, 10].map((minutes) => <button key={minutes} type="button" onClick={() => void adjustEta(order, minutes)} className="min-h-8 rounded-lg border border-amber-300 bg-white px-2.5 text-[10px] font-bold text-amber-900">+{minutes} min</button>)}</div></div>}
                 {/* Status Action Buttons */}
                 <div className="space-y-1.5">
                   {order.status === "placed" && (

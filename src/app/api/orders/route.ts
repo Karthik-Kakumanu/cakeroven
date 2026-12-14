@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 function text(value: unknown) { return typeof value === "string" ? value.trim() : ""; }
 function money(value: unknown) { return Number.isFinite(Number(value)) ? Math.max(0, Math.round(Number(value) * 100)) : 0; }
 
-const orderSelect = `SELECT o.*, COALESCE(JSON_ARRAYAGG(JSON_OBJECT('id', oi.id, 'menuItemId', oi.menu_item_id, 'name', oi.item_name, 'unitPricePaise', oi.unit_price_paise, 'quantity', oi.quantity, 'selectedSize', oi.selected_size, 'selectedCustomizations', oi.selected_customizations, 'specialInstructions', oi.special_instructions, 'itemTotalPaise', oi.item_total_paise)), JSON_ARRAY()) AS items FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id`;
+const orderSelect = `SELECT o.*, dp.last_latitude AS rider_latitude, dp.last_longitude AS rider_longitude, dp.last_accuracy_meters AS rider_accuracy, dp.last_location_at AS rider_location_at, COALESCE(JSON_ARRAYAGG(JSON_OBJECT('id', oi.id, 'menuItemId', oi.menu_item_id, 'name', oi.item_name, 'unitPricePaise', oi.unit_price_paise, 'quantity', oi.quantity, 'selectedSize', oi.selected_size, 'selectedCustomizations', oi.selected_customizations, 'specialInstructions', oi.special_instructions, 'itemTotalPaise', oi.item_total_paise)), JSON_ARRAY()) AS items FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id LEFT JOIN delivery_partners dp ON dp.id = o.delivery_partner_id`;
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -32,6 +32,8 @@ export async function POST(request: Request) {
   const customer = (body.customer && typeof body.customer === "object" ? body.customer : {}) as Record<string, unknown>;
   const address = (customer.deliveryAddress && typeof customer.deliveryAddress === "object" ? customer.deliveryAddress : null) as Record<string, unknown> | null;
   const items = Array.isArray(body.items) ? body.items as Array<Record<string, unknown>> : [];
+  const itemCount = items.reduce((total, item) => total + Math.max(1, Number(item.quantity) || 1), 0);
+  const preparationMinutes = itemCount <= 2 ? 20 : itemCount <= 4 ? 25 : itemCount <= 6 ? 30 : itemCount <= 10 ? 45 : 60;
   const orderId = text(body.id) || crypto.randomUUID();
   const orderNumber = text(body.orderNumber) || `CR-${Math.floor(1000 + Math.random() * 9000)}`;
   const name = text(customer.name);
@@ -70,7 +72,7 @@ export async function POST(request: Request) {
     await connection.query(
       `INSERT INTO orders (id, order_number, customer_id, status, order_type, customer_name, customer_phone, customer_email, delivery_address, subtotal_paise, delivery_fee_paise, packaging_fee_paise, tax_paise, discount_paise, delivery_tip_paise, coupon_code, total_paise, special_instructions, payment_method, payment_status, estimated_delivery_time)
        VALUES (?, ?, ?, 'placed', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)` ,
-      [orderId, orderNumber, savedCustomerId, orderType, name, phone, text(customer.email) || null, address ? JSON.stringify(address) : null, money(body.subtotal), money(body.deliveryFee), money(body.packagingFee), money(body.tax), money(body.discount), money(body.deliveryTip), text(body.couponCode) || null, money(body.total), text(body.specialInstructions) || null, paymentMethod, text(body.estimatedDeliveryTime) || "Pending store confirmation"],
+      [orderId, orderNumber, savedCustomerId, orderType, name, phone, text(customer.email) || null, address ? JSON.stringify(address) : null, money(body.subtotal), money(body.deliveryFee), money(body.packagingFee), money(body.tax), money(body.discount), money(body.deliveryTip), text(body.couponCode) || null, money(body.total), text(body.specialInstructions) || null, paymentMethod, `${preparationMinutes} minutes`],
     );
     for (const item of items) {
       const menuItem = (item.menuItem && typeof item.menuItem === "object" ? item.menuItem : {}) as Record<string, unknown>;

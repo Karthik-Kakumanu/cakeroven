@@ -83,7 +83,7 @@ function StudioContent() {
             <button type="button" onClick={() => setActiveTab("orders")} aria-label={`${pendingCount} sample orders awaiting review`} className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#f0e1e2] text-[#783C2D]"><Bell className="h-4 w-4" />{pendingCount > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#D54F62] px-1 text-[9px] font-bold text-white">{pendingCount}</span>}</button>
             <div className="hidden items-center gap-2 rounded-full border border-[#f0e1e2] bg-white/80 p-1 sm:flex">
               <button type="button" onClick={() => setStoreAvailable(!storeAvailable)} aria-pressed={storeAvailable} title="Manual override. Automatic hours are 10:00 AM–11:00 PM." className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-[10px] font-bold transition-colors ${storeAvailable ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-[#f1c9cf] bg-[#fff1f3] text-[#b54b5a]"}`}><Store className="h-3.5 w-3.5" />{storeAvailable ? "Store open" : "Store closed"}</button>
-              {manualStoreOverride && <button type="button" onClick={clearStoreOverride} className="inline-flex min-h-9 items-center rounded-full px-3 text-[10px] font-semibold text-[#9c4f59] transition-colors hover:bg-[#fff1f3] hover:text-[#783C2D]" title="Return to automatic 10 AM–11 PM hours">Resume schedule</button>}
+              {manualStoreOverride && <button type="button" onClick={clearStoreOverride} className="inline-flex min-h-9 items-center rounded-full px-3 text-[10px] font-semibold text-[#9c4f59] transition-colors hover:bg-[#fff1f3] hover:text-[#783C2D]" title="Return to automatic India time hours, 10:00 AM–11:00 PM">Resume 10 AM–11 PM</button>}
             </div>
             <div className="hidden h-10 w-10 place-items-center rounded-full bg-[#f0dfb1] text-xs font-bold text-[#755823] shadow-inner md:grid" title="Owner profile">CR</div>
           </div>
@@ -93,7 +93,7 @@ function StudioContent() {
         <div className="mx-auto max-w-[1600px] space-y-5 p-3 sm:p-6 lg:p-8">
           <div className="flex items-start gap-2.5 rounded-2xl border border-[#e9d4a1] bg-[#fff9e9] px-3.5 py-3 text-[10px] leading-5 text-[#795d37] shadow-[0_10px_30px_-26px_rgba(142,104,32,.65)] sm:px-4">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-            <p><strong className="text-[#533b27]">Preview mode · browser data only.</strong> Live orders and settings will appear here after the production backend connection is enabled.</p>
+            <p><strong className="text-[#533b27]">Production workspace · database connected.</strong> Orders, menu, store hours and delivery operations are managed from this console.</p>
           </div>
 
           {activeTab === "overview" && <OverviewView selectedDate={selectedDate} onQuickAction={handleQuickAction} onTabChange={setActiveTab} onSimulateOrder={alerts.simulateNewOrder} />}

@@ -11,7 +11,8 @@ interface DemoSettingsState {
 }
 
 export const isWithinStoreHours = (date = new Date()) => {
-  const minutes = date.getHours() * 60 + date.getMinutes();
+  const parts = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(date);
+  const minutes = Number(parts.find((part) => part.type === "hour")?.value || 0) * 60 + Number(parts.find((part) => part.type === "minute")?.value || 0);
   return minutes >= 10 * 60 && minutes < 23 * 60;
 };
 
