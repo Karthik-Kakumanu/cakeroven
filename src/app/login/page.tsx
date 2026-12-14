@@ -70,7 +70,7 @@ export default function CustomerLoginPage() {
   return (
     <main className="min-h-[calc(100svh-112px)] bg-[#fffaf8] px-4 py-6 text-[#351c23] sm:px-6 sm:py-12">
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-[#f0dde0] bg-white shadow-[0_24px_70px_-42px_rgba(74,39,40,.45)] lg:grid-cols-[.82fr_1.18fr]">
-        <section className="relative overflow-hidden bg-[#351c23] px-6 py-8 text-[#fff9f5] sm:px-10 sm:py-12 lg:min-h-[620px]">
+        <section className="relative hidden overflow-hidden bg-[#351c23] px-6 py-8 text-[#fff9f5] sm:block sm:px-10 sm:py-12 lg:min-h-[620px]">
           <div aria-hidden="true" className="absolute -right-24 -top-20 h-72 w-72 rounded-full border border-[#e6b7b5]/25" />
           <div aria-hidden="true" className="absolute -bottom-28 -left-28 h-72 w-72 rounded-full bg-[#c94d61]/15 blur-2xl" />
           <p className="relative text-[10px] font-bold uppercase tracking-[.22em] text-[#eccdc6]">Cake Roven account</p>

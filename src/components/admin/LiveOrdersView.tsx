@@ -42,6 +42,10 @@ export function LiveOrdersView() {
   const [serverOrders, setServerOrders] = useState<Order[] | null>(null);
   const [rejectOrderId, setRejectOrderId] = useState<string | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [assigningOrder, setAssigningOrder] = useState<Order | null>(null);
+  const [partners, setPartners] = useState<Array<{ id: string; name: string; phone: string; vehicle_number?: string; is_active: boolean }>>([]);
+  const [selectedPartner, setSelectedPartner] = useState("");
+  const [assignError, setAssignError] = useState("");
 
   useEffect(() => {
     const token = window.localStorage.getItem("cr_adminToken");
@@ -79,6 +83,26 @@ export function LiveOrdersView() {
     handleStatusChange(rejectOrderId, "rejected", rejectionReason);
     setRejectOrderId(null);
     setRejectionReason("");
+  };
+  const openAssignment = async (order: Order) => {
+    setAssigningOrder(order); setAssignError(""); setSelectedPartner("");
+    const token = window.localStorage.getItem("cr_adminToken") || "";
+    const response = await fetch("/api/admin/delivery/partners", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+    const data = await response.json().catch(() => ({})) as { partners?: typeof partners; message?: string };
+    if (!response.ok) { setAssignError(data.message || "Unable to load delivery partners."); return; }
+    const active = (data.partners || []).filter((partner) => partner.is_active); setPartners(active);
+    if (!active.length) { setAssignError("No active delivery partners are available. Create one in Delivery Partners first."); return; }
+    const choice = window.prompt(`Choose rider number:\n${active.map((partner, index) => `${index + 1}. ${partner.name} (${partner.phone})`).join("\n")}`);
+    const selected = Number(choice) - 1;
+    if (Number.isInteger(selected) && active[selected]) { setSelectedPartner(active[selected].id); setAssigningOrder(order); const assignment = await fetch("/api/admin/delivery/assign", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ orderId: order.id, partnerId: active[selected].id, etaMinutes: 30 }) }); if (assignment.ok) setServerOrders((current) => current?.map((value) => value.id === order.id ? { ...value, status: "assigned", estimatedDeliveryTime: "30 minutes" } : value) || null); else setAssignError("Unable to assign this delivery."); setAssigningOrder(null); }
+  };
+  const assignOrder = async () => {
+    if (!assigningOrder || !selectedPartner) return;
+    const token = window.localStorage.getItem("cr_adminToken") || "";
+    const response = await fetch("/api/admin/delivery/assign", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ orderId: assigningOrder.id, partnerId: selectedPartner, etaMinutes: 30 }) });
+    const data = await response.json().catch(() => ({})) as { message?: string };
+    if (!response.ok) { setAssignError(data.message || "Unable to assign this delivery."); return; }
+    setServerOrders((current) => current?.map((order) => order.id === assigningOrder.id ? { ...order, status: "assigned", estimatedDeliveryTime: "30 minutes" } : order) || null); setAssigningOrder(null);
   };
 
   return (
@@ -276,8 +300,8 @@ export function LiveOrdersView() {
                     </button>
                   )}
 
-                  {order.status === "ready" && order.orderType === "delivery" && <button onClick={() => handleStatusChange(order.id, "assigned")} className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#D54F62] text-white font-bold text-xs"><Bike className="h-4 w-4" />Assign to delivery demo</button>}
-                  {order.status === "ready" && order.orderType === "pickup" && <button onClick={() => handleStatusChange(order.id, "completed")} className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-700 text-white font-bold text-xs"><CheckCircle2 className="w-4 h-4" />Complete pickup demo</button>}
+                  {order.status === "ready" && order.orderType === "delivery" && <button onClick={() => void openAssignment(order)} className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#D54F62] text-white font-bold text-xs"><Bike className="h-4 w-4" />Assign delivery partner</button>}
+                  {order.status === "ready" && order.orderType === "pickup" && <button onClick={() => handleStatusChange(order.id, "completed")} className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-700 text-white font-bold text-xs"><CheckCircle2 className="w-4 h-4" />Complete pickup</button>}
                   {order.status === "assigned" && <Link href="/delivery" className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#ead3d6] bg-[#FFF3F5] text-xs font-bold text-[#783C2D]">Open delivery partner portal</Link>}
                 </div>
               </div>

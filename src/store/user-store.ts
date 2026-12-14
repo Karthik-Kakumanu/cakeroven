@@ -188,12 +188,8 @@ export const useUserStore = create<UserState>()(
     }),
     {
       name: "cakeroven-user-storage",
-      version: 5,
+      version: 6,
       migrate: (persisted) => {
-        if (persisted && typeof persisted === "object" && "profile" in persisted) {
-          const state = persisted as UserState & { profile: UserProfile & { stampsCollected?: number } };
-          return { ...state, isAuthenticated: false, loyaltyCard: null, profile: { name: "", phone: "", email: "", avatar: "", isVipMember: false, vipExpiryDate: "", walletBalance: 0 }, savedAddresses: [], selectedAddressId: "", favoriteItemIds: [], supportChat: [] };
-        }
         return persisted as UserState;
       },
     }

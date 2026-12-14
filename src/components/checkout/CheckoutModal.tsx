@@ -53,7 +53,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
 
   const { placeOrder } = useOrderStore();
   const storeOpen = useDemoSettingsStore((state) => state.storeOpen);
-  const { profile, savedAddresses, selectedAddressId, setSelectedAddress } =
+  const { isAuthenticated, profile, savedAddresses, selectedAddressId, setSelectedAddress, updateProfile, addAddress } =
     useUserStore();
 
   const activeAddr =
@@ -66,7 +66,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
   const [enteredOtp, setEnteredOtp] = useState("");
   const [otpExpiresAt, setOtpExpiresAt] = useState(0);
   const [remainingOtpSeconds, setRemainingOtpSeconds] = useState(0);
-  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [phoneVerified, setPhoneVerified] = useState(Boolean(isAuthenticated && profile.phone));
   const [otpError, setOtpError] = useState("");
   const demoOtpEnabled = process.env.NEXT_PUBLIC_DEMO_OTP_ENABLED === "true";
 
@@ -82,6 +82,11 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
   );
   const [city, setCity] = useState(activeAddr?.city || "Guntur");
   const [pincode, setPincode] = useState(activeAddr?.pincode || "522006");
+
+  useEffect(() => {
+    if (!isAuthenticated || !profile.phone) return;
+    setName(profile.name); setPhone(profile.phone.replace(/\D/g, "").slice(-10)); setPhoneVerified(true);
+  }, [isAuthenticated, profile.name, profile.phone]);
 
   const subtotal = getSubtotal();
   const deliveryFee = getDeliveryFee();
@@ -148,6 +153,13 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
       return;
     }
     if (!phoneVerified) { alert("Verify your phone number before continuing."); return; }
+
+    updateProfile({ name: name.trim(), phone: `+91 ${phone.replace(/\D/g, "").slice(-10)}` });
+    if (orderType === "delivery" && flat.trim() && street.trim()) {
+      const existing = activeAddr;
+      if (existing) setSelectedAddress(existing.id);
+      else addAddress({ tag: "Home", flat: flat.trim(), street: street.trim(), landmark: landmark.trim(), city: city.trim(), pincode: pincode.trim(), isDefault: true });
+    }
 
     if (orderType === "delivery" && !deliveryEligibility.isDeliverable) {
       alert(`Delivery eligibility is unavailable for this address: ${deliveryEligibility.reason}\n\nReview the Guntur delivery address. Store pickup has not been confirmed.`);
@@ -269,7 +281,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
           className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5"
         >
           <section className="space-y-3 rounded-2xl border border-[#f0e1e2] bg-white p-4">
-            <div><label className="text-xs font-bold text-[#2B1D14]">1. Customer details</label><p className="mt-1 text-[10px] text-[#806c63]">We use your phone number to confirm the order.</p></div>
+            <div><label className="text-xs font-bold text-[#2B1D14]">1. Customer details</label><p className="mt-1 text-[10px] text-[#806c63]">{isAuthenticated ? "Saved account details are ready for checkout." : "We use your phone number to confirm the order."}</p></div>
             <input required value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="Your name *" className="min-h-11 w-full rounded-xl border border-[#E8DCB8] bg-[#fffdfc] px-3 text-base sm:text-xs outline-none focus:border-[#D54F62]" />
             <div className="flex gap-2"><span className="flex min-h-11 items-center rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#563a35]">+91</span><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={(event) => { setPhone(event.target.value.replace(/\D/g, "").slice(-10)); setPhoneVerified(false); setDemoOtp(""); }} placeholder="10-digit mobile number *" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs outline-none focus:border-[#D54F62]" /><button type="button" onClick={sendOtp} disabled={!demoOtpEnabled} className="min-h-11 rounded-xl bg-[#D54F62] px-3 text-[11px] font-bold text-white disabled:opacity-45">{demoOtp ? "Send again" : "Send code"}</button></div>
             {demoOtp && !phoneVerified && <div className="flex flex-wrap items-center gap-2"><input value={enteredOtp} onChange={(event) => setEnteredOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" placeholder="6-digit code" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs tracking-[.2em]" /><button type="button" onClick={verifyOtp} className="min-h-11 rounded-xl border border-[#ead3d6] px-3 text-[11px] font-bold text-[#783C2D]">Verify</button><span className="text-[10px] text-[#806c63]">{remainingOtpSeconds}s</span><p className="w-full rounded-lg bg-[#FFF3F5] px-2.5 py-2 text-[10px] font-semibold text-[#8d4650]">Temporary demo OTP: <strong>{demoOtp}</strong> · expires in 2 minutes.</p></div>}
