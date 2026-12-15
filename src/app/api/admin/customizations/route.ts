@@ -31,7 +31,7 @@ export async function POST(request: Request) {
       for (let index = 0; index < options.length; index += 1) { const option = options[index]; await connection.query("INSERT INTO menu_customization_options (id, group_id, name, price_paise, dietary, sort_order) VALUES (?, ?, ?, ?, ?, ?)", [`option-${crypto.randomUUID()}`, groupId, String(option.name).trim(), Math.max(0, Math.round(Number(option.pricePaise || 0))), option.dietary || null, index]); }
       await connection.commit();
     } catch (error) { await connection.rollback(); throw error; } finally { connection.release(); }
-    return NextResponse.json({ group: (await loadGroups()).find((group) => group.id === groupId) }, { status: 201 });
+    return NextResponse.json({ group: (await loadGroups()).find((group) => String((group as Record<string, unknown>).id) === groupId) }, { status: 201 });
   } catch (error) { console.error("Admin customizations POST failed", error); return NextResponse.json({ message: "Unable to save add-on group." }, { status: 500 }); }
 }
 
@@ -43,7 +43,7 @@ export async function PUT(request: Request) {
     if (!id || !body.menuItemId || !name || !options.length) return NextResponse.json({ message: "Product, group name and options are required." }, { status: 400 });
     const pool = getDbPool(); const connection = await pool.getConnection();
     try { await connection.beginTransaction(); await connection.query("UPDATE menu_customization_groups SET menu_item_id = ?, name = ?, is_required = ?, min_selections = ?, max_selections = ?, price_mode = ? WHERE id = ?", [body.menuItemId, name, body.required ? 1 : 0, Number(body.minSelections || 0), body.maxSelections == null ? null : Number(body.maxSelections), body.priceMode === "absolute" ? "absolute" : "add-on", id]); await connection.query("DELETE FROM menu_customization_options WHERE group_id = ?", [id]); for (let index = 0; index < options.length; index += 1) { const option = options[index]; await connection.query("INSERT INTO menu_customization_options (id, group_id, name, price_paise, dietary, sort_order, is_available) VALUES (?, ?, ?, ?, ?, ?, ?)", [String(option.id || `option-${crypto.randomUUID()}`), id, String(option.name).trim(), Math.max(0, Math.round(Number(option.pricePaise || 0))), option.dietary || null, index, option.isAvailable === false ? 0 : 1]); } await connection.commit(); } catch (error) { await connection.rollback(); throw error; } finally { connection.release(); }
-    return NextResponse.json({ group: (await loadGroups()).find((group) => group.id === id) });
+    return NextResponse.json({ group: (await loadGroups()).find((group) => String((group as Record<string, unknown>).id) === id) });
   } catch (error) { console.error("Admin customizations PUT failed", error); return NextResponse.json({ message: "Unable to update add-on group." }, { status: 500 }); }
 }
 
