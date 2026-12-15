@@ -7,10 +7,11 @@ import { formatINR } from "@/lib/utils";
 
 type Option = { id?: string; name: string; pricePaise: number; dietary?: string | null; isAvailable?: boolean };
 type Group = { id: string; menuItemId: string; productName?: string; name: string; required: boolean; minSelections: number; maxSelections: number | null; priceMode: string; options: Option[] };
-const blank = (menuItemId = "") => ({ menuItemId, name: "", required: false, minSelections: 0, maxSelections: 1, priceMode: "add-on", options: [{ name: "", pricePaise: 0, dietary: null }] });
+type Draft = { menuItemId: string; name: string; required: boolean; minSelections: number; maxSelections: number | null; priceMode: string; options: Option[] };
+const blank = (menuItemId = ""): Draft => ({ menuItemId, name: "", required: false, minSelections: 0, maxSelections: 1, priceMode: "add-on", options: [{ name: "", pricePaise: 0, dietary: null }] });
 
 export function AdminAddonsManager() {
-  const [groups, setGroups] = useState<Group[]>([]); const [draft, setDraft] = useState(blank()); const [editing, setEditing] = useState<string | null>(null); const [query, setQuery] = useState(""); const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false); const [message, setMessage] = useState("");
+  const [groups, setGroups] = useState<Group[]>([]); const [draft, setDraft] = useState<Draft>(blank()); const [editing, setEditing] = useState<string | null>(null); const [query, setQuery] = useState(""); const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false); const [message, setMessage] = useState("");
   const load = async () => { setLoading(true); try { const response = await fetch("/api/admin/customizations", { headers: { Authorization: `Bearer ${window.localStorage.getItem("cr_adminToken") || ""}` }, cache: "no-store" }); const body = await response.json(); if (!response.ok) throw new Error(body.message || "Unable to load add-ons."); setGroups(body.groups || []); } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to load add-ons."); } finally { setLoading(false); } };
   useEffect(() => { void load(); }, []);
   const visible = useMemo(() => groups.filter((group) => `${group.productName} ${group.name} ${group.options.map((option) => option.name).join(" ")}`.toLowerCase().includes(query.toLowerCase())), [groups, query]);
