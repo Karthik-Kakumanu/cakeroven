@@ -4,6 +4,10 @@ import { requireAdmin } from "@/lib/admin-server";
 
 export const dynamic = "force-dynamic";
 
+function normalizeBoolean(value: unknown): number {
+  return value === true || value === 1 || value === "1" || value === "true" ? 1 : 0;
+}
+
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   const auth = await requireAdmin(request);
   if (auth.response) return auth.response;
@@ -13,7 +17,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const allowed: Record<string, string> = { categoryId: "category_id", name: "name", slug: "slug", description: "description", pricePaise: "price_paise", originalPricePaise: "original_price_paise", dietary: "dietary", imageUrl: "image_url", prepTimeMinutes: "prep_time_minutes", calories: "calories", isBestseller: "is_bestseller", isRecommended: "is_recommended", isNew: "is_new", isSpicy: "is_spicy", isAvailable: "is_available" };
     const entries = Object.entries(allowed).filter(([key]) => body[key] !== undefined);
     if (!entries.length) return NextResponse.json({ message: "No menu changes supplied." }, { status: 400 });
-    const values = entries.map(([key]) => body[key]);
+    const values = entries.map(([key]) => key.startsWith("is") ? normalizeBoolean(body[key]) : body[key]);
     const assignments = entries.map(([, column]) => `\`${column}\` = ?`).join(", ");
     const pool = getDbPool();
     const [result] = await pool.query(`UPDATE menu_items SET ${assignments} WHERE id = ?`, [...values, id]);

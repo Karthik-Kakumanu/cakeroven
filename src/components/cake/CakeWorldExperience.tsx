@@ -93,7 +93,6 @@ export function CakeWorldExperience() {
   const [galleryCategory, setGalleryCategory] = useState("all");
   const [collectionFilter, setCollectionFilter] = useState<string | null>(null);
   const [wallView, setWallView] = useState<"masonry" | "spotlight">("masonry");
-  const [photoLimit, setPhotoLimit] = useState(20);
   const [viewer, setViewer] = useState<ViewerState>(null);
   const [productionPhotos, setProductionPhotos] = useState<Media[]>([]);
   const [productionVideos, setProductionVideos] = useState<Media[]>([]);
@@ -164,10 +163,6 @@ export function CakeWorldExperience() {
       return !tags?.length || tags.includes(galleryCategory);
     });
   }, [galleryCategory, collectionFilter, filterMode, galleryPhotos]);
-
-  useEffect(() => {
-    setPhotoLimit(20);
-  }, [galleryCategory, collectionFilter, filterMode]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -245,7 +240,7 @@ export function CakeWorldExperience() {
   const visibleWholeCakes = filteredWholeCakes.slice(0, catalogLimit);
   const currentFilters = filterMode === "occasion" ? OCCASION_FILTERS : DESIGN_FILTERS;
   const selectedCollection = SIGNATURE_COLLECTIONS.find((item) => item.id === collectionFilter);
-  const visiblePhotos = filteredPhotos.slice(0, photoLimit);
+  const visiblePhotos = filteredPhotos;
   const reviewCount = CUSTOMER_REVIEWS.filter(
     (review) =>
       review.categories.includes("Custom Cakes") || /\bcake(s)?\b/i.test(review.reviewText)
@@ -716,21 +711,6 @@ export function CakeWorldExperience() {
             </p>
           )}
 
-          {photoLimit < filteredPhotos.length && (
-            <div className="mt-8 text-center">
-              <button
-                type="button"
-                onClick={() => setPhotoLimit((v) => Math.min(filteredPhotos.length, v + 24))}
-                className="min-h-11 rounded-full border border-[#d6c2b4] bg-white px-6 text-xs font-semibold text-[#23130E] transition hover:border-[#C84359] hover:bg-[#FAF4ED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84359]"
-              >
-                Show More Cake Designs{" "}
-                <span className="ml-1 text-[#8D6E63]">
-                  ({filteredPhotos.length - visiblePhotos.length} remaining)
-                </span>
-              </button>
-            </div>
-          )}
-
           <div className="mt-8">
             <CakeLookbook onOpen={(id) => openPhotoInLightbox(id)} />
           </div>
@@ -825,7 +805,7 @@ export function CakeWorldExperience() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {galleryVideos.slice(0, 8).map((video, index) => (
+            {galleryVideos.map((video, index) => (
               <div
                 key={video.id}
                 className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-black/30"
@@ -846,18 +826,6 @@ export function CakeWorldExperience() {
             ))}
           </div>
 
-          {galleryVideos.length > 8 && (
-            <div className="mt-6 text-center">
-              <button
-                type="button"
-                onClick={() => setViewer({ type: "video", index: 0 })}
-                className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 px-5 text-xs font-semibold text-[#F6DFC9] hover:bg-white/10"
-              >
-                Browse All {galleryVideos.length} Films in Theatre Mode
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          )}
         </div>
       </section>
 

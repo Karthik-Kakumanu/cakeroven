@@ -11,7 +11,7 @@ import { AdminModuleWorkspace } from "@/components/admin/AdminModuleWorkspace";
 import { AdminOrderAlertsProvider, useAdminOrderAlerts } from "@/components/admin/AdminOrderAlertsProvider";
 import { useOrderStore } from "@/store/order-store";
 import { useDemoSettingsStore } from "@/store/demo-settings-store";
-import { Bell, CalendarDays, LogOut, Menu, Plus, ShieldAlert, Store, X } from "lucide-react";
+import { Bell, CalendarDays, LogOut, Menu, Plus, Store, X } from "lucide-react";
 import Link from "next/link";
 
 type QuickAction = "add-product" | "change-price" | "mark-stock" | "create-offer" | "cake-enquiry" | "party-booking";
@@ -115,11 +115,6 @@ function StudioContent() {
         </header>
 
         <div className="mx-auto max-w-[1600px] space-y-5 p-3 sm:p-6 lg:p-8">
-          <div className="flex items-start gap-2.5 rounded-2xl border border-[#e9d4a1] bg-[#fff9e9] px-3.5 py-3 text-[10px] leading-5 text-[#795d37] shadow-[0_10px_30px_-26px_rgba(142,104,32,.65)] sm:px-4">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-            <p><strong className="text-[#533b27]">Production workspace · database connected.</strong> Orders, menu, store hours and delivery operations are managed from this console.</p>
-          </div>
-
           {activeTab === "overview" && <OverviewView selectedDate={selectedDate} onQuickAction={handleQuickAction} onTabChange={setActiveTab} onSimulateOrder={alerts.simulateNewOrder} />}
           {activeTab === "orders" && <LiveOrdersView />}
           {activeTab === "kitchen" && <KitchenManagementView />}

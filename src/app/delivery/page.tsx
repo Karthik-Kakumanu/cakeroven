@@ -56,8 +56,10 @@ export default function DeliveryPortalPage() {
       } catch (e) { if (!cancelled) setError(e instanceof Error ? e.message : "Unable to load assigned deliveries."); }
     };
     void load();
-    const timer = window.setInterval(() => void load(), 8000);
-    return () => { cancelled = true; window.clearInterval(timer); };
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void load(); }, 8000);
+    const onVisibilityChange = () => { if (document.visibilityState === "visible") void load(); };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => { cancelled = true; window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisibilityChange); };
   }, [token]);
 
   useEffect(() => {

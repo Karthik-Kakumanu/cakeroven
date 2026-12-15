@@ -4,7 +4,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { CATEGORIES } from "@/data/cake-roven-menu";
-import { useCafeStore } from "@/store/cafe-store";
 import { formatINR } from "@/lib/utils";
 import { VegBadge } from "@/components/common/VegBadge";
 import { PremiumIcon, PremiumIconName } from "@/components/common/PremiumIcon";
@@ -13,7 +12,6 @@ import { Search, Power, ChevronLeft, ChevronRight, X, Pencil, Plus, Upload, Imag
 import type { CategoryId, MenuItem } from "@/types/cafe";
 
 export function MenuManagerView() {
-  const { isItemInStock } = useCafeStore();
   const [serverItems, setServerItems] = useState<MenuItem[]>([]);
   const [serverLoaded, setServerLoaded] = useState(false);
   const [saveError, setSaveError] = useState("");
@@ -52,7 +50,7 @@ export function MenuManagerView() {
           id: String(item.id), name: String(item.name), slug: String(item.slug), description: String(item.description || ""), price: Number(item.price_paise || 0) / 100,
           categoryId: String(item.category_id) as CategoryId, dietary: (item.dietary as MenuItem["dietary"]) || null, image: String(item.image_url || "/images/products/temporary-placeholder.svg"),
           rating: item.rating ? Number(item.rating) : undefined, reviewCount: Number(item.review_count || 0), prepTimeMinutes: item.prep_time_minutes ? Number(item.prep_time_minutes) : undefined, calories: item.calories ? Number(item.calories) : undefined,
-          isBestseller: Boolean(item.is_bestseller), isRecommended: Boolean(item.is_recommended), isNew: Boolean(item.is_new), isSpicy: Boolean(item.is_spicy), isAvailable: Boolean(item.is_available), customizationGroups: [],
+          isBestseller: Boolean(item.is_bestseller), isRecommended: Boolean(item.is_recommended), isNew: Boolean(item.is_new), isSpicy: Boolean(item.is_spicy), isAvailable: item.is_available == null ? true : Boolean(item.is_available), customizationGroups: [],
         }));
         setServerItems(items); setServerLoaded(true);
       })
@@ -226,7 +224,7 @@ export function MenuManagerView() {
             </thead>
             <tbody className="divide-y divide-[#F5EFE6]">
               {pageItems.map((item) => {
-                const inStock = isItemInStock(item.id);
+                const inStock = item.isAvailable !== false;
 
                 return (
                   <tr
@@ -296,7 +294,7 @@ export function MenuManagerView() {
         <span>Showing {filteredItems.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, filteredItems.length)} of {filteredItems.length} matching products</span>
         <div className="flex items-center gap-2"><button type="button" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page <= 1} aria-label="Previous menu page" className="grid h-8 w-8 place-items-center rounded-lg border border-[#eadbdd] disabled:opacity-40"><ChevronLeft className="h-4 w-4" /></button><span aria-live="polite">Page {page} of {pageCount}</span><button type="button" onClick={() => setPage((value) => Math.min(pageCount, value + 1))} disabled={page >= pageCount} aria-label="Next menu page" className="grid h-8 w-8 place-items-center rounded-lg border border-[#eadbdd] disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button></div>
       </div>
-      {stockPrompt && <div className="fixed inset-0 z-[120] grid place-items-center bg-[#301c1c]/45 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) setStockPrompt(null); }}><section role="dialog" aria-modal="true" aria-labelledby="stock-confirm-title" className="w-full max-w-sm rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-2xl"><div className="flex justify-between gap-3"><div><p className="text-[9px] font-bold uppercase tracking-wider text-[#D54F62]">Production availability</p><h3 id="stock-confirm-title" className="mt-1 font-serif text-xl">{stockPrompt.inStock ? "Mark sold out?" : "Return to stock?"}</h3></div><button type="button" onClick={() => setStockPrompt(null)} aria-label="Close stock confirmation" className="grid h-8 w-8 place-items-center rounded-full hover:bg-[#FFF3F5]"><X className="h-4 w-4" /></button></div><p className="mt-2 text-xs text-[#846b65]">{stockPrompt.name} · this availability change will be saved to the production catalog.</p><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setStockPrompt(null)} className="min-h-9 rounded-full border border-[#eadbdd] px-4 text-[10px] font-semibold">Cancel</button><button type="button" onClick={async () => { const token = window.localStorage.getItem("cr_adminToken"); try { const response = await fetch(`/api/admin/menu/${encodeURIComponent(stockPrompt.id)}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` }, body: JSON.stringify({ isAvailable: !stockPrompt.inStock }) }); if (!response.ok) throw new Error("Unable to save availability."); setServerItems((items) => items.map((item) => item.id === stockPrompt.id ? { ...item, isAvailable: !stockPrompt.inStock } : item)); setStockPrompt(null); } catch (error) { setSaveError(error instanceof Error ? error.message : "Unable to save availability."); } }} className="min-h-9 rounded-full bg-[#D54F62] px-4 text-[10px] font-bold text-white">Save change</button></div></section></div>}
+      {stockPrompt && <div className="fixed inset-0 z-[120] grid place-items-center bg-[#301c1c]/45 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) setStockPrompt(null); }}><section role="dialog" aria-modal="true" aria-labelledby="stock-confirm-title" className="w-full max-w-sm rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-2xl"><div className="flex justify-between gap-3"><div><p className="text-[9px] font-bold uppercase tracking-wider text-[#D54F62]">Production availability</p><h3 id="stock-confirm-title" className="mt-1 font-serif text-xl">{stockPrompt.inStock ? "Mark sold out?" : "Return to stock?"}</h3></div><button type="button" onClick={() => setStockPrompt(null)} aria-label="Close stock confirmation" className="grid h-8 w-8 place-items-center rounded-full hover:bg-[#FFF3F5]"><X className="h-4 w-4" /></button></div><p className="mt-2 text-xs text-[#846b65]">{stockPrompt.name} · this availability change will be saved to the production catalog.</p><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setStockPrompt(null)} className="min-h-9 rounded-full border border-[#eadbdd] px-4 text-[10px] font-semibold">Cancel</button><button type="button" onClick={async () => { const token = window.localStorage.getItem("cr_adminToken"); const nextInStock = !stockPrompt.inStock; try { const response = await fetch(`/api/admin/menu/${encodeURIComponent(stockPrompt.id)}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` }, body: JSON.stringify({ isAvailable: nextInStock }) }); const data = await response.json().catch(() => ({})) as { message?: string }; if (!response.ok) throw new Error(data.message || "Unable to save availability."); setServerItems((items) => items.map((item) => item.id === stockPrompt.id ? { ...item, isAvailable: nextInStock } : item)); setStockPrompt(null); } catch (error) { setSaveError(error instanceof Error ? error.message : "Unable to save availability."); } }} className="min-h-9 rounded-full bg-[#D54F62] px-4 text-[10px] font-bold text-white">Save change</button></div></section></div>}
       {saveError && <p role="alert" className="rounded-xl border border-[#f1c5cb] bg-[#fff3f5] px-4 py-3 text-xs font-semibold text-[#a33f4d]">{saveError}</p>}
       {(editingItem || showAddProduct) && (
         <div className="fixed inset-0 z-[120] grid place-items-center bg-[#301c1c]/45 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) { setEditingItem(null); setShowAddProduct(false); } }}>

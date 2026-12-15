@@ -16,22 +16,81 @@
 START TRANSACTION;
 SET FOREIGN_KEY_CHECKS = 0;
 
-DELETE FROM order_status_history;
-DELETE FROM order_items;
-DELETE FROM orders;
-DELETE FROM customer_favorites;
-DELETE FROM customer_addresses;
-DELETE FROM customer_otp_codes;
-DELETE FROM loyalty_transactions;
-DELETE FROM cake_enquiries;
-DELETE FROM party_bookings;
-DELETE FROM customers;
-DELETE FROM admin_audit_log;
+-- Some installations were created before every optional migration was run.
+-- Execute each delete only when its table exists; otherwise one missing table
+-- must not abort the reset before customers/orders are cleared.
+SET @reset_sql = IF(
+  EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'order_status_history'),
+  'DELETE FROM order_status_history', 'SELECT 1'
+);
+PREPARE reset_stmt FROM @reset_sql; EXECUTE reset_stmt; DEALLOCATE PREPARE reset_stmt;
+
+SET @reset_sql = IF(
+  EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'order_items'),
+  'DELETE FROM order_items', 'SELECT 1'
+);
+PREPARE reset_stmt FROM @reset_sql; EXECUTE reset_stmt; DEALLOCATE PREPARE reset_stmt;
+
+SET @reset_sql = IF(
+  EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'orders'),
+  'DELETE FROM orders', 'SELECT 1'
+);
+PREPARE reset_stmt FROM @reset_sql; EXECUTE reset_stmt; DEALLOCATE PREPARE reset_stmt;
+
+SET @reset_sql = IF(
+  EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'customer_favorites'),
+  'DELETE FROM customer_favorites', 'SELECT 1'
+);
+PREPARE reset_stmt FROM @reset_sql; EXECUTE reset_stmt; DEALLOCATE PREPARE reset_stmt;
+
+SET @reset_sql = IF(
+  EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'customer_addresses'),
+  'DELETE FROM customer_addresses', 'SELECT 1'
+);
+PREPARE reset_stmt FROM @reset_sql; EXECUTE reset_stmt; DEALLOCATE PREPARE reset_stmt;
+
+SET @reset_sql = IF(
+  EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'customer_otp_codes'),
+  'DELETE FROM customer_otp_codes', 'SELECT 1'
+);
+PREPARE reset_stmt FROM @reset_sql; EXECUTE reset_stmt; DEALLOCATE PREPARE reset_stmt;
+
+SET @reset_sql = IF(
+  EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'loyalty_transactions'),
+  'DELETE FROM loyalty_transactions', 'SELECT 1'
+);
+PREPARE reset_stmt FROM @reset_sql; EXECUTE reset_stmt; DEALLOCATE PREPARE reset_stmt;
+
+SET @reset_sql = IF(
+  EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'cake_enquiries'),
+  'DELETE FROM cake_enquiries', 'SELECT 1'
+);
+PREPARE reset_stmt FROM @reset_sql; EXECUTE reset_stmt; DEALLOCATE PREPARE reset_stmt;
+
+SET @reset_sql = IF(
+  EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'party_bookings'),
+  'DELETE FROM party_bookings', 'SELECT 1'
+);
+PREPARE reset_stmt FROM @reset_sql; EXECUTE reset_stmt; DEALLOCATE PREPARE reset_stmt;
+
+SET @reset_sql = IF(
+  EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'customers'),
+  'DELETE FROM customers', 'SELECT 1'
+);
+PREPARE reset_stmt FROM @reset_sql; EXECUTE reset_stmt; DEALLOCATE PREPARE reset_stmt;
+
+SET @reset_sql = IF(
+  EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'admin_audit_log'),
+  'DELETE FROM admin_audit_log', 'SELECT 1'
+);
+PREPARE reset_stmt FROM @reset_sql; EXECUTE reset_stmt; DEALLOCATE PREPARE reset_stmt;
 
 SET FOREIGN_KEY_CHECKS = 1;
 COMMIT;
 
 -- Verification: every result should be 0 after the reset.
+-- Do not request OTP or sign in again until this result has been checked;
+-- verify-otp intentionally creates a customer for a new login.
 SELECT
   (SELECT COUNT(*) FROM customers) AS customers,
   (SELECT COUNT(*) FROM customer_addresses) AS addresses,

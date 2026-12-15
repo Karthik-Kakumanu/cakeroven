@@ -21,8 +21,12 @@ export default function OrdersPage() {
   useEffect(() => {
     if (!isAuthenticated) { replaceOrders([]); return; }
     const controller = new AbortController();
-    void fetch("/api/customer/orders", { cache: "no-store", signal: controller.signal })
-      .then(async (response) => {
+    let loading = false;
+    const loadHistory = async () => {
+      if (loading || document.visibilityState !== "visible") return;
+      loading = true;
+      try {
+        const response = await fetch("/api/customer/orders", { cache: "no-store", signal: controller.signal });
         if (!response.ok) return;
         const body = await response.json() as { orders?: Array<Record<string, unknown>> };
         const catalog = new Map(menuItems.map((item) => [item.id, item]));
@@ -41,9 +45,17 @@ export default function OrdersPage() {
           } as Order;
         });
         replaceOrders(mapped);
-      })
-      .catch((error: unknown) => { if ((error as { name?: string }).name !== "AbortError") console.warn("Account order history refresh failed", error); });
-    return () => controller.abort();
+      } catch (error: unknown) {
+        if ((error as { name?: string }).name !== "AbortError") console.warn("Account order history refresh failed", error);
+      } finally {
+        loading = false;
+      }
+    };
+    void loadHistory();
+    const timer = window.setInterval(() => void loadHistory(), 10000);
+    const onVisibilityChange = () => { if (document.visibilityState === "visible") void loadHistory(); };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => { controller.abort(); window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisibilityChange); };
   }, [isAuthenticated, menuItems, replaceOrders]);
 
   useEffect(() => {
@@ -66,8 +78,10 @@ export default function OrdersPage() {
       } catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; /* Keep the locally saved order visible if the refresh is temporarily unavailable. */ }
     };
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 5000);
-    return () => { cancelled = true; controller.abort(); window.clearInterval(timer); };
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void refresh(); }, 5000);
+    const onVisibilityChange = () => { if (document.visibilityState === "visible") void refresh(); };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => { cancelled = true; controller.abort(); window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisibilityChange); };
   }, [orders]);
 
   const visibleOrders = liveOrders ?? orders;

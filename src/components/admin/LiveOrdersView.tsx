@@ -101,8 +101,10 @@ export function LiveOrdersView() {
     if (!token) return;
     const load = () => fetch("/api/admin/orders", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }).then(async (response) => { if (!response.ok) throw new Error(`Unable to load production orders (${response.status}).`); const data = await response.json() as { orders?: Array<Record<string, unknown>> }; setServerOrders((data.orders || []).map(mapDatabaseOrder)); }).catch((error) => { console.error("Production orders could not be loaded", error); setServerOrders([]); });
     void load();
-    const timer = window.setInterval(() => void load(), 10000);
-    return () => window.clearInterval(timer);
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void load(); }, 10000);
+    const onVisibilityChange = () => { if (document.visibilityState === "visible") void load(); };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisibilityChange); };
   }, []);
   const orders = serverOrders ?? localOrders;
 
