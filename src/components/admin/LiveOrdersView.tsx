@@ -7,6 +7,7 @@ import { useOrderStore } from "@/store/order-store";
 import { formatINR, formatDate } from "@/lib/utils";
 import { VegBadge } from "@/components/common/VegBadge";
 import { LiveRiderMap } from "@/components/maps/LiveRiderMap";
+import { adminOrderStatus } from "@/lib/order-display";
 import {
   ChefHat,
   Check,
@@ -46,6 +47,45 @@ function exportOrders(orders: Order[]) {
   const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `cakeroven-orders-${new Date().toISOString().slice(0, 10)}.csv`; link.click(); URL.revokeObjectURL(url);
 }
 
+function CompletedOrders({ orders }: { orders: Order[] }) {
+  const completed = orders
+    .filter((order) => order.status === "delivered" || order.status === "completed")
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 12);
+
+  if (!completed.length) return null;
+
+  return (
+    <section className="rounded-3xl border border-[#e8dcb8] bg-white p-5 shadow-subtle">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#b37a39]">Order history</p>
+          <h3 className="mt-1 font-serif text-xl font-bold text-[#2b1d14]">Completed deliveries</h3>
+        </div>
+        <span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold text-emerald-800">{completed.length} retained</span>
+      </div>
+      <div className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {completed.map((order) => (
+          <article key={order.id} className="rounded-2xl border border-[#f0e1e2] bg-[#fffaf8] p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-serif text-base font-bold text-[#2b1d14]">#{order.orderNumber}</p>
+                <p className="mt-1 text-[11px] text-[#7a5e38]">{order.customer.name}</p>
+              </div>
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[9px] font-bold uppercase text-emerald-800">Delivered</span>
+            </div>
+            <p className="mt-3 text-xs font-semibold text-[#492a25]">{order.items.map((item) => `${item.quantity}× ${item.menuItem.name}`).join(" · ")}</p>
+            <div className="mt-3 flex items-center justify-between border-t border-[#eadfd9] pt-3 text-[10px] text-[#806c63]">
+              <span>{formatDate(order.createdAt)}</span>
+              <strong className="text-sm text-[#492a25]">{formatINR(order.total)}</strong>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function LiveOrdersView() {
   const { orders: localOrders, updateOrderStatus } = useOrderStore();
   const [serverOrders, setServerOrders] = useState<Order[] | null>(null);
@@ -79,17 +119,19 @@ export function LiveOrdersView() {
       || o.status === "delivery-issue"
   );
 
-  const handleStatusChange = (orderId: string, status: OrderStatus, reason?: string) => {
+  const handleStatusChange = async (orderId: string, status: OrderStatus, reason?: string) => {
     if (serverOrders) {
       const token = window.localStorage.getItem("cr_adminToken");
-      void fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` }, body: JSON.stringify({ status, rejectionReason: reason }) }).then(() => setServerOrders((current) => current?.map((order) => order.id === orderId ? { ...order, status, rejectionReason: reason } : order) || null));
+      const response = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` }, body: JSON.stringify({ status, rejectionReason: reason }) });
+      if (!response.ok) { setAssignError("The order update was not saved. Refresh and try again."); return; }
+      setServerOrders((current) => current?.map((order) => order.id === orderId ? { ...order, status, rejectionReason: reason } : order) || null);
       return;
     }
     updateOrderStatus(orderId, status, reason);
   };
   const confirmReject = () => {
     if (!rejectOrderId || !rejectionReason) return;
-    handleStatusChange(rejectOrderId, "rejected", rejectionReason);
+    void handleStatusChange(rejectOrderId, "rejected", rejectionReason);
     setRejectOrderId(null);
     setRejectionReason("");
   };
@@ -140,6 +182,8 @@ export function LiveOrdersView() {
         </div>
       </div>
 
+      <CompletedOrders orders={orders} />
+
       {activeOrders.length === 0 ? (
         <div className="bg-white rounded-3xl p-10 text-center border border-[#E8DCB8] space-y-3">
           <ChefHat className="w-12 h-12 text-[#9A7B4F] mx-auto opacity-50" />
@@ -176,7 +220,7 @@ export function LiveOrdersView() {
                             : "bg-emerald-50 text-emerald-800 border-emerald-300"
                         }`}
                       >
-                        {order.status}
+                        {adminOrderStatus(order.status)}
                       </span>
                     </div>
                     <span className="text-[11px] text-[#7A5E38] block mt-0.5">
@@ -261,7 +305,7 @@ export function LiveOrdersView() {
                     <strong>Delivery Note:</strong> {order.specialInstructions}
                   </div>
                 )}
-                {order.orderType === "delivery" && ["assigned", "picked-up", "out-for-delivery"].includes(order.status) && <LiveRiderMap rider={order.deliveryPartnerLocation} destination={order.customer.deliveryAddress ? { latitude: order.customer.deliveryAddress.latitude, longitude: order.customer.deliveryAddress.longitude } : undefined} label="Rider location" />}
+                {order.orderType === "delivery" && ["assigned", "picked-up", "out-for-delivery", "delivery-issue"].includes(order.status) && <LiveRiderMap rider={order.deliveryPartnerLocation} destination={order.customer.deliveryAddress ? { latitude: order.customer.deliveryAddress.latitude, longitude: order.customer.deliveryAddress.longitude } : undefined} label="Rider location" />}
               </div>
 
               {/* Order Total & Controls */}

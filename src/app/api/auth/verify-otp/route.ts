@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     const customer = (customerRows as Array<Record<string, unknown>>)[0];
     if (!crmCard && purpose === "signup") void enrollCrmCustomer({ name, phone, dob: effectiveDob || undefined });
     try { await pool.query("UPDATE customers SET crm_member_code = ?, loyalty_stamps = ?, loyalty_rewards = ?, loyalty_last_synced_at = NOW() WHERE id = ?", [crmCard?.memberCode || null, crmCard?.currentStamps || 0, crmCard?.totalRewards || 0, customer.id]); } catch (error) { console.warn("CRM loyalty snapshot migration is not installed yet", error); }
-    await pool.query("DELETE FROM customer_otp_codes WHERE phone = ?", [phone]); setCustomerSession(String(customer.id), phone);
+    await pool.query("DELETE FROM customer_otp_codes WHERE phone = ?", [phone]); await setCustomerSession(String(customer.id), phone);
     const card = crmCard || { name, phone: `+91 ${phone}`, memberCode: "", currentStamps: 0, totalRewards: 0 };
     return NextResponse.json({ card, customer: { ...customer, name: crmCard?.name || customer.name }, existingCrmCustomer: Boolean(crmCard), welcomeMessage: crmCard ? "Welcome back to Cake Roven. Your loyalty benefits are ready." : "Your Cake Roven account is ready. You are now part of our loyalty programme." });
   } catch (error) { console.error("OTP verification failed", error); return NextResponse.json({ message: "Unable to verify the code." }, { status: 500 }); }

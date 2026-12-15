@@ -17,10 +17,10 @@ export function normalizeCustomerPhone(value: unknown) {
   return digits.length >= 10 ? digits.slice(-10) : digits;
 }
 
-export function setCustomerSession(customerId: string, phone: string) {
+export async function setCustomerSession(customerId: string, phone: string) {
   const exp = Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
   const payload = Buffer.from(JSON.stringify({ customerId, phone: normalizeCustomerPhone(phone), exp })).toString("base64url");
-  cookies().set(COOKIE_NAME, `${payload}.${sign(payload)}`, {
+  (await cookies()).set(COOKIE_NAME, `${payload}.${sign(payload)}`, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -29,8 +29,8 @@ export function setCustomerSession(customerId: string, phone: string) {
   });
 }
 
-export function clearCustomerSession() {
-  cookies().set(COOKIE_NAME, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 });
+export async function clearCustomerSession() {
+  (await cookies()).set(COOKIE_NAME, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 });
 }
 
 export async function readCustomerSession() {

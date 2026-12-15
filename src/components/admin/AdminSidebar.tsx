@@ -34,9 +34,10 @@ type AdminSidebarProps = {
   onToggleCollapsed: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  liveOrderCount?: number;
 };
 
-export function AdminSidebar({ activeTab, onTabChange, collapsed, onToggleCollapsed, mobileOpen, onCloseMobile }: AdminSidebarProps) {
+export function AdminSidebar({ activeTab, onTabChange, collapsed, onToggleCollapsed, mobileOpen, onCloseMobile, liveOrderCount = 0 }: AdminSidebarProps) {
   return (
     <>
       {mobileOpen && <button type="button" aria-label="Close admin navigation" onClick={onCloseMobile} className="fixed inset-0 z-[79] bg-[#301c1c]/40 backdrop-blur-[2px] lg:hidden" />}
@@ -69,6 +70,7 @@ export function AdminSidebar({ activeTab, onTabChange, collapsed, onToggleCollap
               <button key={id} type="button" onClick={() => { onTabChange(id); onCloseMobile(); }} aria-current={selected ? "page" : undefined} title={collapsed ? label : undefined} className={`group flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] ${selected ? "bg-[#d54f62] text-white shadow-[0_10px_22px_-12px_rgba(213,79,98,.8)]" : "text-[#d6b8ae] hover:bg-white/10 hover:text-white"} ${collapsed ? "lg:justify-center lg:px-2" : ""}`}>
                 <Icon className={`h-4 w-4 shrink-0 ${selected ? "text-white" : "text-[#d49a9b] group-hover:text-[#e8c77f]"}`} />
                 <span className={`min-w-0 truncate ${collapsed ? "lg:hidden" : ""}`}>{label}</span>
+                {id === "orders" && liveOrderCount > 0 && <span className={`ml-auto grid min-w-5 place-items-center rounded-full bg-[#D54F62] px-1.5 text-[9px] font-bold text-white ${collapsed ? "lg:hidden" : ""}`}>{liveOrderCount}</span>}
                 {selected && !collapsed && <ChevronRight className="ml-auto h-3.5 w-3.5 text-white/80" />}
               </button>
             );

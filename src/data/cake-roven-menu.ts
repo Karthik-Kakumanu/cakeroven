@@ -2,6 +2,7 @@ import { Category, CategoryId, CustomizationGroup, CustomizationOption, DietaryT
 import officialMenu from "@/data/official-menu.json";
 import legacyIds from "@/data/legacy-menu-id-map.json";
 import generatedProductImages from "@/data/generated-product-images.json";
+import { getPizzaFallbackImage } from "@/lib/menu-image-fallback";
 
 const categoryIcons: Record<string, string> = Object.fromEntries(["soups", "eggitarians", "veg-starters", "nonveg-starters", "seafood", "sandwiches", "burgers", "fried-chicken", "pasta", "maggi", "wraps", "pizza", "noodles", "fried-rice", "shakes", "beverages", "desserts", "pastries"].map((id) => [id, "food"]));
 
@@ -64,6 +65,10 @@ const soupAddOn = officialMenu.addOns.find((addOn) => addOn.id === "half-extra-s
 const legacyIdMap = legacyIds as Record<string, string>;
 const generatedImageMap = generatedProductImages as Record<string, string>;
 
+// The original generated map used one pizza image for every pizza product.
+// Keep uploaded/approved product URLs authoritative, but give catalog-seeded
+// pizza items a stable, visually distinct fallback until a real product image
+// is uploaded from the admin portal.
 export const MENU_ITEMS: MenuItem[] = officialMenu.products.map((product) => {
   const variants = product.variants as { id: string; label: string; price: number; dietary?: string; imagePath?: string }[] | undefined;
   const isSuppliedSoupImage = product.categoryId === "soups" && product.imageStatus === "ai_generated_pending_client_approval";
@@ -153,6 +158,7 @@ export const MENU_ITEMS: MenuItem[] = officialMenu.products.map((product) => {
     image: isSuppliedSoupImage
       ? product.imagePath
       : individualImage
+        ?? (product.categoryId === "pizza" ? getPizzaFallbackImage(product) : undefined)
         ?? MENU_CATEGORY_ICON_IMAGES[product.categoryId]
         ?? MENU_CATEGORY_IMAGES[product.categoryId]
         ?? MENU_CATEGORY_ICON_IMAGES.desserts,

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
+import { isSameCustomerAddress } from "@/lib/customer-address";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -62,11 +63,35 @@ export async function POST(request: Request) {
     const savedCustomerId = (customerRows as Array<{ id: string }>)[0]?.id || customerId;
     if (orderType === "delivery" && address) {
       queryStep = "save customer address";
-      await connection.query(
-        `INSERT INTO customer_addresses (id, customer_id, tag, flat, street, landmark, city, pincode, latitude, longitude, location_source, is_default)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE)`,
-        [crypto.randomUUID(), savedCustomerId, ["Home", "Work", "Friends", "Other"].includes(text(address.tag)) ? text(address.tag) : "Home", text(address.flat), text(address.street), text(address.landmark) || null, text(address.city), text(address.pincode), address.latitude ?? null, address.longitude ?? null, text(address.locationSource) || null],
+      const [savedAddressRows] = await connection.query(
+        `SELECT id, tag, flat, street, landmark, city, pincode, latitude, longitude, is_default AS isDefault
+         FROM customer_addresses WHERE customer_id = ? ORDER BY is_default DESC, updated_at DESC`,
+        [savedCustomerId],
       );
+      const savedAddresses = savedAddressRows as Array<Record<string, unknown>>;
+      const matchingAddresses = savedAddresses.filter((savedAddress) => isSameCustomerAddress(savedAddress, address));
+      const matchingAddress = matchingAddresses[0];
+      const tag = ["Home", "Work", "Friends", "Other"].includes(text(address.tag)) ? text(address.tag) : "Home";
+      const values = [tag, text(address.flat), text(address.street), text(address.landmark) || null, text(address.city), text(address.pincode), address.latitude ?? null, address.longitude ?? null, text(address.locationSource) || null];
+
+      if (matchingAddress?.id) {
+        await connection.query(
+          `UPDATE customer_addresses
+           SET tag = ?, flat = ?, street = ?, landmark = ?, city = ?, pincode = ?, latitude = ?, longitude = ?, location_source = ?, is_default = TRUE
+           WHERE id = ? AND customer_id = ?`,
+          [...values, matchingAddress.id, savedCustomerId],
+        );
+        const duplicateIds = matchingAddresses.slice(1).map((row) => row.id).filter((id): id is string => typeof id === "string");
+        if (duplicateIds.length) {
+          await connection.query(`DELETE FROM customer_addresses WHERE customer_id = ? AND id IN (${duplicateIds.map(() => "?").join(",")})`, [savedCustomerId, ...duplicateIds]);
+        }
+      } else {
+        await connection.query(
+          `INSERT INTO customer_addresses (id, customer_id, tag, flat, street, landmark, city, pincode, latitude, longitude, location_source, is_default)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [crypto.randomUUID(), savedCustomerId, ...values, savedAddresses.length === 0],
+        );
+      }
     }
     queryStep = "save order";
     await connection.query(

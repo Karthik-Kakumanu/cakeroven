@@ -30,10 +30,9 @@ function createPool() {
 }
 
 export function getDbPool() {
-  if (process.env.NODE_ENV === "development") {
-    global.cakeRovenDbPool ??= createPool();
-    return global.cakeRovenDbPool;
-  }
-
-  return createPool();
+  // Reuse one pool for the lifetime of the Node.js process in every
+  // environment. Creating a pool per request exhausts Hostinger's MySQL
+  // connection limit and causes intermittent 500/503 responses.
+  global.cakeRovenDbPool ??= createPool();
+  return global.cakeRovenDbPool;
 }

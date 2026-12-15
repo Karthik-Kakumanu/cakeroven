@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
+import { normalizeMenuImage } from "@/lib/menu-image-fallback";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ export async function GET() {
     const [options] = await pool.query("SELECT id, group_id AS groupId, name, price_paise AS pricePaise, dietary, sort_order AS sortOrder, is_available AS isAvailable FROM menu_customization_options WHERE is_available = TRUE ORDER BY sort_order, name");
     const optionRows = options as Array<Record<string, unknown>>;
     const groupRows = groups as Array<Record<string, unknown>>;
-    const items = (rows as Array<Record<string, unknown>>).map((item) => ({ ...item, customizationGroups: groupRows.filter((group) => group.menuItemId === item.id).map((group) => ({ ...group, required: Boolean(group.required), options: optionRows.filter((option) => option.groupId === group.id).map((option) => ({ ...option, pricePaise: Number(option.pricePaise) })) })) }));
+    const items = (rows as Array<Record<string, unknown>>).map((item) => ({ ...normalizeMenuImage(item), customizationGroups: groupRows.filter((group) => group.menuItemId === item.id).map((group) => ({ ...group, required: Boolean(group.required), options: optionRows.filter((option) => option.groupId === group.id).map((option) => ({ ...option, pricePaise: Number(option.pricePaise) })) })) }));
     return NextResponse.json({ items }, { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } });
   } catch { return NextResponse.json({ message: "Menu is temporarily unavailable." }, { status: 503 }); }
 }

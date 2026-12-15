@@ -5,6 +5,7 @@ import { Maximize2, X } from "lucide-react";
 
 interface PortraitVideoPlayerProps {
   src: string;
+  fallbackSrc?: string;
   poster: string;
   ariaLabel: string;
   footerLabel?: string;
@@ -14,6 +15,7 @@ interface PortraitVideoPlayerProps {
 
 export function PortraitVideoPlayer({
   src,
+  fallbackSrc,
   poster,
   ariaLabel,
   footerLabel = "Cake Roven Café · Guntur",
@@ -28,6 +30,17 @@ export function PortraitVideoPlayer({
   const [reducedMotion, setReducedMotion] = useState(false);
   const [fullViewOpen, setFullViewOpen] = useState(false);
   const [resumeTime, setResumeTime] = useState(0);
+  const [firstViewAutoplay, setFirstViewAutoplay] = useState(false);
+
+  const viewedStorageKey = `cakeroven:intro-video-viewed:${src}`;
+
+  useEffect(() => {
+    try {
+      setFirstViewAutoplay(window.localStorage.getItem(viewedStorageKey) !== "1");
+    } catch {
+      setFirstViewAutoplay(true);
+    }
+  }, [viewedStorageKey]);
 
   useEffect(() => {
     setReducedMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -48,7 +61,7 @@ export function PortraitVideoPlayer({
   }, [fullViewOpen]);
 
   useEffect(() => {
-    if (!autoPlayInView || fullViewOpen) return;
+    if (!autoPlayInView || !firstViewAutoplay || fullViewOpen) return;
     const video = inlineRef.current;
     if (!video) return;
     if (!inView || reducedMotion || document.visibilityState === "hidden") {
@@ -57,7 +70,7 @@ export function PortraitVideoPlayer({
       video.muted = true;
       void video.play().catch(() => undefined);
     }
-  }, [autoPlayInView, inView, reducedMotion, fullViewOpen]);
+  }, [autoPlayInView, firstViewAutoplay, inView, reducedMotion, fullViewOpen]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -138,16 +151,26 @@ export function PortraitVideoPlayer({
             src={src}
             aria-label={ariaLabel}
             muted
-            autoPlay={autoPlayInView && inView && !reducedMotion && !fullViewOpen}
+            autoPlay={autoPlayInView && firstViewAutoplay && inView && !reducedMotion && !fullViewOpen}
             loop
             playsInline
             controls
             controlsList="nodownload nofullscreen noremoteplayback"
             disablePictureInPicture
-            preload="none"
+            preload="metadata"
             poster={poster}
+            onPlay={() => {
+              try {
+                window.localStorage.setItem(viewedStorageKey, "1");
+              } catch {
+                // Video playback should never fail because storage is unavailable.
+              }
+              setFirstViewAutoplay(false);
+            }}
             className="h-full w-full object-cover"
           >
+            <source src={src} type="video/mp4" />
+            {fallbackSrc ? <source src={fallbackSrc} type="video/webm" /> : null}
             <track kind="captions" />
           </video>
 
@@ -191,7 +214,6 @@ export function PortraitVideoPlayer({
           >
             <video
               ref={fullRef}
-              src={src}
               poster={poster}
               aria-label={ariaLabel}
               controls
@@ -201,6 +223,8 @@ export function PortraitVideoPlayer({
               loop
               className="h-full w-full object-cover"
             >
+              <source src={src} type="video/mp4" />
+              {fallbackSrc ? <source src={fallbackSrc} type="video/webm" /> : null}
               <track kind="captions" />
             </video>
           </div>

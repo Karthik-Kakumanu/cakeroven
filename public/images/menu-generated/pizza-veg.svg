@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Vegetarian pizza</title>
+  <desc id="desc">Cake Roven vegetarian pizza placeholder artwork</desc>
+  <image href="/images/menu-generated/pizza.webp" width="800" height="600" preserveAspectRatio="xMidYMid slice"/>
+  <rect width="800" height="600" fill="#3f8f63" opacity=".16"/>
+  <circle cx="690" cy="92" r="52" fill="#e5f5df" opacity=".9"/>
+  <circle cx="690" cy="92" r="17" fill="#3f8f63"/>
+</svg>

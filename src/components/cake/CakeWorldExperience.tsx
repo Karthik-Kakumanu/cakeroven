@@ -152,18 +152,17 @@ export function CakeWorldExperience() {
   }, [selectedCategory, catalogSearch]);
 
   // Gallery filtering
-  const galleryPhotos = useMemo(() => productionPhotos.length ? [...productionPhotos, ...allPhotos] : allPhotos, [productionPhotos]);
-  const galleryVideos = useMemo(() => productionVideos.length ? [...productionVideos, ...allVideos] : allVideos, [productionVideos]);
+  const galleryPhotos = useMemo(() => productionPhotos.length ? productionPhotos : allPhotos, [productionPhotos]);
+  const galleryVideos = useMemo(() => productionVideos.length ? productionVideos : allVideos, [productionVideos]);
   const filteredPhotos = useMemo(() => {
     if (collectionFilter) {
       return galleryPhotos.filter((photo) => photo.collectionIds?.includes(collectionFilter));
     }
     if (galleryCategory === "all") return galleryPhotos;
-    return galleryPhotos.filter((photo) =>
-      (filterMode === "occasion" ? photo.occasionTags : photo.designTags)?.includes(
-        galleryCategory
-      )
-    );
+    return galleryPhotos.filter((photo) => {
+      const tags = filterMode === "occasion" ? photo.occasionTags : photo.designTags;
+      return !tags?.length || tags.includes(galleryCategory);
+    });
   }, [galleryCategory, collectionFilter, filterMode, galleryPhotos]);
 
   useEffect(() => {
@@ -478,7 +477,7 @@ export function CakeWorldExperience() {
                 Find a Cake for Your Celebration
               </h2>
               <p className="mt-2 max-w-2xl text-sm text-[#6E5349]">
-                Explore {allPhotos.length} authentic handcrafted cakes from our Guntur bakery. Tap
+                Explore {galleryPhotos.length} authentic handcrafted cakes from our Guntur bakery. Tap
                 any design to zoom in, share, or enquire on WhatsApp.
               </p>
             </div>
@@ -826,7 +825,7 @@ export function CakeWorldExperience() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {allVideos.slice(0, 8).map((video, index) => (
+            {galleryVideos.slice(0, 8).map((video, index) => (
               <div
                 key={video.id}
                 className="min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-black/30"
@@ -847,14 +846,14 @@ export function CakeWorldExperience() {
             ))}
           </div>
 
-          {allVideos.length > 8 && (
+          {galleryVideos.length > 8 && (
             <div className="mt-6 text-center">
               <button
                 type="button"
                 onClick={() => setViewer({ type: "video", index: 0 })}
                 className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 px-5 text-xs font-semibold text-[#F6DFC9] hover:bg-white/10"
               >
-                Browse All {allVideos.length} Films in Theatre Mode
+                Browse All {galleryVideos.length} Films in Theatre Mode
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>

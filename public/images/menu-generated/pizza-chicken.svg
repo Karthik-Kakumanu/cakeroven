@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Chicken pizza</title>
+  <desc id="desc">Cake Roven chicken pizza placeholder artwork</desc>
+  <image href="/images/menu-generated/pizza.webp" width="800" height="600" preserveAspectRatio="xMidYMid slice"/>
+  <rect width="800" height="600" fill="#b34d52" opacity=".18"/>
+  <circle cx="690" cy="92" r="52" fill="#ffe2df" opacity=".92"/>
+  <path d="M672 76l36 32M708 76l-36 32" stroke="#b34d52" stroke-width="11" stroke-linecap="round"/>
+</svg>

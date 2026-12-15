@@ -66,6 +66,25 @@ function StudioContent() {
   const alerts = useAdminOrderAlerts();
   const { orders } = useOrderStore();
   const pendingCount = useMemo(() => orders.filter((order) => order.status === "placed").length, [orders]);
+  const [liveOrderCount, setLiveOrderCount] = useState(0);
+  useEffect(() => {
+    const token = window.localStorage.getItem("cr_adminToken") || "";
+    if (!token) return;
+    const loadLiveCount = async () => {
+      try {
+        const response = await fetch("/api/admin/orders", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json() as { orders?: Array<{ status?: string }> };
+        const count = (data.orders || []).filter((order) => !["delivered", "completed", "rejected", "cancelled"].includes(String(order.status))).length;
+        setLiveOrderCount(count);
+      } catch {
+        // The page remains usable if the badge refresh is temporarily unavailable.
+      }
+    };
+    void loadLiveCount();
+    const timer = window.setInterval(() => void loadLiveCount(), 10000);
+    return () => window.clearInterval(timer);
+  }, []);
   const signOut = () => { window.localStorage.removeItem("cr_adminToken"); window.localStorage.removeItem("cr_adminUsername"); window.location.reload(); };
 
   const handleQuickAction = (action: QuickAction) => {
@@ -77,7 +96,7 @@ function StudioContent() {
 
   return (
     <div className="min-h-screen bg-[#f7f2ef] text-[#492a25] lg:flex">
-      <AdminSidebar activeTab={activeTab} onTabChange={setActiveTab} collapsed={collapsed} onToggleCollapsed={() => setCollapsed((value) => !value)} mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
+      <AdminSidebar activeTab={activeTab} onTabChange={setActiveTab} collapsed={collapsed} onToggleCollapsed={() => setCollapsed((value) => !value)} mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} liveOrderCount={liveOrderCount} />
       <main className="min-w-0 flex-1">
         <header className="sticky top-0 z-30 border-b border-[#eadfd9] bg-[#fffdfb]/95 px-3 py-3 shadow-[0_8px_28px_-24px_rgba(65,35,28,.5)] backdrop-blur-md sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-[1600px] items-center gap-3">

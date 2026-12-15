@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { SavedAddress, SupportMessage } from "@/types/cafe";
 import { STORE_CONFIG } from "@/store/store-config";
+import { isSameCustomerAddress } from "@/lib/customer-address";
 
 interface UserProfile {
   name: string;
@@ -49,6 +50,7 @@ interface UserState {
   setPureVegOnly: (vegOnly: boolean) => void;
   addSupportMessage: (text: string, sender?: "user" | "support") => void;
   clearSupportChat: () => void;
+  hydrateAccount: (data: { name: string; phone: string; email?: string | null; dob?: string | null; addresses?: SavedAddress[]; favoriteItemIds?: string[] }) => void;
 }
 
 const DEFAULT_ADDRESSES: SavedAddress[] = [];
@@ -79,9 +81,12 @@ export const useUserStore = create<UserState>()(
       },
 
       signIn: (data) => {
+        const oldPhone = get().profile.phone.replace(/\D/g, "").slice(-10);
+        const newPhone = data.phone.replace(/\D/g, "").slice(-10);
         set({
           isAuthenticated: true,
           profile: { ...get().profile, ...data },
+          ...(oldPhone && newPhone && oldPhone !== newPhone ? { savedAddresses: [], selectedAddressId: "", favoriteItemIds: [], loyaltyCard: null, supportChat: [] } : {}),
         });
       },
 
@@ -90,6 +95,10 @@ export const useUserStore = create<UserState>()(
         set({
           isAuthenticated: false,
           loyaltyCard: null,
+          savedAddresses: [],
+          selectedAddressId: "",
+          favoriteItemIds: [],
+          supportChat: [],
           profile: { name: "", phone: "", email: "", dob: "", avatar: "", isVipMember: false, vipExpiryDate: "", walletBalance: 0 },
         });
       },
@@ -97,10 +106,16 @@ export const useUserStore = create<UserState>()(
       setLoyaltyCard: (loyaltyCard) => set({ loyaltyCard }),
 
       addAddress: (newAddr) => {
-        const id = `addr-${Date.now()}`;
+        const existing = get().savedAddresses.find((address) => isSameCustomerAddress(address, newAddr));
+        if (existing) {
+          set({ selectedAddressId: existing.id });
+          return;
+        }
+        const id = globalThis.crypto?.randomUUID?.() || `addr-${Date.now()}`;
         const address: SavedAddress = { ...newAddr, id };
         const updated = [...get().savedAddresses, address];
         set({ savedAddresses: updated, selectedAddressId: id });
+        void syncAccount(get());
       },
 
       updateAddress: (id, partial) => {
@@ -109,6 +124,7 @@ export const useUserStore = create<UserState>()(
             a.id === id ? { ...a, ...partial } : a
           ),
         });
+        void syncAccount(get());
       },
 
       deleteAddress: (id) => {
@@ -120,6 +136,7 @@ export const useUserStore = create<UserState>()(
               ? remaining[0]?.id || ""
               : get().selectedAddressId,
         });
+        void syncAccount(get());
       },
 
       setSelectedAddress: (id) => {
@@ -130,6 +147,7 @@ export const useUserStore = create<UserState>()(
         const addresses = get().savedAddresses;
         if (!addresses.some((address) => address.id === id)) return;
         set({ savedAddresses: addresses.map((address) => ({ ...address, isDefault: address.id === id })), selectedAddressId: id });
+        void syncAccount(get());
       },
 
       getSelectedAddress: () => {
@@ -145,6 +163,13 @@ export const useUserStore = create<UserState>()(
           set({ favoriteItemIds: current.filter((id) => id !== itemId) });
         } else {
           set({ favoriteItemIds: [...current, itemId] });
+        }
+        if (get().isAuthenticated) {
+          void fetch(`/api/customer/favorites${current.includes(itemId) ? `?menuItemId=${encodeURIComponent(itemId)}` : ""}`, {
+            method: current.includes(itemId) ? "DELETE" : "POST",
+            headers: { "Content-Type": "application/json" },
+            body: current.includes(itemId) ? undefined : JSON.stringify({ menuItemId: itemId }),
+          }).catch(() => undefined);
         }
       },
 
@@ -188,13 +213,31 @@ export const useUserStore = create<UserState>()(
       clearSupportChat: () => {
         set({ supportChat: INITIAL_SUPPORT_MESSAGES });
       },
+
+      hydrateAccount: (data) => set({
+        isAuthenticated: true,
+        profile: { ...get().profile, name: data.name, phone: data.phone, email: data.email || "", dob: data.dob || "" },
+        savedAddresses: data.addresses || [],
+        selectedAddressId: (data.addresses || []).find((address) => address.isDefault)?.id || data.addresses?.[0]?.id || "",
+        favoriteItemIds: data.favoriteItemIds || [],
+      }),
     }),
     {
       name: "cakeroven-user-storage",
-      version: 6,
+      version: 7,
+      partialize: (state) => ({ isPureVegOnly: state.isPureVegOnly }),
       migrate: (persisted) => {
         return persisted as UserState;
       },
     }
   )
 );
+
+function syncAccount(state: UserState) {
+  if (!state.isAuthenticated || !state.profile.phone) return;
+  void fetch("/api/customer/profile", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: state.profile.name, phone: state.profile.phone, email: state.profile.email, dob: state.profile.dob, addresses: state.savedAddresses }),
+  }).catch(() => undefined);
+}

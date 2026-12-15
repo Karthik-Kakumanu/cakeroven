@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 import { Order, OrderReview, OrderStatus } from "@/types/cafe";
 import { canTransitionOrderStatus } from "@/lib/order-transitions";
 
@@ -12,15 +11,16 @@ interface OrderState {
   addOrderReview: (orderId: string, review: OrderReview) => void;
   setActiveTrackingId: (id: string | null) => void;
   getOrderById: (orderId: string) => Order | undefined;
+  replaceOrders: (orders: Order[]) => void;
 }
 
 const INITIAL_DEMO_ORDERS: Order[] = [];
 /* Previous fictional sample orders were removed so operational views only show orders created in this demo. */
 
 
-export const useOrderStore = create<OrderState>()(
-  persist(
-    (set, get) => ({
+// Orders are server-authoritative. Keep only an in-memory view for immediate UI
+// feedback; never persist customer/order data in browser storage.
+export const useOrderStore = create<OrderState>()((set, get) => ({
       orders: INITIAL_DEMO_ORDERS,
       activeTrackingId: null,
 
@@ -54,19 +54,5 @@ export const useOrderStore = create<OrderState>()(
       getOrderById: (orderId) => {
         return get().orders.find((o) => o.id === orderId);
       },
-    }),
-    {
-      name: "cakeroven-orders-storage",
-      version: 3,
-      merge: (persisted, current) => {
-        const saved = persisted as Partial<OrderState>;
-        return {
-          ...current,
-          ...saved,
-          // Drop old browser-demo cash orders: website orders now require prepaid checkout.
-          orders: (saved.orders ?? current.orders).filter((order) => (order.paymentMethod as string) !== "cod_counter" && !["ord-1001", "ord-1002"].includes(order.id)),
-        };
-      },
-    }
-  )
-);
+      replaceOrders: (orders) => set({ orders, activeTrackingId: orders[0]?.id || null }),
+  }));

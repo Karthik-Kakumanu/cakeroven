@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useUserStore } from "@/store/user-store";
-import { useOrderStore } from "@/store/order-store";
 import { useCartStore } from "@/store/cart-store";
 import { useMenuCatalog } from "@/store/menu-override-store";
 import { FoodCard } from "@/components/common/FoodCard";
@@ -52,7 +51,6 @@ export default function ProfilePage() {
     signOut,
   } = useUserStore();
 
-  const { orders } = useOrderStore();
   const { addItem, setCartDrawerOpen } = useCartStore();
   const menuItems = useMenuCatalog();
 
@@ -134,7 +132,7 @@ export default function ProfilePage() {
             {isAuthenticated && (profile.dob ? <p className="mt-2 text-[10px] text-[#d8bfa3]">Date of birth saved: {profile.dob}</p> : <Link href="/login?mode=signup" className="mt-2 inline-flex min-h-9 items-center rounded-lg border border-white/20 bg-white/10 px-2 text-[10px] font-semibold text-white">Complete your account to add date of birth</Link>)}
           </div>
         </div>
-        <p className="relative mt-5 max-w-2xl text-xs leading-5 text-[#ead9c4] sm:ml-[6.25rem]">{isAuthenticated ? "Your account details, addresses, favourites and rewards are saved in this browser." : "Save your details, delivery locations, favourites and rewards for a smoother Cake Roven experience."}</p>
+        <p className="relative mt-5 max-w-2xl text-xs leading-5 text-[#ead9c4] sm:ml-[6.25rem]">{isAuthenticated ? "Your account details, addresses, favourites and rewards are securely saved to your Cake Roven account." : "Sign in to save your details, delivery locations, favourites and rewards."}</p>
         <div className="relative mt-5 flex items-center justify-center gap-3 sm:ml-[6.25rem] sm:justify-start">
           {isAuthenticated ? <button type="button" onClick={signOut} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#fffaf2] px-4 text-xs font-bold text-[#783C2D] shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5bf7e]">Sign out</button> : <Link href="/login" className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#c96a2b] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#a94f20]">Sign in / Create account</Link>}
           <span className="text-[10px] font-semibold text-[#d8bfa3]">Secure account space</span>

@@ -6,9 +6,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const statuses = new Set(["accepted", "preparing", "ready", "assigned", "picked-up", "out-for-delivery", "delivery-issue", "delivered", "completed", "rejected", "cancelled"]);
 
-export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdmin(request);
   if (auth.response) return auth.response;
+  const { id } = await params;
   const body = await request.json().catch(() => null) as { status?: string; rejectionReason?: string; estimatedDeliveryTime?: string; addMinutes?: number } | null;
   if (!body?.status || !statuses.has(body.status)) return NextResponse.json({ message: "Invalid order status." }, { status: 400 });
   const pool = getDbPool();
@@ -16,10 +17,10 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   try {
     await connection.beginTransaction();
     let eta = body.estimatedDeliveryTime?.trim() || null;
-    if (body.addMinutes && Number.isFinite(Number(body.addMinutes))) { const [currentRows] = await connection.query("SELECT estimated_delivery_time FROM orders WHERE id = ? FOR UPDATE", [params.id]); const current = String((currentRows as Array<{ estimated_delivery_time?: string }>)[0]?.estimated_delivery_time || "0"); const base = Number(current.match(/\d+/)?.[0] || 0); eta = `${base + Math.max(1, Math.round(Number(body.addMinutes)))} minutes`; }
-    const [result] = await connection.query(`UPDATE orders SET status = ?, rejection_reason = ?, estimated_delivery_time = COALESCE(?, estimated_delivery_time) WHERE id = ?`, [body.status, body.rejectionReason?.trim() || null, eta, params.id]);
+    if (body.addMinutes && Number.isFinite(Number(body.addMinutes))) { const [currentRows] = await connection.query("SELECT estimated_delivery_time FROM orders WHERE id = ? FOR UPDATE", [id]); const current = String((currentRows as Array<{ estimated_delivery_time?: string }>)[0]?.estimated_delivery_time || "0"); const base = Number(current.match(/\d+/)?.[0] || 0); eta = `${base + Math.max(1, Math.round(Number(body.addMinutes)))} minutes`; }
+    const [result] = await connection.query(`UPDATE orders SET status = ?, rejection_reason = ?, estimated_delivery_time = COALESCE(?, estimated_delivery_time) WHERE id = ?`, [body.status, body.rejectionReason?.trim() || null, eta, id]);
     if ((result as { affectedRows: number }).affectedRows !== 1) { await connection.rollback(); return NextResponse.json({ message: "Order not found." }, { status: 404 }); }
-    await connection.query("INSERT INTO order_status_history (order_id, status, note) VALUES (?, ?, ?)", [params.id, body.status, body.rejectionReason?.trim() || null]);
+    await connection.query("INSERT INTO order_status_history (order_id, status, note) VALUES (?, ?, ?)", [id, body.status, body.rejectionReason?.trim() || null]);
     await connection.commit();
     return NextResponse.json({ ok: true });
   } catch (error) {

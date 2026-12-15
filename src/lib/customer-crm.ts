@@ -6,6 +6,7 @@ const baseUrl = () => (process.env.CRM_API_BASE_URL || "https://cakeroven-crm-ba
 export type CrmCard = { name: string; phone: string; dob?: string; memberCode: string; currentStamps: number; totalRewards: number; history?: unknown; raw?: unknown };
 
 const crmLookupCache = new Map<string, { expiresAt: number; card: CrmCard | null }>();
+const crmInflight = new Map<string, Promise<CrmCard | null>>();
 
 export function mapCrmCard(value: unknown, phone: string): CrmCard {
   const data = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
@@ -24,15 +25,31 @@ export async function lookupCrmCustomer(phoneValue: unknown) {
   if (phone.length !== 10) return null;
   const cached = crmLookupCache.get(phone);
   if (cached && cached.expiresAt > Date.now()) return cached.card;
-  try {
-    const response = await fetch(`${baseUrl()}/api/customer/login-by-phone`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone }), cache: "no-store", signal: AbortSignal.timeout(5000) });
-    if (response.status === 404) return null;
-    if (!response.ok) throw new Error(`CRM lookup failed (${response.status})`);
-    const body = await response.json() as { card?: unknown; customer?: unknown };
-    const card = mapCrmCard(body.card || body.customer || body, phone);
-    crmLookupCache.set(phone, { expiresAt: Date.now() + 30_000, card });
-    return card;
-  } catch (error) { console.error("CRM customer lookup failed", error); crmLookupCache.set(phone, { expiresAt: Date.now() + 5_000, card: null }); return null; }
+  const existing = crmInflight.get(phone);
+  if (existing) return existing;
+
+  const request = (async () => {
+    try {
+      const response = await fetch(`${baseUrl()}/api/customer/login-by-phone`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone }), cache: "no-store", signal: AbortSignal.timeout(3500) });
+      if (response.status === 404) {
+        crmLookupCache.set(phone, { expiresAt: Date.now() + 15_000, card: null });
+        return null;
+      }
+      if (!response.ok) throw new Error(`CRM lookup failed (${response.status})`);
+      const body = await response.json() as { card?: unknown; customer?: unknown };
+      const card = mapCrmCard(body.card || body.customer || body, phone);
+      crmLookupCache.set(phone, { expiresAt: Date.now() + 60_000, card });
+      return card;
+    } catch (error) {
+      console.warn("CRM customer lookup unavailable; using local loyalty snapshot", error);
+      crmLookupCache.set(phone, { expiresAt: Date.now() + 5_000, card: null });
+      return null;
+    } finally {
+      crmInflight.delete(phone);
+    }
+  })();
+  crmInflight.set(phone, request);
+  return request;
 }
 
 export async function enrollCrmCustomer(input: { name: string; phone: string; email?: string; dob?: string }) {

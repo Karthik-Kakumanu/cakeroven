@@ -6,13 +6,45 @@ import { useOrderStore } from "@/store/order-store";
 import { useCartStore } from "@/store/cart-store";
 import { OrderTracker } from "@/components/order/OrderTracker";
 import { OrderHistoryCard } from "@/components/order/OrderHistoryCard";
-import { Order } from "@/types/cafe";
+import { MenuItem, Order } from "@/types/cafe";
+import { useUserStore } from "@/store/user-store";
+import { useMenuCatalog } from "@/store/menu-override-store";
 import { Clock, ShoppingBag, ArrowRight } from "lucide-react";
 
 export default function OrdersPage() {
-  const { orders, activeTrackingId, setActiveTrackingId } = useOrderStore();
+  const { orders, activeTrackingId, setActiveTrackingId, replaceOrders } = useOrderStore();
+  const isAuthenticated = useUserStore((state) => state.isAuthenticated);
+  const menuItems = useMenuCatalog();
   const { addItem, setCartDrawerOpen } = useCartStore();
   const [liveOrders, setLiveOrders] = useState<Order[] | null>(null);
+
+  useEffect(() => {
+    if (!isAuthenticated) { replaceOrders([]); return; }
+    const controller = new AbortController();
+    void fetch("/api/customer/orders", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const body = await response.json() as { orders?: Array<Record<string, unknown>> };
+        const catalog = new Map(menuItems.map((item) => [item.id, item]));
+        const mapped = (body.orders || []).map((row) => {
+          const rawItems = typeof row.items === "string" ? JSON.parse(row.items) as Array<Record<string, unknown>> : Array.isArray(row.items) ? row.items as Array<Record<string, unknown>> : [];
+          const items = rawItems.map((item) => {
+            const menuItem = catalog.get(String(item.menuItemId)) || ({ id: String(item.menuItemId || "unknown"), name: String(item.name || "Menu item"), slug: "", description: "", price: Number(item.unitPricePaise || 0) / 100, categoryId: "soups", dietary: null, image: "/images/food-placeholder.svg" } as MenuItem);
+            return { cartItemId: String(item.id || `${row.id}-${item.menuItemId}`), menuItem, quantity: Math.max(1, Number(item.quantity) || 1), selectedCustomizations: [], specialInstructions: String(item.specialInstructions || ""), itemTotal: Number(item.itemTotalPaise || 0) / 100 };
+          });
+          const address = typeof row.delivery_address === "string" ? JSON.parse(row.delivery_address) : row.delivery_address;
+          return {
+            id: String(row.id), orderNumber: String(row.order_number), createdAt: String(row.created_at), status: String(row.status) as Order["status"], orderType: String(row.order_type) as Order["orderType"],
+            customer: { name: String(row.customer_name || ""), phone: String(row.customer_phone || ""), email: String(row.customer_email || ""), deliveryAddress: address as Order["customer"]["deliveryAddress"] },
+            items, subtotal: Number(row.subtotal_paise || 0) / 100, deliveryFee: Number(row.delivery_fee_paise || 0) / 100, packagingFee: Number(row.packaging_fee_paise || 0) / 100, tax: Number(row.tax_paise || 0) / 100, discount: Number(row.discount_paise || 0) / 100, deliveryTip: Number(row.delivery_tip_paise || 0) / 100, couponCode: String(row.coupon_code || "") || undefined, total: Number(row.total_paise || 0) / 100, specialInstructions: String(row.special_instructions || ""), paymentMethod: String(row.payment_method) as Order["paymentMethod"], estimatedDeliveryTime: String(row.estimated_delivery_time || ""), rejectionReason: String(row.rejection_reason || "") || undefined,
+            deliveryPartner: row.rider_latitude != null && row.rider_longitude != null ? { id: "assigned", name: "Delivery partner", phone: "", vehicleType: "bike", vehicleNumber: "", isAvailable: true, lastLocation: { latitude: Number(row.rider_latitude), longitude: Number(row.rider_longitude), accuracy: row.rider_accuracy != null ? Number(row.rider_accuracy) : undefined, updatedAt: String(row.rider_location_at || "") } } : undefined,
+          } as Order;
+        });
+        replaceOrders(mapped);
+      })
+      .catch((error: unknown) => { if ((error as { name?: string }).name !== "AbortError") console.warn("Account order history refresh failed", error); });
+    return () => controller.abort();
+  }, [isAuthenticated, menuItems, replaceOrders]);
 
   useEffect(() => {
     if (!orders.length) return;
@@ -29,7 +61,7 @@ export default function OrdersPage() {
         const updates = new Map((data.orders || []).map((row) => [row.id, row]));
         if (!cancelled && updates.size) setLiveOrders(orders.map((order) => {
           const update = updates.get(order.id);
-          return update ? { ...order, status: update.status, rejectionReason: update.rejection_reason || undefined, estimatedDeliveryTime: update.estimated_delivery_time || order.estimatedDeliveryTime, deliveryPartnerLocation: update.rider_latitude != null && update.rider_longitude != null ? { latitude: Number(update.rider_latitude), longitude: Number(update.rider_longitude), accuracy: update.rider_accuracy != null ? Number(update.rider_accuracy) : undefined, updatedAt: update.rider_location_at || undefined } : order.deliveryPartnerLocation } : order;
+          return update ? { ...order, status: update.status, rejectionReason: update.rejection_reason || undefined, estimatedDeliveryTime: update.estimated_delivery_time || order.estimatedDeliveryTime, deliveryPartnerLocation: ["delivered", "completed", "rejected", "cancelled"].includes(update.status) ? undefined : update.rider_latitude != null && update.rider_longitude != null ? { latitude: Number(update.rider_latitude), longitude: Number(update.rider_longitude), accuracy: update.rider_accuracy != null ? Number(update.rider_accuracy) : undefined, updatedAt: update.rider_location_at || undefined } : order.deliveryPartnerLocation } : order;
         }));
       } catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; /* Keep the locally saved order visible if the refresh is temporarily unavailable. */ }
     };

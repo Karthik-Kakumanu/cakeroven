@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-server";
+import { ensureDefaultGalleryMedia } from "@/lib/gallery-media";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const auth = await requireAdmin(request); if (auth.response) return auth.response;
-  try { const [rows] = await getDbPool().query("SELECT id, asset_type, title, file_url, alt_text, is_visible, sort_order, created_at FROM media_assets WHERE asset_type IN ('cake', 'video') ORDER BY asset_type, sort_order, created_at"); return NextResponse.json({ items: rows }); }
+  try { const pool = getDbPool(); await ensureDefaultGalleryMedia(pool); const [rows] = await pool.query("SELECT id, asset_type, title, file_url, alt_text, is_visible, sort_order, created_at FROM media_assets WHERE asset_type IN ('cake', 'video') ORDER BY asset_type, sort_order, created_at"); return NextResponse.json({ items: rows }); }
   catch { return NextResponse.json({ message: "Unable to load media records." }, { status: 500 }); }
 }
 

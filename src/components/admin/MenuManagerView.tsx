@@ -147,8 +147,8 @@ export function MenuManagerView() {
   return (
     <div className="space-y-6">
       {/* Top Bar with Filters */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 bg-white rounded-2xl border border-[#E8DCB8] shadow-xs">
-        <div>
+      <div className="flex flex-col items-stretch justify-between gap-4 rounded-2xl border border-[#E8DCB8] bg-white p-4 shadow-xs lg:flex-row lg:items-center">
+        <div className="min-w-0 shrink-0">
           <h2 className="font-serif text-xl font-bold text-[#2B1D14]">
             Menu &amp; Availability Manager
           </h2>
@@ -157,9 +157,9 @@ export function MenuManagerView() {
           </p>
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:items-center lg:w-auto lg:flex-nowrap">
         {/* Search */}
-        <div className="relative min-w-0 w-full sm:min-w-[240px]">
+        <div className="relative min-w-0 w-full sm:min-w-[240px] lg:w-[260px]">
           <Search className="w-4 h-4 text-[#9A7B4F] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -169,7 +169,7 @@ export function MenuManagerView() {
             className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#E8DCB8] outline-none bg-[#FAF7F2] focus:border-[#DD6B20]"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-nowrap gap-2 overflow-x-auto">
           <button type="button" onClick={exportMenu} disabled={!serverItems.length} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#eadbdd] px-3 text-[10px] font-bold text-[#783C2D] disabled:opacity-40"><Download className="h-3.5 w-3.5" />Export CSV</button>
           <label className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#eadbdd] px-3 text-[10px] font-bold text-[#783C2D]"><FileUp className="h-3.5 w-3.5" />{importingMenu ? "Importing…" : "Import CSV"}<input type="file" accept=".csv,text/csv" className="sr-only" disabled={importingMenu} onChange={(event) => { const file = event.target.files?.[0]; if (file) void importMenu(file); event.currentTarget.value = ""; }} /></label>
           <button type="button" onClick={() => { setDraft({ name: "", description: "", price: "", image: "", categoryId: CATEGORIES[0].id, dietary: null, prepTimeMinutes: "" }); setShowAddProduct(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#D54F62] px-4 text-[10px] font-bold text-white"><Plus className="h-3.5 w-3.5" />Add product</button>

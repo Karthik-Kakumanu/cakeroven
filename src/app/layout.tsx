@@ -1,17 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import dynamic from "next/dynamic";
 import { SiteChrome } from "@/components/common/SiteChrome";
 import { PageMain } from "@/components/common/PageMain";
 import { DemoRuntime } from "@/components/common/DemoRuntime";
 import { OfflineStatusBanner } from "@/components/common/OfflineStatusBanner";
 import { ChunkLoadRecovery } from "@/components/common/ChunkLoadRecovery";
 import { CustomerSessionHydrator } from "@/components/common/CustomerSessionHydrator";
+import { CartDrawerMount } from "@/components/cart/CartDrawerMount";
 import "./globals.css";
-
-const CartDrawer = dynamic(
-  () => import("@/components/cart/CartDrawer").then((mod) => mod.CartDrawer),
-  { ssr: false }
-);
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.cakeroven.com"),
@@ -66,7 +61,7 @@ export default function RootLayout({
         <SiteChrome position="top" />
         <PageMain>{children}</PageMain>
         <SiteChrome position="bottom" />
-        <CartDrawer />
+        <CartDrawerMount />
       </body>
     </html>
   );

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Cake Roven special pizza</title>
+  <desc id="desc">Cake Roven special pizza placeholder artwork</desc>
+  <image href="/images/menu-generated/pizza.webp" width="800" height="600" preserveAspectRatio="xMidYMid slice"/>
+  <rect width="800" height="600" fill="#8b5361" opacity=".16"/>
+  <circle cx="690" cy="92" r="52" fill="#f8e4c5" opacity=".94"/>
+  <path d="M690 64l8 20 22 2-17 14 5 22-18-12-18 12 5-22-17-14 22-2z" fill="#8b5361"/>
+</svg>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-server";
+import { normalizeMenuImage } from "@/lib/menu-image-fallback";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
       pool.query("SELECT id, name, description, icon, sort_order, is_active FROM categories ORDER BY sort_order, name"),
       pool.query(`SELECT id, category_id, name, slug, description, price_paise, original_price_paise, dietary, image_url, rating, review_count, prep_time_minutes, calories, is_bestseller, is_recommended, is_new, is_spicy, is_available, updated_at FROM menu_items ORDER BY category_id, name`),
     ]);
-    return NextResponse.json({ categories: categories[0], items: items[0] });
+    return NextResponse.json({ categories: categories[0], items: (items[0] as Array<Record<string, unknown>>).map(normalizeMenuImage) });
   } catch (error) {
     console.error("Admin menu GET failed", error);
     return NextResponse.json({ message: "Unable to load the main website menu." }, { status: 500 });

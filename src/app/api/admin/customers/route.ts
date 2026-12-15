@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-server";
+import { dedupeCustomerAddresses } from "@/lib/customer-address";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,6 +68,16 @@ export async function GET(request: Request) {
     );
 
     const addresses = addressRows as Array<Record<string, unknown>>;
+    const duplicateIds: string[] = [];
+    const dedupedByCustomer = new Map<string, Array<Record<string, unknown>>>();
+    for (const customer of customers) {
+      const result = dedupeCustomerAddresses(addresses.filter((address) => address.customer_id === customer.id));
+      dedupedByCustomer.set(customer.id, result.kept);
+      duplicateIds.push(...result.duplicates.map((address) => address.id).filter((id): id is string => typeof id === "string"));
+    }
+    if (duplicateIds.length) {
+      await pool.query(`DELETE FROM customer_addresses WHERE id IN (${duplicateIds.map(() => "?").join(",")})`, duplicateIds);
+    }
     const orders = orderRows as Array<Record<string, unknown>>;
     return NextResponse.json({
       customers: customers.map((customer) => ({
@@ -85,7 +96,7 @@ export async function GET(request: Request) {
         orderCount: Number(customer.order_count || 0),
         totalSpendPaise: Number(customer.total_spend_paise || 0),
         lastOrderAt: customer.last_order_at,
-        addresses: addresses.filter((address) => address.customer_id === customer.id),
+        addresses: dedupedByCustomer.get(customer.id) || [],
         orders: orders.filter((order) => order.customer_id === customer.id),
       })),
     }, { headers: { "Cache-Control": "no-store" } });
