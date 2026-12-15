@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { PROMO_COUPONS } from "@/data/coupons";
 import { Coupon } from "@/types/cafe";
 import { useCartStore } from "@/store/cart-store";
@@ -10,6 +10,19 @@ export function CouponSection() {
   const { appliedCoupon, applyCoupon, removeCoupon, getSubtotal, couponNotice } = useCartStore();
   const [inputCode, setInputCode] = useState("");
   const [feedback, setFeedback] = useState<{ message: string; isError: boolean } | null>(null);
+  const [availableCoupons, setAvailableCoupons] = useState<Coupon[]>(PROMO_COUPONS);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/coupons", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const data = await response.json() as { coupons?: Coupon[] };
+        if (Array.isArray(data.coupons)) setAvailableCoupons(data.coupons);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   const subtotal = getSubtotal();
 
@@ -27,10 +40,10 @@ export function CouponSection() {
   const handleManualApply = (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputCode.trim()) return;
-    const found = PROMO_COUPONS
+    const found = availableCoupons
       .filter((c) => c.code.toUpperCase() === inputCode.trim().toUpperCase() && subtotal >= c.minOrderValue && (c.maxOrderValue == null || subtotal <= c.maxOrderValue))
       .sort((a, b) => b.discountValue - a.discountValue)[0]
-      || PROMO_COUPONS.find((c) => c.code.toUpperCase() === inputCode.trim().toUpperCase());
+      || availableCoupons.find((c) => c.code.toUpperCase() === inputCode.trim().toUpperCase());
 
     if (found) {
       handleApply(found);
@@ -116,7 +129,7 @@ export function CouponSection() {
             Available Offers
           </span>
           <div className="grid grid-cols-1 gap-2">
-            {PROMO_COUPONS.map((coupon) => {
+            {availableCoupons.map((coupon) => {
               const isEligible = subtotal >= coupon.minOrderValue && (coupon.maxOrderValue == null || subtotal <= coupon.maxOrderValue);
               return (
                 <div

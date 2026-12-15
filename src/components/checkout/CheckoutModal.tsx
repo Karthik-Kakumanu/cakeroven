@@ -62,13 +62,17 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("upi");
   const [orderNotes, setOrderNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [demoOtp, setDemoOtp] = useState("");
+  const [otpRequested, setOtpRequested] = useState(false);
+  const [otpSending, setOtpSending] = useState(false);
   const [enteredOtp, setEnteredOtp] = useState("");
   const [otpExpiresAt, setOtpExpiresAt] = useState(0);
   const [remainingOtpSeconds, setRemainingOtpSeconds] = useState(0);
   const [phoneVerified, setPhoneVerified] = useState(Boolean(isAuthenticated && profile.phone));
   const [otpError, setOtpError] = useState("");
-  const demoOtpEnabled = process.env.NEXT_PUBLIC_DEMO_OTP_ENABLED === "true";
+  // Kept as compatibility aliases for the existing markup while the live OTP UI below is used.
+  const demoOtp = "";
+  const demoOtpEnabled = true;
+  const setDemoOtp = (_value: string) => setOtpRequested(false);
 
   // Form states
   const [name, setName] = useState(profile.name);
@@ -128,17 +132,34 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
     return () => window.clearInterval(timer);
   }, [otpExpiresAt]);
 
-  const sendOtp = () => {
-    if (phone.replace(/\D/g, "").length !== 10) { setOtpError("Enter a valid 10-digit mobile number."); return; }
-    if (!demoOtpEnabled) { setOtpError("Phone verification is temporarily unavailable. Please try again later."); return; }
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    setDemoOtp(code); setEnteredOtp(""); setPhoneVerified(false); setOtpError(""); setOtpExpiresAt(Date.now() + 120000);
+  const sendOtp = async () => {
+    const normalizedPhone = phone.replace(/\D/g, "").slice(-10);
+    if (normalizedPhone.length !== 10) { setOtpError("Enter a valid 10-digit mobile number."); return; }
+    setOtpSending(true); setOtpError(""); setPhoneVerified(false);
+    try {
+      const response = await fetch("/api/auth/request-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: normalizedPhone, name: name.trim(), purpose: "checkout" }) });
+      const data = (await response.json().catch(() => ({}))) as { message?: string };
+      if (!response.ok) throw new Error(data.message || "Unable to send the WhatsApp verification code.");
+      setPhone(normalizedPhone); setEnteredOtp(""); setOtpRequested(true); setOtpExpiresAt(Date.now() + 600000);
+    } catch (error) { setOtpError(error instanceof Error ? error.message : "Unable to send the WhatsApp verification code."); }
+    finally { setOtpSending(false); }
   };
 
-  const verifyOtp = () => {
-    if (!demoOtp || remainingOtpSeconds <= 0) { setOtpError("This verification code expired. Request a new one."); return; }
-    if (enteredOtp !== demoOtp) { setOtpError("That code does not match. Try again."); return; }
-    setPhoneVerified(true); setOtpError("");
+  const verifyOtp = async () => {
+    if (!otpRequested || remainingOtpSeconds <= 0) { setOtpError("This verification code expired. Request a new one."); return; }
+    if (enteredOtp.length !== 6) { setOtpError("Enter the 6-digit code sent to WhatsApp."); return; }
+    setOtpSending(true); setOtpError("");
+    try {
+      const response = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, otp: enteredOtp, name: name.trim() }) });
+      const data = (await response.json().catch(() => ({}))) as { message?: string; card?: { name: string; phone: string; memberCode: string; currentStamps: number; totalRewards: number } };
+      if (!response.ok) throw new Error(data.message || "That verification code is incorrect or expired.");
+      if (data.card) {
+        useUserStore.getState().setLoyaltyCard(data.card);
+        useUserStore.getState().signIn({ name: data.card.name || name.trim(), phone: data.card.phone || `+91 ${phone}`, email: profile.email || "" });
+      }
+      setPhoneVerified(true); setOtpError("");
+    } catch (error) { setOtpError(error instanceof Error ? error.message : "Unable to verify the code right now."); }
+    finally { setOtpSending(false); }
   };
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
@@ -285,7 +306,8 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
             <input required value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="Your name *" className="min-h-11 w-full rounded-xl border border-[#E8DCB8] bg-[#fffdfc] px-3 text-base sm:text-xs outline-none focus:border-[#D54F62]" />
             <div className="flex gap-2"><span className="flex min-h-11 items-center rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#563a35]">+91</span><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={(event) => { setPhone(event.target.value.replace(/\D/g, "").slice(-10)); setPhoneVerified(false); setDemoOtp(""); }} placeholder="10-digit mobile number *" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs outline-none focus:border-[#D54F62]" /><button type="button" onClick={sendOtp} disabled={!demoOtpEnabled} className="min-h-11 rounded-xl bg-[#D54F62] px-3 text-[11px] font-bold text-white disabled:opacity-45">{demoOtp ? "Send again" : "Send code"}</button></div>
             {demoOtp && !phoneVerified && <div className="flex flex-wrap items-center gap-2"><input value={enteredOtp} onChange={(event) => setEnteredOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" placeholder="6-digit code" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs tracking-[.2em]" /><button type="button" onClick={verifyOtp} className="min-h-11 rounded-xl border border-[#ead3d6] px-3 text-[11px] font-bold text-[#783C2D]">Verify</button><span className="text-[10px] text-[#806c63]">{remainingOtpSeconds}s</span><p className="w-full rounded-lg bg-[#FFF3F5] px-2.5 py-2 text-[10px] font-semibold text-[#8d4650]">Temporary demo OTP: <strong>{demoOtp}</strong> · expires in 2 minutes.</p></div>}
-            {phoneVerified && <p role="status" className="text-[10px] font-semibold text-emerald-700">Phone verified.</p>}
+            {otpRequested && !phoneVerified && <div className="flex flex-wrap items-center gap-2"><input value={enteredOtp} onChange={(event) => setEnteredOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit WhatsApp code" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs tracking-[.2em]" /><button type="button" onClick={() => void verifyOtp()} disabled={otpSending} className="min-h-11 rounded-xl border border-[#ead3d6] px-3 text-[11px] font-bold text-[#783C2D] disabled:opacity-60">{otpSending ? "Checking…" : "Verify"}</button><span className="text-[10px] text-[#806c63]">{remainingOtpSeconds}s</span><p className="w-full rounded-lg bg-[#FFF3F5] px-2.5 py-2 text-[10px] font-semibold text-[#8d4650]">A WhatsApp verification code was sent. It expires in 10 minutes.</p></div>}
+            {phoneVerified && <p role="status" className="text-[10px] font-semibold text-emerald-700">Phone verified and saved to your account.</p>}
             {otpError && <p role="alert" className="text-[10px] text-rose-700">{otpError}</p>}
           </section>
           {/* Order Mode Toggle */}

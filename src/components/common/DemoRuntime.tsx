@@ -19,7 +19,7 @@ export function DemoRuntime() {
       if (!state.isAuthenticated || !state.profile.name || !state.profile.phone) return;
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        void fetch("/api/customer/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: state.profile.name, phone: state.profile.phone, email: state.profile.email, addresses: state.savedAddresses }) });
+        void fetch("/api/customer/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: state.profile.name, phone: state.profile.phone, email: state.profile.email, dob: state.profile.dob, addresses: state.savedAddresses }) });
       }, 500);
     };
     syncCustomer(useUserStore.getState());

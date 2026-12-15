@@ -71,7 +71,7 @@ export default function ProfilePage() {
     const controller = new AbortController();
     setLoyaltyLoading(true);
     setLoyaltyError("");
-    fetch("https://cakeroven-crm-backend.onrender.com/api/customer/login-by-phone", {
+    fetch("/api/loyalty/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ phone: profile.phone.replace(/\D/g, "").replace(/^91/, "").slice(-10) }),
@@ -131,6 +131,9 @@ export default function ProfilePage() {
               </h2>
             </div>
             <p className="text-xs text-[#E8DCB8]">{profile.phone} • {profile.email}</p>
+            {isAuthenticated && <label className="mt-2 inline-flex items-center gap-2 text-[10px] text-[#d8bfa3]">Date of birth
+              <input type="date" value={profile.dob || ""} onChange={(event) => updateProfile({ dob: event.target.value })} className="min-h-9 rounded-lg border border-white/20 bg-white/10 px-2 text-base text-white outline-none sm:text-xs" />
+            </label>}
           </div>
         </div>
         <p className="relative mt-5 max-w-2xl text-xs leading-5 text-[#ead9c4] sm:ml-[6.25rem]">{isAuthenticated ? "Your account details, addresses, favourites and rewards are saved in this browser." : "Save your details, delivery locations, favourites and rewards for a smoother Cake Roven experience."}</p>

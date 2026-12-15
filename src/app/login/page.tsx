@@ -40,7 +40,7 @@ export default function CustomerLoginPage() {
     abortRef.current?.abort();
     const controller = new AbortController(); abortRef.current = controller;
     try {
-      const response = await fetch("/api/auth/request-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, purpose: mode === "signup" ? "signup" : "login" }), signal: controller.signal });
+      const response = await fetch("/api/auth/request-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, name: name.trim(), purpose: mode === "signup" ? "signup" : "login" }), signal: controller.signal });
       const data = (await response.json().catch(() => ({}))) as { message?: string };
       if (!response.ok) throw new Error(data.message || "WhatsApp OTP is not connected yet.");
       setStep("otp"); setNotice("A 6-digit code was sent to your WhatsApp number.");

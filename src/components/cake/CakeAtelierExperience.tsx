@@ -457,14 +457,13 @@ function Collections({ onChoose }: { onChoose: (collectionId: string) => void })
 
 function CakeMenuItem({ name, half, full }: { name: string; half: string; full: string }) {
   const addItem = useCartStore((state) => state.addItem);
-  const setCartDrawerOpen = useCartStore((state) => state.setCartDrawerOpen);
   const halfPrice = half === "—" ? null : Number(half.replace(/[^0-9]/g, ""));
   const fullPrice = Number(full.replace(/[^0-9]/g, ""));
   const [weight, setWeight] = useState<"half" | "full">("full");
   const selectedPrice = weight === "half" && halfPrice != null ? halfPrice : fullPrice;
   const selectedSize: CustomizationOption = { id: `${name}-${weight}`, name: weight === "half" ? "½ kg" : "1 kg", price: selectedPrice, priceIsAbsolute: true };
   const menuItem: MenuItem = { id: `cake-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`, name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), description: "Freshly finished Cake Roven celebration cake.", price: fullPrice, categoryId: "pastries", dietary: null, image: "/images/menu-generated/pastries.webp", isAvailable: true };
-  const addCake = () => { addItem(menuItem, 1, selectedSize); setCartDrawerOpen(true); };
+  const addCake = () => { addItem(menuItem, 1, selectedSize); };
   return <div className="grid gap-3 border-b border-[#f0e3da] py-4 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:gap-5">
     <div className="min-w-0"><span className="block text-xs font-semibold leading-5 text-[#452923] sm:text-[13px]">{name}</span>{halfPrice == null && <span className="mt-0.5 inline-block rounded-full bg-[#fff3f5] px-2 py-0.5 text-[9px] font-semibold text-[#a04c5d]">1 kg minimum</span>}</div>
     <fieldset className="grid grid-cols-2 gap-2 sm:flex sm:items-center" aria-label={`Choose cake weight for ${name}`}>

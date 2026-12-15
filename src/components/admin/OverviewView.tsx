@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Cake, CheckCircle2, CircleAlert,
   ClipboardList, Clock3, IndianRupee, PackageSearch, PartyPopper, Plus, Search,
@@ -11,6 +10,7 @@ import {
 import { useOrderStore } from "@/store/order-store";
 import { useCafeStore } from "@/store/cafe-store";
 import { formatINR, formatDate } from "@/lib/utils";
+import { fetchAdminOverview } from "@/lib/admin-data-client";
 import type { AdminTab } from "@/components/admin/AdminSidebar";
 import type { Order } from "@/types/cafe";
 
@@ -51,7 +51,6 @@ function statusStyle(status: Order["status"]) {
 export function OverviewView({ selectedDate, onQuickAction, onTabChange, onSimulateOrder }: {
   selectedDate: string; onQuickAction: (action: QuickAction) => void; onTabChange: (tab: AdminTab) => void; onSimulateOrder: () => void;
 }) {
-  const reduceMotion = useReducedMotion();
   const { orders } = useOrderStore();
   const { outOfStockItemIds } = useCafeStore();
   const [query, setQuery] = useState("");
@@ -62,8 +61,8 @@ export function OverviewView({ selectedDate, onQuickAction, onTabChange, onSimul
   useEffect(() => {
     const token = window.localStorage.getItem("cr_adminToken");
     if (!token) return;
-    const load = () => fetch(`/api/admin/overview?date=${encodeURIComponent(selectedDate)}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" })
-      .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.message || "Unable to load live overview."); setLiveStats(data); setLiveError(""); })
+    const load = () => fetchAdminOverview(selectedDate)
+      .then((data) => { setLiveStats(data as Record<string, number>); setLiveError(""); })
       .catch((error) => setLiveError(error instanceof Error ? error.message : "Unable to load live overview."));
     void load();
     const timer = window.setInterval(load, 15000);
@@ -137,9 +136,7 @@ export function OverviewView({ selectedDate, onQuickAction, onTabChange, onSimul
       {liveError && <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[10px] font-semibold leading-5 text-amber-900">{liveError}</div>}
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {metrics.map((metric, index) => <motion.div key={metric.label} initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : .22, delay: reduceMotion ? 0 : index * .025 }}>
-          <MetricCard {...metric} onClick={metric.tab ? () => onTabChange(metric.tab!) : undefined} />
-        </motion.div>)}
+        {metrics.map((metric) => <div key={metric.label}><MetricCard {...metric} onClick={metric.tab ? () => onTabChange(metric.tab!) : undefined} /></div>)}
       </div>
 
       <section aria-labelledby="quick-actions-title" className="rounded-2xl border border-[#f0e1e2] bg-white p-4 shadow-[0_10px_28px_-25px_rgba(83,42,42,.5)] sm:p-5">

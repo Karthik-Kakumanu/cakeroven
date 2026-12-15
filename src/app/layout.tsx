@@ -5,6 +5,7 @@ import { PageMain } from "@/components/common/PageMain";
 import { DemoRuntime } from "@/components/common/DemoRuntime";
 import { OfflineStatusBanner } from "@/components/common/OfflineStatusBanner";
 import { ChunkLoadRecovery } from "@/components/common/ChunkLoadRecovery";
+import { CustomerSessionHydrator } from "@/components/common/CustomerSessionHydrator";
 import "./globals.css";
 
 const CartDrawer = dynamic(
@@ -59,6 +60,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased min-h-screen bg-white text-[#351c23] flex flex-col selection:bg-[#ffdce5] selection:text-[#b92f4b]">
         <DemoRuntime />
+        <CustomerSessionHydrator />
         <ChunkLoadRecovery />
         <OfflineStatusBanner />
         <SiteChrome position="top" />

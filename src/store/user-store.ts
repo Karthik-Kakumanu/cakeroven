@@ -7,6 +7,7 @@ interface UserProfile {
   name: string;
   phone: string;
   email: string;
+  dob: string;
   avatar: string;
   isVipMember: boolean;
   vipExpiryDate: string;
@@ -61,6 +62,7 @@ export const useUserStore = create<UserState>()(
         name: "",
         phone: "",
         email: "",
+        dob: "",
         avatar: "",
         isVipMember: false,
         vipExpiryDate: "",
@@ -87,7 +89,7 @@ export const useUserStore = create<UserState>()(
         set({
           isAuthenticated: false,
           loyaltyCard: null,
-          profile: { name: "", phone: "", email: "", avatar: "", isVipMember: false, vipExpiryDate: "", walletBalance: 0 },
+          profile: { name: "", phone: "", email: "", dob: "", avatar: "", isVipMember: false, vipExpiryDate: "", walletBalance: 0 },
         });
       },
 

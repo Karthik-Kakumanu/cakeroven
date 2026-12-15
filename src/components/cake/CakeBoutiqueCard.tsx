@@ -24,7 +24,6 @@ function CakeBoutiqueCardComponent({ cake, onQuickView, eager = false }: CakeBou
   const [addedFeedback, setAddedFeedback] = useState(false);
 
   const addItem = useCartStore((state) => state.addItem);
-  const setCartDrawerOpen = useCartStore((state) => state.setCartDrawerOpen);
 
   const activeWeight = cake.halfPrice == null ? "full" : selectedWeight;
   const activePrice = activeWeight === "half" && cake.halfPrice != null ? cake.halfPrice : cake.fullPrice;
@@ -36,7 +35,6 @@ function CakeBoutiqueCardComponent({ cake, onQuickView, eager = false }: CakeBou
     const weightOption = buildCakeWeightOption(cake, activeWeight === "half" ? 0.5 : 1);
     addItem(menuItem, 1, weightOption, [], "");
     setAddedFeedback(true);
-    setCartDrawerOpen(true);
     window.setTimeout(() => setAddedFeedback(false), 1200);
   };
 

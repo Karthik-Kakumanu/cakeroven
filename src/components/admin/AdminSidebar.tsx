@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   BarChart3, BookOpen, Cake, ChefHat, ChevronRight, ClipboardList, CookingPot,
-  FileBarChart2, Gift, Gauge, Globe2, Image as ImageIcon, MessageSquareText, PackagePlus, PanelLeftClose,
-  PanelLeftOpen, Settings, Shield, Store, Tags, Truck, Users, X,
+  FileBarChart2, Gift, Gauge, Image as ImageIcon, MessageSquareText, PackagePlus, PanelLeftClose,
+  PanelLeftOpen, Settings, Store, Tags, Truck, Users, X,
 } from "lucide-react";
 
 export const ADMIN_NAV = [
@@ -21,10 +21,8 @@ export const ADMIN_NAV = [
   { id: "rewards", label: "Sweet Club Rewards", icon: Gift },
   { id: "offers", label: "Offers & Coupons", icon: Tags },
   { id: "reviews", label: "Reviews", icon: MessageSquareText },
-  { id: "content", label: "Website Content", icon: Globe2 },
   { id: "delivery", label: "Delivery Settings", icon: Truck },
   { id: "analytics", label: "Reports & Analytics", icon: FileBarChart2 },
-  { id: "staff", label: "Staff & Permissions", icon: Shield },
   { id: "settings", label: "Settings", icon: Settings },
 ] as const;
 

@@ -1,5 +1,6 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element */
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { CATEGORIES } from "@/data/cake-roven-menu";
@@ -126,7 +127,7 @@ export function MenuManagerView() {
             Menu &amp; Availability Manager
           </h2>
           <p className="text-xs text-[#7A5E38]">
-            {menuItems.length} menu products · demo edits appear in the customer menu in this browser.
+            {menuItems.length} menu products · changes save to the production catalog.
           </p>
         </div>
 

@@ -118,16 +118,10 @@ export function CakeQuickViewModal({
   const unitPrice = getMenuUnitPrice(menuItem.price, weightOption, flatExtras);
   const grandTotal = unitPrice * quantity;
 
-  const handleAddToBag = (openDrawerAfter: boolean) => {
+  const handleAddToBag = () => {
     if (isCustomInquiry) return;
     addItem(menuItem, quantity, weightOption, customizations, "");
     setJustAddedWeight(activeWeightMeta.label);
-    if (openDrawerAfter) {
-      window.setTimeout(() => {
-        onClose();
-        setCartDrawerOpen(true);
-      }, 240);
-    }
   };
 
   const whatsappUrl = buildWhatsAppCustomCakeUrl({
@@ -404,7 +398,7 @@ export function CakeQuickViewModal({
 
                   <button
                     type="button"
-                    onClick={() => handleAddToBag(true)}
+                    onClick={handleAddToBag}
                     className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl bg-[#C84359] px-4 text-xs font-bold text-white transition-colors hover:bg-[#AD3448] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84359] sm:text-sm"
                   >
                     <span className="flex items-center gap-2 truncate">
@@ -417,7 +411,7 @@ export function CakeQuickViewModal({
 
                 <button
                   type="button"
-                  onClick={() => handleAddToBag(false)}
+                  onClick={handleAddToBag}
                   className="flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[#decbbd] bg-[#FAF4ED] text-[11px] font-semibold text-[#5C3D34] transition-colors hover:border-[#C69852] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84359]"
                 >
                   <Plus className="h-3.5 w-3.5 text-[#8B5D27]" />

@@ -11,15 +11,16 @@ export async function POST(request: Request) {
     const name = asText(body.name);
     const phone = asText(body.phone).replace(/\D/g, "").slice(-10);
     const email = asText(body.email) || null;
+    const dob = /^\d{4}-\d{2}-\d{2}$/.test(asText(body.dob)) ? asText(body.dob) : null;
     const addresses = Array.isArray(body.addresses) ? body.addresses : [];
     if (!name || phone.length !== 10) return NextResponse.json({ message: "A name and valid 10-digit phone number are required." }, { status: 400 });
 
     const pool = getDbPool();
     const id = crypto.randomUUID();
     await pool.query(
-      `INSERT INTO customers (id, name, phone, email) VALUES (?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE name = ?, email = ?`,
-      [id, name, phone, email, name, email],
+      `INSERT INTO customers (id, name, phone, email, dob) VALUES (?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE name = ?, email = ?, dob = COALESCE(VALUES(dob), dob)`,
+      [id, name, phone, email, dob, name, email],
     );
     const [customerRows] = await pool.query("SELECT id FROM customers WHERE phone = ? LIMIT 1", [phone]);
     const customerId = (customerRows as Array<{ id: string }>)[0]?.id;

@@ -4,6 +4,12 @@ import { readDeliveryToken } from "@/lib/delivery-server";
 
 export const runtime = "nodejs";
 const allowed = new Set(["picked-up", "out-for-delivery", "delivered", "delivery-issue"]);
+const nextByCurrent: Record<string, string[]> = {
+  assigned: ["picked-up", "delivery-issue"],
+  "picked-up": ["out-for-delivery", "delivery-issue"],
+  "out-for-delivery": ["delivered", "delivery-issue"],
+  "delivery-issue": ["out-for-delivery"],
+};
 
 export async function PATCH(request: Request, { params }: { params: { id: string } }) {
   const riderId = readDeliveryToken(request);
@@ -14,11 +20,17 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
-    const [result] = await connection.query("UPDATE orders SET status = ? WHERE id = ? AND delivery_partner_id = ?", [body.status, params.id, riderId]);
-    if ((result as { affectedRows: number }).affectedRows !== 1) { await connection.rollback(); return NextResponse.json({ message: "Assigned order not found." }, { status: 404 }); }
+    const [currentRows] = await connection.query("SELECT status FROM orders WHERE id = ? AND delivery_partner_id = ? FOR UPDATE", [params.id, riderId]);
+    const current = (currentRows as Array<{ status: string }>)[0];
+    if (!current) { await connection.rollback(); return NextResponse.json({ message: "Assigned order not found." }, { status: 404 }); }
+    if (!nextByCurrent[current.status]?.includes(body.status)) { await connection.rollback(); return NextResponse.json({ message: `This delivery is already ${current.status.replaceAll("-", " ")}.` }, { status: 409 }); }
+    await connection.query("UPDATE orders SET status = ? WHERE id = ? AND delivery_partner_id = ?", [body.status, params.id, riderId]);
     await connection.query("INSERT INTO order_status_history (order_id, status, note) VALUES (?, ?, ?)", [params.id, body.status, "Updated by delivery partner"]);
+    if (body.status === "delivered") {
+      await connection.query("UPDATE delivery_partners SET last_latitude = NULL, last_longitude = NULL, last_accuracy_meters = NULL, last_location_at = NULL WHERE id = ?", [riderId]);
+    }
     await connection.commit();
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, status: body.status });
   } catch (error) { await connection.rollback(); console.error("Delivery order update failed", error); return NextResponse.json({ message: "Unable to update delivery status." }, { status: 500 }); }
   finally { connection.release(); }
 }

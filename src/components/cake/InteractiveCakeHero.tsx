@@ -99,7 +99,6 @@ export function InteractiveCakeHero({
   const [addedFeedback, setAddedFeedback] = useState(false);
 
   const addItem = useCartStore((state) => state.addItem);
-  const setCartDrawerOpen = useCartStore((state) => state.setCartDrawerOpen);
 
   const activeTier = TIERS.find((t) => t.id === tierCount) ?? TIERS[1];
   const cleanMessage = cakeMessage.trim() || "Happy Celebration";
@@ -125,7 +124,6 @@ export function InteractiveCakeHero({
     };
     addItem(menuItem, 1, sizeOption, [], cleanMessage ? `Message on cake: ${cleanMessage}` : "");
     setAddedFeedback(true);
-    setCartDrawerOpen(true);
     window.setTimeout(() => setAddedFeedback(false), 1800);
   };
 

@@ -3,12 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { PROMO_COUPONS } from "@/data/coupons";
 import { CUSTOMER_REVIEWS } from "@/data/reviews";
 import { MENU_ITEMS } from "@/data/cake-roven-menu";
 import { AdminTab } from "@/components/admin/AdminSidebar";
 import { CakeMediaStudio } from "@/components/admin/CakeMediaStudio";
+import { AdminAddonsManager } from "@/components/admin/AdminAddonsManager";
+import { CustomersModule } from "@/components/admin/CustomersModule";
+import { AdminCouponsManager } from "@/components/admin/AdminCouponsManager";
 import { formatINR } from "@/lib/utils";
+import { fetchCrmCustomers } from "@/lib/admin-data-client";
 import {
   ArrowUpRight, BadgeCheck, CalendarDays, Camera, Check, CircleHelp, Clock3,
   Award, BarChart3, ExternalLink, Gift, ImagePlus, Info, LockKeyhole, PackagePlus, RefreshCw, Search, ShieldCheck, TrendingUp, Users,
@@ -42,7 +45,7 @@ function AddonsModule() {
 }
 
 function OffersModule() {
-  return <div className="space-y-4"><WorkspaceHeading eyebrow="Promotions" title="Offers & Coupons" description="These are the currently approved storefront coupon tiers. This view cannot publish coupon changes." tag="Approved rules · read only" /><Notice tone="cream">Only the highest eligible tier applies; tiers do not combine. Server-side validation is still required for production checkout.</Notice><div className="grid gap-3 md:grid-cols-2">{PROMO_COUPONS.map((coupon) => <article key={`${coupon.code}-${coupon.minOrderValue}`} className="rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-[0_10px_25px_-22px_rgba(83,42,42,.45)]"><div className="flex items-start justify-between gap-3"><div><span className="rounded-md bg-[#FFF3F5] px-2 py-1 font-mono text-[10px] font-bold tracking-wider text-[#a24f59]">{coupon.code}</span><h3 className="mt-3 font-semibold text-[#563a35]">{coupon.title}</h3></div><BadgeCheck className="h-4 w-4 text-[#D54F62]" /></div><p className="mt-2 text-xs text-[#826a63]">{coupon.description}</p><div className="mt-4 grid grid-cols-2 gap-2 border-t border-[#f2e6e8] pt-3 text-[10px]"><span className="text-[#927a73]">Minimum subtotal</span><strong className="text-[#563a35]">{formatINR(coupon.minOrderValue)}</strong><span className="text-[#927a73]">Discount</span><strong className="text-[#563a35]">{coupon.discountType === "flat" ? formatINR(coupon.discountValue) : `${coupon.discountValue}%`}</strong></div></article>)}</div></div>;
+  return <AdminCouponsManager />;
 }
 
 function ReviewsModule() {
@@ -64,17 +67,12 @@ function RewardsModule() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadRecords = async () => {
+  const loadRecords = async (force = false) => {
     const token = window.localStorage.getItem("cr_adminToken");
     if (!token) { setError("Admin session expired. Please sign in again."); setLoading(false); return; }
     setLoading(true); setError("");
     try {
-      const response = await fetch("/api/admin/crm/customers", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-      const payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-      if (!response.ok) throw new Error(String(payload.message || "Unable to load CRM records."));
-      const source = payload.customers ?? payload.records ?? payload.data ?? payload;
-      const list = Array.isArray(source) ? source : [];
-      setRecords(list.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object"));
+      setRecords(await fetchCrmCustomers({ force }));
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Unable to load CRM records.");
     } finally { setLoading(false); }
@@ -97,16 +95,12 @@ function RewardsInsightsModule() {
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const loadRecords = async () => {
+  const loadRecords = async (force = false) => {
     const token = window.localStorage.getItem("cr_adminToken");
     if (!token) { setError("Admin session expired. Please sign in again."); setLoading(false); return; }
     setLoading(true); setError("");
     try {
-      const response = await fetch("/api/admin/crm/customers", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
-      const payload = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-      if (!response.ok) throw new Error(String(payload.message || "Unable to load CRM records."));
-      const source = payload.customers ?? payload.records ?? payload.data ?? payload;
-      setRecords((Array.isArray(source) ? source : []).filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object"));
+      setRecords(await fetchCrmCustomers({ force }));
     } catch (loadError) { setError(loadError instanceof Error ? loadError.message : "Unable to load CRM records."); }
     finally { setLoading(false); }
   };
@@ -151,14 +145,14 @@ export function AdminModuleWorkspace({ tab }: { tab: AdminTab | string }) {
   if (tab === "cake-enquiries") return <EnquiriesModule kind="cake" />;
   if (tab === "party-bookings") return <EnquiriesModule kind="party" />;
   if (tab === "cake-gallery") return <CakeMediaStudio />;
-  if (tab === "addons") return <AddonsModule />;
+  if (tab === "addons") return <AdminAddonsManager />;
   if (tab === "offers") return <OffersModule />;
   if (tab === "reviews") return <ReviewsModule />;
   if (tab === "content") return <ContentModule />;
 
   if (tab === "cake-enquiries") return <div className="space-y-4"><WorkspaceHeading eyebrow="Custom cakes" title="Cake Enquiry Studio" description="The customer-facing cake enquiry page remains active. Submitted enquiry records, quote stages and reference-image storage need a server inbox before appearing here." /><EmptyConnection title="Cake enquiry inbox not connected" detail="No enquiries are being loaded or counted in this demo. Connect the enquiry form to a protected server API and image storage to manage real requests here." href="/cakes" linkLabel="Open customer cake page" /></div>;
   if (tab === "party-bookings") return <div className="space-y-4"><WorkspaceHeading eyebrow="Celebrations" title="Party Hall Bookings" description="The customer-facing party hall enquiry page is preserved. Calendar availability and booking records require backend validation." /><EmptyConnection title="Booking calendar not connected" detail="No bookings, capacity or availability are fabricated. Connect the enquiry form and server-side conflict checks before using this as a booking calendar." href="/party-hall" linkLabel="Open party hall page" /></div>;
-  if (tab === "customers") return <div className="space-y-4"><WorkspaceHeading eyebrow="Customer relationships" title="Customers" description="Customer directory and private contact details are intentionally not exposed in this public client-side demo." /><EmptyConnection title="Secure customer directory not connected" detail="Connect authenticated server routes and role-based access before showing contact details, order history or spending. Customer data is not displayed here." /></div>;
+  if (tab === "customers") return <CustomersModule />;
   if (tab === "rewards") return <RewardsInsightsModule />;
   if (tab === "staff") return <div className="space-y-4"><WorkspaceHeading eyebrow="Access model" title="Staff & Permissions" description="Role design is prepared for server-side enforcement. This prototype does not authenticate staff or grant real permissions." tag="Design preview only" /><Notice>Client-side navigation is not access control. Do not use this public route for sensitive operations until server authentication and authorization are connected.</Notice><div className="overflow-hidden rounded-2xl border border-[#f0e1e2] bg-white"><div className="flex items-center gap-2 border-b border-[#f2e7e8] px-4 py-3 text-[10px] font-semibold text-[#745952]"><LockKeyhole className="h-3.5 w-3.5 text-[#D54F62]" />Proposed roles · not assigned to real users</div><div className="divide-y divide-[#f5ebec]">{roles.map((role) => <div key={role.role} className="grid gap-1 px-4 py-3 sm:grid-cols-[150px_1fr]"><strong className="text-[10px] text-[#563a35]">{role.role}</strong><span className="text-[10px] text-[#826a63]">{role.access}</span></div>)}</div></div><div className="rounded-2xl border border-[#f0e1e2] bg-white p-4 text-[10px] text-[#826a63]"><ShieldCheck className="mr-2 inline h-3.5 w-3.5 text-[#D54F62]" />Audit events need a server-side log with actor ID, action, record, timestamp and request ID.</div></div>;
 

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-const CRM_API_BASE = process.env.CRM_API_BASE || process.env.NEXT_PUBLIC_CRM_API_BASE || "https://cakeroven-crm-backend.onrender.com";
+const CRM_API_BASE = process.env.CRM_API_BASE || process.env.CRM_API_BASE_URL || process.env.NEXT_PUBLIC_CRM_API_BASE || "https://cakeroven-crm-backend.onrender.com";
 let serviceAuthorization: { value: string; expiresAt: number } | null = null;
 const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 

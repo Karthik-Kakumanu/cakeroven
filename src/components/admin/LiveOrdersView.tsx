@@ -17,6 +17,7 @@ import {
   AlertCircle,
   Flame,
   CheckCircle2,
+  Download,
 } from "lucide-react";
 
 function parseDatabaseJson<T>(value: unknown, fallback: T): T {
@@ -36,6 +37,13 @@ function mapDatabaseOrder(row: Record<string, unknown>): Order {
     items: rawItems.map((item) => ({ cartItemId: String(item.id), quantity: Number(item.quantity), itemTotal: Number(item.itemTotalPaise || 0) / 100, menuItem: { id: String(item.menuItemId), name: String(item.name), price: Number(item.unitPricePaise || 0) / 100, image: "/images/products/temporary-placeholder.svg", description: "", slug: String(item.menuItemId), categoryId: "cakes", dietary: null, customizationGroups: [] } as never, selectedCustomizations: [], selectedSize: undefined, specialInstructions: item.specialInstructions ? String(item.specialInstructions) : undefined })),
     subtotal: Number(row.subtotal_paise || 0) / 100, deliveryFee: Number(row.delivery_fee_paise || 0) / 100, packagingFee: Number(row.packaging_fee_paise || 0) / 100, tax: Number(row.tax_paise || 0) / 100, discount: Number(row.discount_paise || 0) / 100, deliveryTip: Number(row.delivery_tip_paise || 0) / 100, couponCode: row.coupon_code ? String(row.coupon_code) : undefined, total: Number(row.total_paise || 0) / 100, specialInstructions: row.special_instructions ? String(row.special_instructions) : undefined, paymentMethod: String(row.payment_method) as Order["paymentMethod"], estimatedDeliveryTime: String(row.estimated_delivery_time || "Pending"), rejectionReason: row.rejection_reason ? String(row.rejection_reason) : undefined, deliveryPartnerLocation: row.rider_latitude != null && row.rider_longitude != null ? { latitude: Number(row.rider_latitude), longitude: Number(row.rider_longitude), accuracy: row.rider_accuracy != null ? Number(row.rider_accuracy) : undefined, updatedAt: row.rider_location_at ? String(row.rider_location_at) : undefined } : undefined,
   };
+}
+
+function exportOrders(orders: Order[]) {
+  const cell = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+  const rows = [["Order", "Created", "Status", "Customer", "Phone", "Type", "Payment", "Total", "Items", "Address"], ...orders.map((order) => [order.orderNumber, order.createdAt, order.status, order.customer.name, order.customer.phone, order.orderType, order.paymentMethod, order.total, order.items.map((item) => `${item.quantity}x ${item.menuItem.name}`).join(" | "), order.customer.deliveryAddress ? `${order.customer.deliveryAddress.flat}, ${order.customer.deliveryAddress.street}, ${order.customer.deliveryAddress.city} - ${order.customer.deliveryAddress.pincode}` : ""] )];
+  const blob = new Blob([rows.map((row) => row.map(cell).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = `cakeroven-orders-${new Date().toISOString().slice(0, 10)}.csv`; link.click(); URL.revokeObjectURL(url);
 }
 
 export function LiveOrdersView() {
@@ -123,7 +131,8 @@ export function LiveOrdersView() {
             Production order queue from the Hostinger database. Status changes are saved for the kitchen.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => exportOrders(orders)} disabled={!orders.length} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#ead3d6] bg-white px-3 text-[10px] font-bold text-[#783C2D] disabled:opacity-50"><Download className="h-3.5 w-3.5" />Export Excel CSV</button>
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
           <span className="text-xs font-bold text-[#2B1D14]">
             {activeOrders.length} Active {activeOrders.length === 1 ? "Order" : "Orders"}

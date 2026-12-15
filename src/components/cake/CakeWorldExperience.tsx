@@ -33,6 +33,7 @@ import {
   OCCASION_FILTERS,
   Reviews,
   SIGNATURE_COLLECTIONS,
+  type Media,
   type ViewerState,
 } from "./CakeAtelierExperience";
 import {
@@ -94,9 +95,24 @@ export function CakeWorldExperience() {
   const [wallView, setWallView] = useState<"masonry" | "spotlight">("masonry");
   const [photoLimit, setPhotoLimit] = useState(20);
   const [viewer, setViewer] = useState<ViewerState>(null);
+  const [productionPhotos, setProductionPhotos] = useState<Media[]>([]);
+  const [productionVideos, setProductionVideos] = useState<Media[]>([]);
 
   const originRef = useRef<HTMLElement | null>(null);
   const fullCatalog = useMenuCatalog();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/media", { signal: controller.signal, cache: "no-store" })
+      .then((response) => response.ok ? response.json() : { items: [] })
+      .then((data: { items?: Array<{ id: string; asset_type: string; title: string; file_url: string; alt_text?: string }> }) => {
+        const records = data.items ?? [];
+        setProductionPhotos(records.filter((item) => item.asset_type === "cake").map((item) => ({ id: `production-${item.id}`, mediaType: "photo", active: true, publicVisible: true, optimizedPath: item.file_url, sourcePath: item.file_url, alt: item.alt_text || item.title, width: 1200, height: 1200, displayOrder: 0, occasionTags: [], designTags: [], collectionIds: [] })) as Media[]);
+        setProductionVideos(records.filter((item) => item.asset_type === "video").map((item) => ({ id: `production-${item.id}`, mediaType: "video", active: true, optimizedPath: item.file_url, sourcePath: item.file_url, alt: item.alt_text || item.title, title: item.title, displayOrder: 0 })) as Media[]);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   const pastryAndDessertItems = useMemo(
     () =>
@@ -136,17 +152,19 @@ export function CakeWorldExperience() {
   }, [selectedCategory, catalogSearch]);
 
   // Gallery filtering
+  const galleryPhotos = useMemo(() => productionPhotos.length ? [...productionPhotos, ...allPhotos] : allPhotos, [productionPhotos]);
+  const galleryVideos = useMemo(() => productionVideos.length ? [...productionVideos, ...allVideos] : allVideos, [productionVideos]);
   const filteredPhotos = useMemo(() => {
     if (collectionFilter) {
-      return allPhotos.filter((photo) => photo.collectionIds?.includes(collectionFilter));
+      return galleryPhotos.filter((photo) => photo.collectionIds?.includes(collectionFilter));
     }
-    if (galleryCategory === "all") return allPhotos;
-    return allPhotos.filter((photo) =>
+    if (galleryCategory === "all") return galleryPhotos;
+    return galleryPhotos.filter((photo) =>
       (filterMode === "occasion" ? photo.occasionTags : photo.designTags)?.includes(
         galleryCategory
       )
     );
-  }, [galleryCategory, collectionFilter, filterMode]);
+  }, [galleryCategory, collectionFilter, filterMode, galleryPhotos]);
 
   useEffect(() => {
     setPhotoLimit(20);
@@ -188,7 +206,7 @@ export function CakeWorldExperience() {
     }
     setCollectionFilter(null);
     setGalleryCategory("all");
-    const allIdx = allPhotos.findIndex((p) => p.id === photoId);
+    const allIdx = galleryPhotos.findIndex((p) => p.id === photoId);
     if (allIdx >= 0) setViewer({ type: "photo", index: allIdx });
   };
 
@@ -914,7 +932,7 @@ export function CakeWorldExperience() {
         viewer={viewer}
         onClose={closeViewer}
         photos={filteredPhotos}
-        videos={allVideos}
+        videos={galleryVideos}
       />
     </div>
   );

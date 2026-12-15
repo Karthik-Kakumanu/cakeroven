@@ -207,12 +207,8 @@ export const useCartStore = create<CartState>()(
               : `Minimum order value for ${coupon.code} is ₹${coupon.minOrderValue}`,
           };
         }
-        const authoritativeCoupon = PROMO_COUPONS.find((offer) => offer.code === coupon.code);
-        if (!authoritativeCoupon || !isCouponEligible(subtotalPaise, authoritativeCoupon)) {
-          return { success: false, message: "That coupon is not valid for this food subtotal." };
-        }
-        set({ appliedCoupon: authoritativeCoupon, couponNotice: null });
-        return { success: true, message: `Coupon ${authoritativeCoupon.code} applied successfully!` };
+        set({ appliedCoupon: coupon, couponNotice: null });
+        return { success: true, message: `Coupon ${coupon.code} applied successfully!` };
       },
 
       removeCoupon: () => {
