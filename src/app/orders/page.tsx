@@ -17,12 +17,13 @@ export default function OrdersPage() {
   useEffect(() => {
     if (!orders.length) return;
     let cancelled = false;
+    const controller = new AbortController();
     const refresh = async () => {
       const phone = orders[0]?.customer.phone.replace(/\D/g, "").slice(-10);
       if (!phone) return;
       try {
         const ids = orders.map((order) => order.id).join(",");
-        const response = await fetch(`/api/orders?ids=${encodeURIComponent(ids)}&phone=${encodeURIComponent(phone)}`, { cache: "no-store" });
+        const response = await fetch(`/api/orders?ids=${encodeURIComponent(ids)}&phone=${encodeURIComponent(phone)}`, { cache: "no-store", signal: controller.signal });
         if (!response.ok) return;
         const data = (await response.json()) as { orders?: Array<{ id: string; status: Order["status"]; rejection_reason?: string | null; estimated_delivery_time?: string | null; rider_latitude?: number | string | null; rider_longitude?: number | string | null; rider_accuracy?: number | string | null; rider_location_at?: string | null }> };
         const updates = new Map((data.orders || []).map((row) => [row.id, row]));
@@ -30,11 +31,11 @@ export default function OrdersPage() {
           const update = updates.get(order.id);
           return update ? { ...order, status: update.status, rejectionReason: update.rejection_reason || undefined, estimatedDeliveryTime: update.estimated_delivery_time || order.estimatedDeliveryTime, deliveryPartnerLocation: update.rider_latitude != null && update.rider_longitude != null ? { latitude: Number(update.rider_latitude), longitude: Number(update.rider_longitude), accuracy: update.rider_accuracy != null ? Number(update.rider_accuracy) : undefined, updatedAt: update.rider_location_at || undefined } : order.deliveryPartnerLocation } : order;
         }));
-      } catch { /* Keep the locally saved order visible if the refresh is temporarily unavailable. */ }
+      } catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; /* Keep the locally saved order visible if the refresh is temporarily unavailable. */ }
     };
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 10000);
-    return () => { cancelled = true; window.clearInterval(timer); };
+    const timer = window.setInterval(() => void refresh(), 5000);
+    return () => { cancelled = true; controller.abort(); window.clearInterval(timer); };
   }, [orders]);
 
   const visibleOrders = liveOrders ?? orders;
@@ -75,7 +76,7 @@ export default function OrdersPage() {
               No Orders Placed Yet
             </h3>
             <p className="text-xs text-[#7A5E38] max-w-sm mx-auto">
-              Place your first order to experience our 5-stage live kitchen tracker and delivery status.
+              Place your first order to experience our four-step live order tracker.
             </p>
           </div>
           <Link

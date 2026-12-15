@@ -35,7 +35,7 @@ interface UserState {
 
   // Actions
   updateProfile: (data: Partial<UserProfile>) => void;
-  signIn: (data: { name: string; phone: string; email: string }) => void;
+  signIn: (data: { name: string; phone: string; email: string; dob?: string }) => void;
   signOut: () => void;
   setLoyaltyCard: (card: LoyaltyCard | null) => void;
   addAddress: (address: Omit<SavedAddress, "id">) => void;
@@ -86,6 +86,7 @@ export const useUserStore = create<UserState>()(
       },
 
       signOut: () => {
+        void fetch("/api/auth/session", { method: "DELETE", keepalive: true }).catch(() => undefined);
         set({
           isAuthenticated: false,
           loyaltyCard: null,

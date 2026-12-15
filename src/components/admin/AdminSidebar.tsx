@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   BarChart3, BookOpen, Cake, ChefHat, ChevronRight, ClipboardList, CookingPot,
   FileBarChart2, Gift, Gauge, Image as ImageIcon, MessageSquareText, PackagePlus, PanelLeftClose,
-  PanelLeftOpen, Settings, Store, Tags, Truck, Users, X,
+  PanelLeftOpen, Store, Tags, Truck, Users, X,
 } from "lucide-react";
 
 export const ADMIN_NAV = [
@@ -23,7 +23,6 @@ export const ADMIN_NAV = [
   { id: "reviews", label: "Reviews", icon: MessageSquareText },
   { id: "delivery", label: "Delivery Settings", icon: Truck },
   { id: "analytics", label: "Reports & Analytics", icon: FileBarChart2 },
-  { id: "settings", label: "Settings", icon: Settings },
 ] as const;
 
 export type AdminTab = (typeof ADMIN_NAV)[number]["id"];

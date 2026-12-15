@@ -5,8 +5,8 @@ import { readDeliveryToken } from "@/lib/delivery-server";
 export const runtime = "nodejs";
 const allowed = new Set(["picked-up", "out-for-delivery", "delivered", "delivery-issue"]);
 const nextByCurrent: Record<string, string[]> = {
-  assigned: ["picked-up", "delivery-issue"],
-  "picked-up": ["out-for-delivery", "delivery-issue"],
+  assigned: ["picked-up", "delivered", "delivery-issue"],
+  "picked-up": ["out-for-delivery", "delivered", "delivery-issue"],
   "out-for-delivery": ["delivered", "delivery-issue"],
   "delivery-issue": ["out-for-delivery"],
 };
@@ -30,7 +30,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
       await connection.query("UPDATE delivery_partners SET last_latitude = NULL, last_longitude = NULL, last_accuracy_meters = NULL, last_location_at = NULL WHERE id = ?", [riderId]);
     }
     await connection.commit();
-    return NextResponse.json({ ok: true, status: body.status });
+    return NextResponse.json({ ok: true, status: body.status }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) { await connection.rollback(); console.error("Delivery order update failed", error); return NextResponse.json({ message: "Unable to update delivery status." }, { status: 500 }); }
   finally { connection.release(); }
 }

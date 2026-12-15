@@ -18,6 +18,7 @@ export default function CustomerLoginPage() {
   const [mode, setMode] = useState<AuthMode>("signin");
   const [step, setStep] = useState<AuthStep>("details");
   const [name, setName] = useState("");
+  const [dob, setDob] = useState("");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
@@ -28,13 +29,13 @@ export default function CustomerLoginPage() {
   useEffect(() => () => abortRef.current?.abort(), []);
 
   const changeMode = (nextMode: AuthMode) => {
-    setMode(nextMode); setStep("details"); setOtp(""); setError(""); setNotice("");
+    setMode(nextMode); setStep("details"); setOtp(""); setDob(""); setError(""); setNotice("");
   };
 
   const handleSendOtp = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (phone.length !== 10 || (mode === "signup" && name.trim().length < 2)) {
-      setError(mode === "signup" ? "Enter your name and a valid 10-digit mobile number." : "Enter a valid 10-digit mobile number."); return;
+    if (phone.length !== 10 || (mode === "signup" && (name.trim().length < 2 || !dob))) {
+      setError(mode === "signup" ? "Enter your name, date of birth and a valid 10-digit mobile number." : "Enter a valid 10-digit mobile number."); return;
     }
     setError(""); setNotice(""); setLoading(true);
     abortRef.current?.abort();
@@ -55,11 +56,11 @@ export default function CustomerLoginPage() {
     if (otp.length !== 6) { setError("Enter the 6-digit code sent to your WhatsApp."); return; }
     setError(""); setLoading(true);
     try {
-      const response = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, otp, name: name.trim() }) });
-      const data = (await response.json().catch(() => ({}))) as { message?: string; card?: { name: string; phone: string; memberCode: string; currentStamps: number; totalRewards: number } };
+      const response = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, otp, name: name.trim(), dob, purpose: mode }) });
+      const data = (await response.json().catch(() => ({}))) as { message?: string; customer?: { name?: string; phone?: string; email?: string; dob?: string }; card?: { name: string; phone: string; memberCode: string; currentStamps: number; totalRewards: number } };
       if (!response.ok) throw new Error(data.message || "That OTP is incorrect or expired.");
       if (data.card) setLoyaltyCard(data.card);
-      signIn({ name: data.card?.name || name.trim() || "Cake Roven customer", phone: `+91 ${phone}`, email: "" });
+      signIn({ name: data.customer?.name || data.card?.name || name.trim() || "Cake Roven customer", phone: data.customer?.phone || `+91 ${phone}`, email: data.customer?.email || "", dob: data.customer?.dob || dob });
       router.push("/profile");
     } catch (verifyError) { setError(verifyError instanceof Error ? verifyError.message : "Unable to verify the OTP right now."); }
     finally { setLoading(false); }
@@ -88,6 +89,7 @@ export default function CustomerLoginPage() {
             <div className="mt-6"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#D54F62]">{mode === "signin" ? "Welcome back" : "Join the sweet club"}</p><h2 className="mt-2 font-serif text-3xl font-semibold text-[#351c23]">{mode === "signin" ? "Sign in with WhatsApp" : "Create your account"}</h2><p className="mt-2 text-sm leading-6 text-[#806c63]">{mode === "signin" ? "Enter your mobile number and we’ll send a secure one-time code." : "Tell us your name and mobile number to get started."}</p></div>
             <form onSubmit={handleSendOtp} className="mt-7 space-y-4">
               {mode === "signup" && <label className="block text-xs font-bold text-[#74554f]">Full name<div className="relative mt-2"><UserRound className="absolute left-3 top-3.5 h-4 w-4 text-[#bd9da0]" /><input required value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" className={`${fieldClass} pl-10`} placeholder="Your name" /></div></label>}
+              {mode === "signup" && <label className="block text-xs font-bold text-[#74554f]">Date of birth<input required type="date" value={dob} onChange={(event) => setDob(event.target.value)} autoComplete="bday" max={new Date().toISOString().slice(0, 10)} className={`${fieldClass} mt-2`} /></label>}
               <label className="block text-xs font-bold text-[#74554f]">Mobile number<div className="mt-2 flex gap-2"><span className="inline-flex h-12 items-center rounded-xl border border-[#ead9dc] bg-[#fffdfc] px-3 text-sm font-semibold">+91</span><div className="relative min-w-0 flex-1"><Smartphone className="absolute left-3 top-3.5 h-4 w-4 text-[#bd9da0]" /><input required value={phone} onChange={(event) => setPhone(cleanPhone(event.target.value))} type="tel" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} className={`${fieldClass} pl-10`} placeholder="10-digit number" /></div></div></label>
               {error && <p role="alert" className="rounded-xl border border-[#f1c5cb] bg-[#fff3f5] p-3 text-xs font-semibold leading-5 text-[#a33f4d]">{error}</p>}
               <button type="submit" disabled={loading} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#D54F62] px-6 text-sm font-bold text-white transition hover:bg-[#c8475a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60">{loading ? "Sending code…" : "Send WhatsApp OTP"}<ArrowRight className="h-4 w-4" /></button>

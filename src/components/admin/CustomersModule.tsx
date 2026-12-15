@@ -24,19 +24,20 @@ export function CustomersModule() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const load = async () => {
+  const load = async (signal?: AbortSignal) => {
     setLoading(true); setError("");
     try {
-      const response = await fetch("/api/admin/customers", { headers: { Authorization: `Bearer ${adminToken()}` }, cache: "no-store" });
+      const response = await fetch("/api/admin/customers", { headers: { Authorization: `Bearer ${adminToken()}` }, cache: "no-store", signal });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(typeof body.message === "string" ? body.message : "Unable to load customer profiles.");
       setCustomers(Array.isArray(body.customers) ? body.customers : []);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to load customer profiles."); }
+    } catch (cause) { if (cause instanceof DOMException && cause.name === "AbortError") return; setError(cause instanceof Error ? cause.message : "Unable to load customer profiles."); }
     finally { setLoading(false); }
   };
-  useEffect(() => { void load(); }, []);
+  useEffect(() => { const controller = new AbortController(); void load(controller.signal); return () => controller.abort(); }, []);
 
-  const filtered = useMemo(() => customers.filter((customer) => JSON.stringify(customer).toLowerCase().includes(query.trim().toLowerCase())), [customers, query]);
+  const searchIndex = useMemo(() => customers.map((customer) => ({ customer, text: [customer.name, customer.phone, customer.email, customer.dob, ...customer.addresses.map(addressText), ...customer.orders.map((order) => JSON.stringify(order))].filter(Boolean).join(" ").toLowerCase() })), [customers]);
+  const filtered = useMemo(() => { const normalized = query.trim().toLowerCase(); return normalized ? searchIndex.filter(({ text: value }) => value.includes(normalized)).map(({ customer }) => customer) : customers; }, [customers, query, searchIndex]);
   return <div className="space-y-4">
     <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-[0_10px_25px_-22px_rgba(83,42,42,.45)] sm:flex-row sm:items-end">
       <div><p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#D54F62]">Customer relationships · production</p><h2 className="mt-1 font-serif text-2xl font-semibold text-[#492a25]">Customer profiles</h2><p className="mt-1 max-w-2xl text-xs leading-5 text-[#826a63]">Private profile data, every saved address and order history from the Cake Roven database.</p></div>

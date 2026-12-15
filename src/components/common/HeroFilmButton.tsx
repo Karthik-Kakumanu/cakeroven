@@ -83,12 +83,14 @@ export function HeroFilmButton() {
         aria-label="Cake Roven showcase film"
         muted
         playsInline
-        preload="metadata"
+        autoPlay
+        preload="auto"
         poster="/images/hero/cakeroven-final.webp"
         controls
         controlsList="nodownload nofullscreen noremoteplayback"
         disablePictureInPicture
         onEnded={stopFilm}
+        onCanPlay={(event) => { if (filmPlaying) void event.currentTarget.play().catch(() => undefined); }}
         className="h-full w-full object-cover"
       >
         <source src="/videos/cakeroven-intro.webm" type="video/webm" />

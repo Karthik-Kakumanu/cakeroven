@@ -11,10 +11,11 @@ export function CustomerSessionHydrator() {
     const controller = new AbortController();
     void fetch("/api/auth/session", { cache: "no-store", signal: controller.signal }).then(async (response) => {
       if (!response.ok) { signOut(); return; }
-      const body = await response.json() as { customer?: { name?: string; phone?: string; email?: string; dob?: string }; card?: unknown };
+      const body = await response.json() as { customer?: { name?: string; phone?: string; email?: string; dob?: string }; card?: { dob?: string } | null };
       if (!body.customer) return;
-      signIn({ name: String(body.customer.name || "Cake Roven customer"), phone: String(body.customer.phone || ""), email: String(body.customer.email || "") });
-      if (body.customer.dob) useUserStore.getState().updateProfile({ dob: body.customer.dob });
+      const dob = String(body.customer.dob || body.card?.dob || "");
+      signIn({ name: String(body.customer.name || "Cake Roven customer"), phone: String(body.customer.phone || ""), email: String(body.customer.email || ""), dob });
+      if (dob) useUserStore.getState().updateProfile({ dob });
       if (body.card) setLoyaltyCard(body.card as Parameters<typeof setLoyaltyCard>[0]);
     }).catch((error: unknown) => { if ((error as { name?: string }).name !== "AbortError") console.warn("Customer session hydration failed", error); });
     return () => controller.abort();

@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useCallback, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { MENU_FILTER_CATEGORIES } from "@/data/cake-roven-menu";
+import { sortMenuItemsByCategory } from "@/lib/menu-order";
 import { useMenuCatalog } from "@/store/menu-override-store";
 import { CartItem, CategoryId, MenuItem } from "@/types/cafe";
 import { FoodCard } from "@/components/common/FoodCard";
@@ -47,7 +48,7 @@ export default function MenuPage() {
   }, []);
 
   const filteredItems = useMemo(() => {
-    return menuItems.filter((item) => {
+    const matchingItems = menuItems.filter((item) => {
       // Veg mode sync
       if (isPureVegOnly && item.dietary !== "veg") {
         return false;
@@ -74,11 +75,11 @@ export default function MenuPage() {
         }
       }
       return true;
-    }).sort((a, b) => {
-      if (sortBy === "price-low") return a.price - b.price;
-      if (sortBy === "price-high") return b.price - a.price;
-      return (b.rating ?? 0) - (a.rating ?? 0); // Preserve menu order when ratings are not supplied.
     });
+    const categorySorted = sortMenuItemsByCategory(matchingItems);
+    if (sortBy === "price-low") return [...categorySorted].sort((a, b) => a.price - b.price);
+    if (sortBy === "price-high") return [...categorySorted].sort((a, b) => b.price - a.price);
+    return categorySorted;
   }, [selectedCategory, dietaryFilter, searchQuery, sortBy, isPureVegOnly, menuItems]);
 
   // Sliced items for 60fps ultra-fast initial render

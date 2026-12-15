@@ -1,22 +1,23 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { CATEGORIES } from "@/data/cake-roven-menu";
 import { useCafeStore } from "@/store/cafe-store";
 import { formatINR } from "@/lib/utils";
 import { VegBadge } from "@/components/common/VegBadge";
 import { PremiumIcon, PremiumIconName } from "@/components/common/PremiumIcon";
-import { Search, Power, ChevronLeft, ChevronRight, X, Pencil, Plus, Upload, ImagePlus } from "lucide-react";
+import { sortMenuItemsByCategory } from "@/lib/menu-order";
+import { Search, Power, ChevronLeft, ChevronRight, X, Pencil, Plus, Upload, ImagePlus, Download, FileUp } from "lucide-react";
 import type { CategoryId, MenuItem } from "@/types/cafe";
 
 export function MenuManagerView() {
-  const { isItemInStock, toggleItemStock } = useCafeStore();
+  const { isItemInStock } = useCafeStore();
   const [serverItems, setServerItems] = useState<MenuItem[]>([]);
   const [serverLoaded, setServerLoaded] = useState(false);
   const [saveError, setSaveError] = useState("");
-  const menuItems = serverItems;
+  const menuItems = useMemo(() => sortMenuItemsByCategory(serverItems), [serverItems]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCat, setSelectedCat] = useState<string>("all");
   const [page, setPage] = useState(1);
@@ -25,7 +26,8 @@ export function MenuManagerView() {
   const [showAddProduct, setShowAddProduct] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [seedingCatalog, setSeedingCatalog] = useState(false);
-  const [draft, setDraft] = useState({ name: "", description: "", price: "", image: "", categoryId: CATEGORIES[0].id as CategoryId });
+  const [draft, setDraft] = useState({ name: "", description: "", price: "", image: "", categoryId: CATEGORIES[0].id as CategoryId, dietary: null as MenuItem["dietary"], prepTimeMinutes: "" });
+  const [importingMenu, setImportingMenu] = useState(false);
   const pageSize = 15;
 
   const filteredItems = menuItems.filter((item) => {
@@ -80,7 +82,7 @@ export function MenuManagerView() {
 
   const openEdit = (item: MenuItem) => {
     setEditingItem(item);
-    setDraft({ name: item.name, description: item.description, price: String(item.price), image: item.image, categoryId: item.categoryId });
+    setDraft({ name: item.name, description: item.description, price: String(item.price), image: item.image, categoryId: item.categoryId, dietary: item.dietary, prepTimeMinutes: String(item.prepTimeMinutes || "") });
   };
   const saveProductDraft = async () => {
     const price = Number(draft.price);
@@ -90,16 +92,40 @@ export function MenuManagerView() {
     if (serverLoaded) {
       const token = window.localStorage.getItem("cr_adminToken");
       const endpoint = editingItem ? `/api/admin/menu/${encodeURIComponent(editingItem.id)}` : "/api/admin/menu";
-      const response = await fetch(endpoint, { method: editingItem ? "PATCH" : "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` }, body: JSON.stringify({ id: editingItem?.id, name: draft.name.trim(), description: draft.description.trim(), pricePaise: Math.round(price * 100), categoryId: draft.categoryId, imageUrl: draft.image.trim() || "/images/products/temporary-placeholder.svg", isAvailable: true }) });
+      const response = await fetch(endpoint, { method: editingItem ? "PATCH" : "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` }, body: JSON.stringify({ id: editingItem?.id, name: draft.name.trim(), description: draft.description.trim(), pricePaise: Math.round(price * 100), categoryId: draft.categoryId, dietary: draft.dietary, prepTimeMinutes: draft.prepTimeMinutes ? Number(draft.prepTimeMinutes) : null, imageUrl: draft.image.trim() || "/images/products/temporary-placeholder.svg", isAvailable: editingItem?.isAvailable ?? true }) });
       const data = await response.json().catch(() => ({})) as { id?: string; message?: string };
       if (!response.ok) { setSaveError(data.message || "Unable to save the menu item."); return; }
-      const updated = editingItem ? { ...editingItem, name: draft.name.trim(), description: draft.description.trim(), price, categoryId: draft.categoryId, slug, image: draft.image.trim() || "/images/products/temporary-placeholder.svg" } : { id: data.id || `menu-${Date.now()}`, name: draft.name.trim(), description: draft.description.trim(), price, categoryId: draft.categoryId, slug, dietary: null, image: draft.image.trim() || "/images/products/temporary-placeholder.svg", isAvailable: true, customizationGroups: [] };
+      const updated = editingItem ? { ...editingItem, name: draft.name.trim(), description: draft.description.trim(), price, categoryId: draft.categoryId, dietary: draft.dietary, prepTimeMinutes: draft.prepTimeMinutes ? Number(draft.prepTimeMinutes) : undefined, slug, image: draft.image.trim() || "/images/products/temporary-placeholder.svg" } : { id: data.id || `menu-${Date.now()}`, name: draft.name.trim(), description: draft.description.trim(), price, categoryId: draft.categoryId, slug, dietary: draft.dietary, prepTimeMinutes: draft.prepTimeMinutes ? Number(draft.prepTimeMinutes) : undefined, image: draft.image.trim() || "/images/products/temporary-placeholder.svg", isAvailable: true, customizationGroups: [] };
       setServerItems((items) => editingItem ? items.map((item) => item.id === editingItem.id ? updated : item) : [updated, ...items]);
       setEditingItem(null);
       setShowAddProduct(false);
       return;
     }
     setSaveError("The production catalog is still loading. Please try again.");
+  };
+
+  const exportMenu = () => {
+    const header = ["id", "name", "slug", "description", "pricePaise", "categoryId", "dietary", "prepTimeMinutes", "imageUrl", "isAvailable"];
+    const quote = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
+    const csv = [header.join(","), ...serverItems.map((item) => [item.id, item.name, item.slug, item.description, Math.round(item.price * 100), item.categoryId, item.dietary || "", item.prepTimeMinutes || "", item.image, item.isAvailable !== false].map(quote).join(","))].join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = "cake-roven-menu.csv"; link.click(); URL.revokeObjectURL(url);
+  };
+
+  const importMenu = async (file: File) => {
+    const token = window.localStorage.getItem("cr_adminToken");
+    if (!token) { setSaveError("Admin session expired. Please sign in again."); return; }
+    setImportingMenu(true); setSaveError("");
+    try {
+      const lines = (await file.text()).split(/\r?\n/).filter(Boolean);
+      const parse = (line: string) => { const result: string[] = []; let value = ""; let quoted = false; for (let i = 0; i < line.length; i += 1) { const char = line[i]; if (char === '"' && line[i + 1] === '"') { value += '"'; i += 1; } else if (char === '"') quoted = !quoted; else if (char === "," && !quoted) { result.push(value); value = ""; } else value += char; } result.push(value); return result; };
+      const keys = parse(lines.shift() || "").map((key) => key.trim());
+      const items = lines.map((line) => Object.fromEntries(parse(line).map((value, index) => [keys[index], value]))).map((item) => ({ ...item, pricePaise: Math.round(Number(item.pricePaise || Number(item.price || 0) * 100)), prepTimeMinutes: item.prepTimeMinutes ? Number(item.prepTimeMinutes) : null, isAvailable: item.isAvailable !== "false" }));
+      const response = await fetch("/api/admin/menu/import", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ items }) });
+      const data = await response.json().catch(() => ({})) as { imported?: number; message?: string };
+      if (!response.ok) throw new Error(data.message || "Unable to import menu items.");
+      setSaveError(`Imported ${data.imported || 0} menu items into the production catalog. Refreshing…`); window.location.reload();
+    } catch (error) { setSaveError(error instanceof Error ? error.message : "Unable to import menu items."); } finally { setImportingMenu(false); }
   };
 
   const uploadProductImage = async (file: File) => {
@@ -143,7 +169,11 @@ export function MenuManagerView() {
             className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#E8DCB8] outline-none bg-[#FAF7F2] focus:border-[#DD6B20]"
           />
         </div>
-        <button type="button" onClick={() => { setDraft({ name: "", description: "", price: "", image: "", categoryId: CATEGORIES[0].id }); setShowAddProduct(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#D54F62] px-4 text-[10px] font-bold text-white"><Plus className="h-3.5 w-3.5" />Add product</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={exportMenu} disabled={!serverItems.length} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#eadbdd] px-3 text-[10px] font-bold text-[#783C2D] disabled:opacity-40"><Download className="h-3.5 w-3.5" />Export CSV</button>
+          <label className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#eadbdd] px-3 text-[10px] font-bold text-[#783C2D]"><FileUp className="h-3.5 w-3.5" />{importingMenu ? "Importing…" : "Import CSV"}<input type="file" accept=".csv,text/csv" className="sr-only" disabled={importingMenu} onChange={(event) => { const file = event.target.files?.[0]; if (file) void importMenu(file); event.currentTarget.value = ""; }} /></label>
+          <button type="button" onClick={() => { setDraft({ name: "", description: "", price: "", image: "", categoryId: CATEGORIES[0].id, dietary: null, prepTimeMinutes: "" }); setShowAddProduct(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#D54F62] px-4 text-[10px] font-bold text-white"><Plus className="h-3.5 w-3.5" />Add product</button>
+        </div>
         </div>
       </div>
 
@@ -266,18 +296,18 @@ export function MenuManagerView() {
         <span>Showing {filteredItems.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, filteredItems.length)} of {filteredItems.length} matching products</span>
         <div className="flex items-center gap-2"><button type="button" onClick={() => setPage((value) => Math.max(1, value - 1))} disabled={page <= 1} aria-label="Previous menu page" className="grid h-8 w-8 place-items-center rounded-lg border border-[#eadbdd] disabled:opacity-40"><ChevronLeft className="h-4 w-4" /></button><span aria-live="polite">Page {page} of {pageCount}</span><button type="button" onClick={() => setPage((value) => Math.min(pageCount, value + 1))} disabled={page >= pageCount} aria-label="Next menu page" className="grid h-8 w-8 place-items-center rounded-lg border border-[#eadbdd] disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button></div>
       </div>
-      {stockPrompt && <div className="fixed inset-0 z-[120] grid place-items-center bg-[#301c1c]/45 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) setStockPrompt(null); }}><section role="dialog" aria-modal="true" aria-labelledby="stock-confirm-title" className="w-full max-w-sm rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-2xl"><div className="flex justify-between gap-3"><div><p className="text-[9px] font-bold uppercase tracking-wider text-[#D54F62]">Local inventory preview</p><h3 id="stock-confirm-title" className="mt-1 font-serif text-xl">{stockPrompt.inStock ? "Mark sold out?" : "Return to stock?"}</h3></div><button type="button" onClick={() => setStockPrompt(null)} aria-label="Close stock confirmation" className="grid h-8 w-8 place-items-center rounded-full hover:bg-[#FFF3F5]"><X className="h-4 w-4" /></button></div><p className="mt-2 text-xs text-[#846b65]">{stockPrompt.name} · this change only affects the local browser preview.</p><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setStockPrompt(null)} className="min-h-9 rounded-full border border-[#eadbdd] px-4 text-[10px] font-semibold">Cancel</button><button type="button" onClick={() => { toggleItemStock(stockPrompt.id); setStockPrompt(null); }} className="min-h-9 rounded-full bg-[#D54F62] px-4 text-[10px] font-bold text-white">Confirm preview change</button></div></section></div>}
+      {stockPrompt && <div className="fixed inset-0 z-[120] grid place-items-center bg-[#301c1c]/45 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) setStockPrompt(null); }}><section role="dialog" aria-modal="true" aria-labelledby="stock-confirm-title" className="w-full max-w-sm rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-2xl"><div className="flex justify-between gap-3"><div><p className="text-[9px] font-bold uppercase tracking-wider text-[#D54F62]">Production availability</p><h3 id="stock-confirm-title" className="mt-1 font-serif text-xl">{stockPrompt.inStock ? "Mark sold out?" : "Return to stock?"}</h3></div><button type="button" onClick={() => setStockPrompt(null)} aria-label="Close stock confirmation" className="grid h-8 w-8 place-items-center rounded-full hover:bg-[#FFF3F5]"><X className="h-4 w-4" /></button></div><p className="mt-2 text-xs text-[#846b65]">{stockPrompt.name} · this availability change will be saved to the production catalog.</p><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setStockPrompt(null)} className="min-h-9 rounded-full border border-[#eadbdd] px-4 text-[10px] font-semibold">Cancel</button><button type="button" onClick={async () => { const token = window.localStorage.getItem("cr_adminToken"); try { const response = await fetch(`/api/admin/menu/${encodeURIComponent(stockPrompt.id)}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` }, body: JSON.stringify({ isAvailable: !stockPrompt.inStock }) }); if (!response.ok) throw new Error("Unable to save availability."); setServerItems((items) => items.map((item) => item.id === stockPrompt.id ? { ...item, isAvailable: !stockPrompt.inStock } : item)); setStockPrompt(null); } catch (error) { setSaveError(error instanceof Error ? error.message : "Unable to save availability."); } }} className="min-h-9 rounded-full bg-[#D54F62] px-4 text-[10px] font-bold text-white">Save change</button></div></section></div>}
       {saveError && <p role="alert" className="rounded-xl border border-[#f1c5cb] bg-[#fff3f5] px-4 py-3 text-xs font-semibold text-[#a33f4d]">{saveError}</p>}
       {(editingItem || showAddProduct) && (
         <div className="fixed inset-0 z-[120] grid place-items-center bg-[#301c1c]/45 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) { setEditingItem(null); setShowAddProduct(false); } }}>
           <section role="dialog" aria-modal="true" aria-labelledby="menu-edit-title" className="w-full max-w-lg space-y-3 rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-2xl">
-            <div className="flex items-start justify-between"><div><p className="text-[9px] font-bold uppercase tracking-wider text-[#D54F62]">Saved local demo edit</p><h3 id="menu-edit-title" className="mt-1 font-serif text-xl text-[#492a25]">{editingItem ? "Edit menu product" : "Add menu product"}</h3></div><button type="button" onClick={() => { setEditingItem(null); setShowAddProduct(false); }} aria-label="Close product editor" className="grid h-8 w-8 place-items-center rounded-full hover:bg-[#FFF3F5]"><X className="h-4 w-4" /></button></div>
+            <div className="flex items-start justify-between"><div><p className="text-[9px] font-bold uppercase tracking-wider text-[#D54F62]">Production menu edit</p><h3 id="menu-edit-title" className="mt-1 font-serif text-xl text-[#492a25]">{editingItem ? "Edit menu product" : "Add menu product"}</h3></div><button type="button" onClick={() => { setEditingItem(null); setShowAddProduct(false); }} aria-label="Close product editor" className="grid h-8 w-8 place-items-center rounded-full hover:bg-[#FFF3F5]"><X className="h-4 w-4" /></button></div>
             <label className="block text-[10px] font-semibold text-[#73564f]">Product name<input autoFocus value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] px-3 text-xs" /></label>
             <label className="block text-[10px] font-semibold text-[#73564f]">Description<textarea value={draft.description} onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))} rows={3} className="mt-1.5 w-full rounded-lg border border-[#eadbdd] px-3 py-2 text-xs" /></label>
             <div className="rounded-xl border border-dashed border-[#e5cdd1] bg-[#fffafb] p-3"><div className="flex items-center gap-3"><div className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#f3e7e3]">{draft.image ? <Image src={draft.image} alt="Product preview" fill sizes="64px" className="object-cover" /> : <ImagePlus className="h-5 w-5 text-[#c28b8a]" />}</div><div className="min-w-0 flex-1"><p className="text-[10px] font-semibold text-[#73564f]">Product image</p><p className="mt-1 truncate text-[9px] text-[#9a817a]">{draft.image || "Choose an image from your device"}</p><label className="mt-2 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#783C2D] px-3 text-[10px] font-bold text-white hover:bg-[#603126]"><Upload className="h-3.5 w-3.5" />{uploadingImage ? "Uploading…" : "Upload image"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" disabled={uploadingImage} onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadProductImage(file); event.currentTarget.value = ""; }} /></label></div>{draft.image && <button type="button" onClick={() => setDraft((current) => ({ ...current, image: "" }))} className="self-start text-[10px] font-semibold text-[#a24d59]">Remove</button>}</div><label className="mt-3 block text-[9px] font-semibold text-[#8a6c65]">Or paste image URL<input value={draft.image} onChange={(event) => setDraft((current) => ({ ...current, image: event.target.value }))} placeholder="https://... or /images/products/..." className="mt-1.5 h-9 w-full rounded-lg border border-[#eadbdd] bg-white px-3 text-[10px]" /></label><p className="mt-2 text-[9px] text-[#9a817a]">JPG, PNG, WEBP or AVIF · maximum 5 MB</p></div>
-            <div className="grid gap-3 sm:grid-cols-2"><label className="block text-[10px] font-semibold text-[#73564f]">Price (₹)<input type="number" min="0.01" step="0.01" value={draft.price} onChange={(event) => setDraft((current) => ({ ...current, price: event.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] px-3 text-xs" /></label><label className="block text-[10px] font-semibold text-[#73564f]">Category<select value={draft.categoryId} onChange={(event) => setDraft((current) => ({ ...current, categoryId: event.target.value as CategoryId }))} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] bg-white px-3 text-xs">{CATEGORIES.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label></div>
+            <div className="grid gap-3 sm:grid-cols-2"><label className="block text-[10px] font-semibold text-[#73564f]">Price (₹)<input type="number" min="0.01" step="0.01" value={draft.price} onChange={(event) => setDraft((current) => ({ ...current, price: event.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] px-3 text-xs" /></label><label className="block text-[10px] font-semibold text-[#73564f]">Category<select value={draft.categoryId} onChange={(event) => setDraft((current) => ({ ...current, categoryId: event.target.value as CategoryId }))} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] bg-white px-3 text-xs">{CATEGORIES.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label><label className="block text-[10px] font-semibold text-[#73564f]">Food type / soup option<select value={draft.dietary || ""} onChange={(event) => setDraft((current) => ({ ...current, dietary: (event.target.value || null) as MenuItem["dietary"] }))} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] bg-white px-3 text-xs"><option value="">Not specified</option><option value="veg">Vegetarian</option><option value="non-veg">Non-vegetarian</option><option value="egg">Egg</option></select></label><label className="block text-[10px] font-semibold text-[#73564f]">Prep time (minutes)<input type="number" min="1" step="1" value={draft.prepTimeMinutes} onChange={(event) => setDraft((current) => ({ ...current, prepTimeMinutes: event.target.value }))} placeholder="e.g. 25" className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] px-3 text-xs" /></label></div>
             {!editingItem && <p className="rounded-xl bg-amber-50 p-3 text-[10px] text-amber-900">Upload a product image above before saving. The image will be used on the main website menu.</p>}
-            <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => { setEditingItem(null); setShowAddProduct(false); }} className="min-h-10 rounded-full border border-[#eadbdd] px-4 text-[10px] font-semibold">Cancel</button><button type="button" onClick={saveProductDraft} disabled={!draft.name.trim() || !draft.description.trim() || !(Number(draft.price) > 0)} className="min-h-10 rounded-full bg-[#D54F62] px-4 text-[10px] font-bold text-white disabled:opacity-40">{serverLoaded ? "Save to main database" : "Save demo changes"}</button></div>
+            <div className="flex justify-end gap-2 pt-2"><button type="button" onClick={() => { setEditingItem(null); setShowAddProduct(false); }} className="min-h-10 rounded-full border border-[#eadbdd] px-4 text-[10px] font-semibold">Cancel</button><button type="button" onClick={saveProductDraft} disabled={!draft.name.trim() || !draft.description.trim() || !(Number(draft.price) > 0)} className="min-h-10 rounded-full bg-[#D54F62] px-4 text-[10px] font-bold text-white disabled:opacity-40">{serverLoaded ? "Save to production database" : "Save product"}</button></div>
           </section>
         </div>
       )}

@@ -131,9 +131,7 @@ export default function ProfilePage() {
               </h2>
             </div>
             <p className="text-xs text-[#E8DCB8]">{profile.phone} • {profile.email}</p>
-            {isAuthenticated && <label className="mt-2 inline-flex items-center gap-2 text-[10px] text-[#d8bfa3]">Date of birth
-              <input type="date" value={profile.dob || ""} onChange={(event) => updateProfile({ dob: event.target.value })} className="min-h-9 rounded-lg border border-white/20 bg-white/10 px-2 text-base text-white outline-none sm:text-xs" />
-            </label>}
+            {isAuthenticated && (profile.dob ? <p className="mt-2 text-[10px] text-[#d8bfa3]">Date of birth saved: {profile.dob}</p> : <Link href="/login?mode=signup" className="mt-2 inline-flex min-h-9 items-center rounded-lg border border-white/20 bg-white/10 px-2 text-[10px] font-semibold text-white">Complete your account to add date of birth</Link>)}
           </div>
         </div>
         <p className="relative mt-5 max-w-2xl text-xs leading-5 text-[#ead9c4] sm:ml-[6.25rem]">{isAuthenticated ? "Your account details, addresses, favourites and rewards are saved in this browser." : "Save your details, delivery locations, favourites and rewards for a smoother Cake Roven experience."}</p>
@@ -291,7 +289,7 @@ export default function ProfilePage() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {favoriteItems.map((item) => (
                 <FoodCard
                   key={item.id}

@@ -7,9 +7,8 @@ import { LiveOrdersView } from "@/components/admin/LiveOrdersView";
 import { KitchenManagementView } from "@/components/admin/KitchenManagementView";
 import { MenuManagerView } from "@/components/admin/MenuManagerView";
 import { AnalyticsView } from "@/components/admin/AnalyticsView";
-import { CafeSettingsView } from "@/components/admin/CafeSettingsView";
 import { AdminModuleWorkspace } from "@/components/admin/AdminModuleWorkspace";
-import { AdminOrderAlertsProvider, OrderAlertSettings, useAdminOrderAlerts } from "@/components/admin/AdminOrderAlertsProvider";
+import { AdminOrderAlertsProvider, useAdminOrderAlerts } from "@/components/admin/AdminOrderAlertsProvider";
 import { useOrderStore } from "@/store/order-store";
 import { useDemoSettingsStore } from "@/store/demo-settings-store";
 import { Bell, CalendarDays, LogOut, Menu, Plus, ShieldAlert, Store, X } from "lucide-react";
@@ -107,8 +106,7 @@ function StudioContent() {
           {activeTab === "kitchen" && <KitchenManagementView />}
           {activeTab === "menu" && <MenuManagerView />}
           {activeTab === "analytics" && <AnalyticsView />}
-          {activeTab === "settings" && <div className="space-y-5"><CafeSettingsView /><OrderAlertSettings /><section className="rounded-2xl border border-[#f0e1e2] bg-white p-5"><h2 className="font-semibold">Security integration point</h2><p className="mt-1 text-xs leading-5 text-[#846b65]">Connect server-side authentication, role checks, database persistence and audit logging before using this dashboard for live operations.</p></section></div>}
-          {!(["overview", "orders", "kitchen", "menu", "analytics", "settings"] as AdminTab[]).includes(activeTab) && <AdminModuleWorkspace tab={activeTab} />}
+          {!(["overview", "orders", "kitchen", "menu", "analytics"] as AdminTab[]).includes(activeTab) && <AdminModuleWorkspace tab={activeTab} />}
         </div>
       </main>
 

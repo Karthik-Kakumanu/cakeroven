@@ -94,7 +94,10 @@ export default function DeliveryPortalPage() {
       const response = await fetch(`/api/delivery/orders/${order.id}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ status }) });
       const data = await response.json().catch(() => ({})) as { message?: string };
       if (!response.ok) throw new Error(data.message || "Unable to update this delivery.");
-      setOrders((current) => status === "delivered" ? current.filter((item) => item.id !== order.id) : current.map((item) => item.id === order.id ? { ...item, status } : item)); setConfirming(null);
+      const refreshed = await fetch("/api/delivery/orders", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+      const refreshedData = await refreshed.json().catch(() => ({})) as { orders?: DeliveryOrder[]; message?: string };
+      if (!refreshed.ok) throw new Error(refreshedData.message || "Delivery updated, but the latest queue could not be loaded.");
+      setOrders(refreshedData.orders || []); setConfirming(null);
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to update this delivery."); } finally { setUpdatingId(null); }
   };
 
