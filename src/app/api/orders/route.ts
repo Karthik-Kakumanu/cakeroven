@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { isSameCustomerAddress } from "@/lib/customer-address";
+import { sendAdminPushAlert } from "@/lib/web-push";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -111,6 +112,22 @@ export async function POST(request: Request) {
     await connection.query("INSERT INTO order_status_history (order_id, status, note) VALUES (?, 'placed', 'Order received from website')", [orderId]);
     queryStep = "commit transaction";
     await connection.commit();
+    const itemSummary = items
+      .slice(0, 3)
+      .map((item) => {
+        const menuItem = (item.menuItem && typeof item.menuItem === "object" ? item.menuItem : {}) as Record<string, unknown>;
+        return `${Math.max(1, Number(item.quantity) || 1)}× ${text(menuItem.name) || "Item"}`;
+      })
+      .join(", ");
+    const totalRupees = Math.round(money(body.total) / 100);
+    void sendAdminPushAlert({
+      type: "NEW_ORDER",
+      orderId,
+      orderNumber,
+      title: `New Order #${orderNumber} · ₹${totalRupees}`,
+      body: `${itemCount} item(s): ${itemSummary}${items.length > 3 ? "…" : ""} · Accept or reject in Admin`,
+      url: "/admin?tab=orders",
+    }).catch(() => undefined);
     return NextResponse.json({ ok: true, orderId, orderNumber }, { status: 201 });
   } catch (error) {
     if (transactionStarted) await connection.rollback();

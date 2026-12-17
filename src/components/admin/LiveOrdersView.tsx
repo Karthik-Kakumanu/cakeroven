@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Order, OrderStatus } from "@/types/cafe";
 import { useOrderStore } from "@/store/order-store";
+import { OrderAlertSettings, useAdminOrderAlerts } from "@/components/admin/AdminOrderAlertsProvider";
 import { formatINR, formatDate } from "@/lib/utils";
-import { VegBadge } from "@/components/common/VegBadge";
 import { LiveRiderMap } from "@/components/maps/LiveRiderMap";
 import { adminOrderStatus } from "@/lib/order-display";
 import {
@@ -20,25 +20,6 @@ import {
   CheckCircle2,
   Download,
 } from "lucide-react";
-
-function parseDatabaseJson<T>(value: unknown, fallback: T): T {
-  if (value == null) return fallback;
-  if (typeof value === "object") return value as T;
-  if (typeof value !== "string") return fallback;
-  try { return JSON.parse(value) as T; } catch { return fallback; }
-}
-
-function mapDatabaseOrder(row: Record<string, unknown>): Order {
-  const rawItems = parseDatabaseJson<Array<Record<string, unknown>>>(row.items, []);
-  const deliveryAddress = parseDatabaseJson<Order["customer"]["deliveryAddress"] | undefined>(row.delivery_address, undefined);
-  return {
-    id: String(row.id), orderNumber: String(row.order_number), createdAt: String(row.created_at), status: String(row.status) as OrderStatus,
-    orderType: String(row.order_type) as Order["orderType"],
-    customer: { name: String(row.customer_name || "Customer"), phone: String(row.customer_phone || ""), email: row.customer_email ? String(row.customer_email) : undefined, deliveryAddress },
-    items: rawItems.map((item) => ({ cartItemId: String(item.id), quantity: Number(item.quantity), itemTotal: Number(item.itemTotalPaise || 0) / 100, menuItem: { id: String(item.menuItemId), name: String(item.name), price: Number(item.unitPricePaise || 0) / 100, image: "/images/products/temporary-placeholder.svg", description: "", slug: String(item.menuItemId), categoryId: "cakes", dietary: null, customizationGroups: [] } as never, selectedCustomizations: [], selectedSize: undefined, specialInstructions: item.specialInstructions ? String(item.specialInstructions) : undefined })),
-    subtotal: Number(row.subtotal_paise || 0) / 100, deliveryFee: Number(row.delivery_fee_paise || 0) / 100, packagingFee: Number(row.packaging_fee_paise || 0) / 100, tax: Number(row.tax_paise || 0) / 100, discount: Number(row.discount_paise || 0) / 100, deliveryTip: Number(row.delivery_tip_paise || 0) / 100, couponCode: row.coupon_code ? String(row.coupon_code) : undefined, total: Number(row.total_paise || 0) / 100, specialInstructions: row.special_instructions ? String(row.special_instructions) : undefined, paymentMethod: String(row.payment_method) as Order["paymentMethod"], estimatedDeliveryTime: String(row.estimated_delivery_time || "Pending"), rejectionReason: row.rejection_reason ? String(row.rejection_reason) : undefined, deliveryPartnerLocation: row.rider_latitude != null && row.rider_longitude != null ? { latitude: Number(row.rider_latitude), longitude: Number(row.rider_longitude), accuracy: row.rider_accuracy != null ? Number(row.rider_accuracy) : undefined, updatedAt: row.rider_location_at ? String(row.rider_location_at) : undefined } : undefined,
-  };
-}
 
 function exportOrders(orders: Order[]) {
   const cell = (value: unknown) => `"${String(value ?? "").replaceAll('"', '""')}"`;
@@ -87,8 +68,8 @@ function CompletedOrders({ orders }: { orders: Order[] }) {
 }
 
 export function LiveOrdersView() {
-  const { orders: localOrders, updateOrderStatus } = useOrderStore();
-  const [serverOrders, setServerOrders] = useState<Order[] | null>(null);
+  const { orders: localOrders } = useOrderStore();
+  const { serverOrders, refreshOrders, updateLiveOrderStatus } = useAdminOrderAlerts();
   const [rejectOrderId, setRejectOrderId] = useState<string | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [assigningOrder, setAssigningOrder] = useState<Order | null>(null);
@@ -96,16 +77,6 @@ export function LiveOrdersView() {
   const [selectedPartner, setSelectedPartner] = useState("");
   const [assignError, setAssignError] = useState("");
 
-  useEffect(() => {
-    const token = window.localStorage.getItem("cr_adminToken");
-    if (!token) return;
-    const load = () => fetch("/api/admin/orders", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }).then(async (response) => { if (!response.ok) throw new Error(`Unable to load production orders (${response.status}).`); const data = await response.json() as { orders?: Array<Record<string, unknown>> }; setServerOrders((data.orders || []).map(mapDatabaseOrder)); }).catch((error) => { console.error("Production orders could not be loaded", error); setServerOrders([]); });
-    void load();
-    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void load(); }, 10000);
-    const onVisibilityChange = () => { if (document.visibilityState === "visible") void load(); };
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisibilityChange); };
-  }, []);
   const orders = serverOrders ?? localOrders;
 
   // Filter live / active orders
@@ -122,14 +93,11 @@ export function LiveOrdersView() {
   );
 
   const handleStatusChange = async (orderId: string, status: OrderStatus, reason?: string) => {
-    if (serverOrders) {
-      const token = window.localStorage.getItem("cr_adminToken");
-      const response = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` }, body: JSON.stringify({ status, rejectionReason: reason }) });
-      if (!response.ok) { setAssignError("The order update was not saved. Refresh and try again."); return; }
-      setServerOrders((current) => current?.map((order) => order.id === orderId ? { ...order, status, rejectionReason: reason } : order) || null);
-      return;
+    setAssignError("");
+    const ok = await updateLiveOrderStatus(orderId, status, reason);
+    if (!ok) {
+      setAssignError("The order update was not saved. Refresh and try again.");
     }
-    updateOrderStatus(orderId, status, reason);
   };
   const confirmReject = () => {
     if (!rejectOrderId || !rejectionReason) return;
@@ -140,7 +108,7 @@ export function LiveOrdersView() {
   const adjustEta = async (order: Order, minutes: number) => {
     const token = window.localStorage.getItem("cr_adminToken") || "";
     const response = await fetch(`/api/admin/orders/${encodeURIComponent(order.id)}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ status: order.status, addMinutes: minutes }) });
-    if (response.ok) setServerOrders((current) => current?.map((value) => value.id === order.id ? { ...value, estimatedDeliveryTime: `${Number(String(value.estimatedDeliveryTime).match(/\d+/)?.[0] || 0) + minutes} minutes` } : value) || null);
+    if (response.ok) void refreshOrders();
   };
   const openAssignment = async (order: Order) => {
     setAssigningOrder(order); setAssignError(""); setSelectedPartner("");
@@ -152,7 +120,7 @@ export function LiveOrdersView() {
     if (!active.length) { setAssignError("No active delivery partners are available. Create one in Delivery Partners first."); return; }
     const choice = window.prompt(`Choose rider number:\n${active.map((partner, index) => `${index + 1}. ${partner.name} (${partner.phone})`).join("\n")}`);
     const selected = Number(choice) - 1;
-    if (Number.isInteger(selected) && active[selected]) { setSelectedPartner(active[selected].id); setAssigningOrder(order); const assignment = await fetch("/api/admin/delivery/assign", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ orderId: order.id, partnerId: active[selected].id, etaMinutes: 30 }) }); if (assignment.ok) setServerOrders((current) => current?.map((value) => value.id === order.id ? { ...value, status: "assigned", estimatedDeliveryTime: "30 minutes" } : value) || null); else setAssignError("Unable to assign this delivery."); setAssigningOrder(null); }
+    if (Number.isInteger(selected) && active[selected]) { setSelectedPartner(active[selected].id); setAssigningOrder(order); const assignment = await fetch("/api/admin/delivery/assign", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ orderId: order.id, partnerId: active[selected].id, etaMinutes: 30 }) }); if (assignment.ok) void refreshOrders(); else setAssignError("Unable to assign this delivery."); setAssigningOrder(null); }
   };
   const assignOrder = async () => {
     if (!assigningOrder || !selectedPartner) return;
@@ -160,7 +128,7 @@ export function LiveOrdersView() {
     const response = await fetch("/api/admin/delivery/assign", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ orderId: assigningOrder.id, partnerId: selectedPartner, etaMinutes: 30 }) });
     const data = await response.json().catch(() => ({})) as { message?: string };
     if (!response.ok) { setAssignError(data.message || "Unable to assign this delivery."); return; }
-    setServerOrders((current) => current?.map((order) => order.id === assigningOrder.id ? { ...order, status: "assigned", estimatedDeliveryTime: "30 minutes" } : order) || null); setAssigningOrder(null);
+    void refreshOrders(); setAssigningOrder(null);
   };
 
   return (
@@ -183,6 +151,8 @@ export function LiveOrdersView() {
           </span>
         </div>
       </div>
+
+      {assignError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800">{assignError}</p>}
 
       <CompletedOrders orders={orders} />
 
@@ -372,7 +342,8 @@ export function LiveOrdersView() {
           ))}
         </div>
       )}
-      {rejectOrderId && <div className="fixed inset-0 z-[120] grid place-items-center bg-[#301c1c]/45 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) setRejectOrderId(null); }}><section role="dialog" aria-modal="true" aria-labelledby="reject-order-title" className="w-full max-w-sm rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-2xl"><p className="text-[9px] font-bold uppercase tracking-wider text-[#D54F62]">Local demo order</p><h3 id="reject-order-title" className="mt-1 font-serif text-xl text-[#492a25]">Reject order?</h3><p className="mt-2 text-xs text-[#846b65]">Choose a reason. This status update stays in this browser and does not process a refund.</p><label className="mt-4 block text-[10px] font-semibold text-[#73564f]">Rejection reason<select autoFocus value={rejectionReason} onChange={(event) => setRejectionReason(event.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] bg-white px-3 text-xs outline-none focus:border-[#D54F62]"><option value="">Select a reason</option><option>Item unavailable</option><option>Outside service area</option><option>Unable to prepare in time</option><option>Other</option></select></label><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setRejectOrderId(null)} className="min-h-9 rounded-full border border-[#eadbdd] px-4 text-[10px] font-semibold">Cancel</button><button type="button" disabled={!rejectionReason} onClick={confirmReject} className="min-h-9 rounded-full bg-rose-700 px-4 text-[10px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Confirm rejection</button></div></section></div>}
+      {rejectOrderId && <div className="fixed inset-0 z-[120] grid place-items-center bg-[#301c1c]/45 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) setRejectOrderId(null); }}><section role="dialog" aria-modal="true" aria-labelledby="reject-order-title" className="w-full max-w-sm rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-2xl"><p className="text-[9px] font-bold uppercase tracking-wider text-[#D54F62]">Order confirmation</p><h3 id="reject-order-title" className="mt-1 font-serif text-xl text-[#492a25]">Reject order?</h3><p className="mt-2 text-xs text-[#846b65]">Choose a reason to reject this order and stop the incoming-order alarm.</p><label className="mt-4 block text-[10px] font-semibold text-[#73564f]">Rejection reason<select autoFocus value={rejectionReason} onChange={(event) => setRejectionReason(event.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] bg-white px-3 text-xs outline-none focus:border-[#D54F62]"><option value="">Select a reason</option><option>Item unavailable</option><option>Outside service area</option><option>Unable to prepare in time</option><option>Other</option></select></label><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setRejectOrderId(null)} className="min-h-9 rounded-full border border-[#eadbdd] px-4 text-[10px] font-semibold">Cancel</button><button type="button" disabled={!rejectionReason} onClick={confirmReject} className="min-h-9 rounded-full bg-rose-700 px-4 text-[10px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Confirm rejection</button></div></section></div>}
+      <OrderAlertSettings />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-server";
+import { sendAdminPushAlert } from "@/lib/web-push";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,6 +23,22 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if ((result as { affectedRows: number }).affectedRows !== 1) { await connection.rollback(); return NextResponse.json({ message: "Order not found." }, { status: 404 }); }
     await connection.query("INSERT INTO order_status_history (order_id, status, note) VALUES (?, ?, ?)", [id, body.status, body.rejectionReason?.trim() || null]);
     await connection.commit();
+    try {
+      const [pendingRows] = await pool.query("SELECT COUNT(*) AS count FROM orders WHERE status = 'placed'");
+      const pendingCount = Number((pendingRows as Array<{ count?: number }>)[0]?.count || 0);
+      if (pendingCount === 0) {
+        void sendAdminPushAlert({
+          type: "ORDERS_CLEARED",
+          orderId: id,
+          title: "Pending orders cleared",
+          body: "All incoming orders have been handled.",
+          pendingCount: 0,
+          url: "/admin?tab=orders",
+        }).catch(() => undefined);
+      }
+    } catch {
+      // Non-fatal if push notification clearing cannot run.
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     await connection.rollback();

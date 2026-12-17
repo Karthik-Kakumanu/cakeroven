@@ -51,10 +51,11 @@ export async function getCrmServiceAuthorization() {
 export async function requireAdmin(request: Request) {
   const authorization = request.headers.get("authorization");
   if (!authorization?.startsWith("Bearer ")) {
-    return { authorization: null, response: NextResponse.json({ message: "Admin authentication required." }, { status: 401 }) };
+    return { authorization: null, username: null, response: NextResponse.json({ message: "Admin authentication required." }, { status: 401 }) };
   }
 
   const token = authorization.slice("Bearer ".length);
-  if (!verifyAdminToken(token)) return { authorization: null, response: NextResponse.json({ message: "Admin session expired." }, { status: 401 }) };
-  return { authorization, response: null };
+  const verified = verifyAdminToken(token);
+  if (!verified) return { authorization: null, username: null, response: NextResponse.json({ message: "Admin session expired." }, { status: 401 }) };
+  return { authorization, username: verified.username ?? "admin", response: null };
 }

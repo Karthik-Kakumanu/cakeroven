@@ -1,5 +1,5 @@
-const CACHE_NAME = "cakeroven-public-v6";
-const APP_SHELL = ["/", "/offline", "/manifest.json", "/icons/icon.svg"];
+const CACHE_NAME = "cakeroven-public-v7";
+const APP_SHELL = ["/", "/offline", "/manifest.json", "/icons/icon.svg", "/audio/admin-order-alarm.wav"];
 const PUBLIC_PAGES = new Set(["/", "/menu", "/cakes", "/explore-cafe", "/our-story", "/party-hall", "/rewards", "/reviews"]);
 
 self.addEventListener("install", (event) => {
@@ -36,6 +36,7 @@ self.addEventListener("fetch", (event) => {
   // manifest can otherwise be paired with old chunks and blank the whole UI.
   const isPublicStatic = url.pathname.startsWith("/images/")
     || url.pathname.startsWith("/icons/")
+    || url.pathname.startsWith("/audio/")
     || url.pathname === "/manifest.json";
   if (!isPublicStatic) return;
 
@@ -46,4 +47,76 @@ self.addEventListener("fetch", (event) => {
     if (response.ok) await cache.put(request, response.clone());
     return response;
   }).catch(() => fetch(request)));
+});
+
+self.addEventListener("push", (event) => {
+  event.waitUntil((async () => {
+    let payload = {
+      type: "NEW_ORDER",
+      title: "New Cake Roven Order",
+      body: "A new customer order is waiting for confirmation in Admin.",
+      url: "/admin?tab=orders",
+    };
+
+    try {
+      if (event.data) {
+        payload = { ...payload, ...event.data.json() };
+      }
+    } catch {
+      // Fall back to default payload if push body is non-JSON.
+    }
+
+    const adminClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of adminClients) {
+      if (client.url.includes("/admin")) {
+        client.postMessage({
+          type: payload.type === "ORDERS_CLEARED" ? "ADMIN_ORDERS_CLEARED" : "ADMIN_NEW_ORDER_PUSH",
+          orderId: payload.orderId || null,
+        });
+      }
+    }
+
+    if (payload.type === "ORDERS_CLEARED") {
+      const existing = await self.registration.getNotifications({ tag: "cakeroven-pending-order" });
+      for (const note of existing) note.close();
+      return;
+    }
+
+    await self.registration.showNotification(payload.title || "New Cake Roven Order", {
+      body: payload.body || "Tap to accept or reject this order.",
+      icon: "/logo.png",
+      badge: "/logo.png",
+      tag: "cakeroven-pending-order",
+      renotify: true,
+      requireInteraction: true,
+      vibrate: [600, 200, 600, 200, 600, 200, 900],
+      actions: [
+        { action: "open-admin", title: "Open & Accept/Reject" },
+      ],
+      data: {
+        url: payload.url || "/admin?tab=orders",
+        orderId: payload.orderId || null,
+      },
+    });
+  })());
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "/admin?tab=orders";
+  const orderId = (event.notification.data && event.notification.data.orderId) || null;
+
+  event.waitUntil((async () => {
+    const windowClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windowClients) {
+      if (client.url.includes("/admin") && "focus" in client) {
+        await client.focus();
+        client.postMessage({ type: "ADMIN_OPEN_ORDERS", orderId });
+        return;
+      }
+    }
+    if (self.clients.openWindow) {
+      await self.clients.openWindow(targetUrl);
+    }
+  })());
 });
