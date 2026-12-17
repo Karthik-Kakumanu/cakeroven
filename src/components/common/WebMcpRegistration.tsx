@@ -16,10 +16,12 @@ declare global {
 
 export function WebMcpRegistration() {
   useEffect(() => {
-    const modelContext = navigator.modelContext;
-    if (!modelContext?.registerTool) return;
-    try {
-      modelContext.registerTool({
+    let registered = false;
+    const register = () => {
+      const modelContext = navigator.modelContext;
+      if (registered || !modelContext?.registerTool) return;
+      try {
+        modelContext.registerTool({
         name: "find_cake_roven_menu_items",
         description: "Find food and cake items available from Cake Roven in Guntur.",
         inputSchema: { type: "object", properties: { query: { type: "string", description: "Dish or cake name to search for" } } },
@@ -28,10 +30,21 @@ export function WebMcpRegistration() {
           const response = await fetch(`/api/menu?search=${encodeURIComponent(query)}`);
           return response.json();
         },
-      });
-    } catch {
-      // A browser that exposes an older WebMCP implementation should not break the page.
-    }
+        });
+        registered = true;
+      } catch {
+        // A browser that exposes an older WebMCP implementation should not break the page.
+      }
+    };
+    register();
+    window.addEventListener("load", register, { once: true });
+    const retry = window.setInterval(register, 250);
+    const stopRetry = window.setTimeout(() => window.clearInterval(retry), 10_000);
+    return () => {
+      window.removeEventListener("load", register);
+      window.clearInterval(retry);
+      window.clearTimeout(stopRetry);
+    };
   }, []);
-  return <form toolname="find_cake_roven_menu_items" tooldescription="Find food and cake items available from Cake Roven in Guntur." className="sr-only" aria-hidden="true"><input name="query" type="search" /></form>;
+  return <form toolname="find_cake_roven_menu_items" tooldescription="Find food and cake items available from Cake Roven in Guntur." className="sr-only" aria-label="Find Cake Roven menu items"><input name="query" type="search" /></form>;
 }
