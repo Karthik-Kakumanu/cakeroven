@@ -174,6 +174,19 @@ export const MENU_ITEMS: MenuItem[] = officialMenu.products.map((product) => {
   };
 });
 
+/**
+ * Use a real catalog item's image for category navigation instead of showing
+ * one repeated category illustration. This keeps storefront and admin category
+ * navigation aligned with the menu data and automatically follows approved
+ * product-image changes.
+ */
+export const MENU_CATEGORY_REPRESENTATIVE_IMAGES: Record<string, string> = Object.fromEntries(
+  Object.keys(MENU_CATEGORY_IMAGES).map((categoryId) => [
+    categoryId,
+    MENU_ITEMS.find((item) => item.categoryId === categoryId)?.image ?? MENU_CATEGORY_IMAGES[categoryId],
+  ])
+);
+
 export const OFFICIAL_MENU_METADATA = {
   productCount: officialMenu.productCount,
   pricedConfigurations: officialMenu.pricedConfigurations,

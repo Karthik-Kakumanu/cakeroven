@@ -6,16 +6,20 @@ import type { ReactNode } from "react";
 import { ArrowRight, ArrowUpRight, MapPin, MessageCircle, Phone } from "lucide-react";
 import { STORE_CONFIG, STORE_MAP_URL } from "@/store/store-config";
 import { PortraitVideoPlayer } from "@/components/common/PortraitVideoPlayer";
+import { MENU_CATEGORY_REPRESENTATIVE_IMAGES } from "@/data/cake-roven-menu";
 
 const menuCategories = [
-  { id: "pizza", title: "Pizzas", image: "/images/menu-generated/pizza.webp" },
+  { id: "pizza", title: "Pizzas", image: MENU_CATEGORY_REPRESENTATIVE_IMAGES.pizza },
   { id: "burgers", title: "Burgers", image: "/images/menu-generated/burgers.webp" },
   { id: "pasta", title: "Pasta", image: "/images/menu-generated/pasta.webp" },
   { id: "starters", title: "Starters", image: "/images/menu-generated/veg-starters.webp" },
-  { id: "noodles", title: "Indo-Chinese Noodles", image: "/images/menu-generated/noodles.webp" },
+  { id: "noodles", title: "Indo-Chinese Noodles", image: MENU_CATEGORY_REPRESENTATIVE_IMAGES.noodles },
+  { id: "fried-rice", title: "Rice Items", image: MENU_CATEGORY_REPRESENTATIVE_IMAGES["fried-rice"] },
   { id: "sandwiches", title: "Sandwiches", image: "/images/menu-generated/sandwiches.webp" },
-  { id: "beverages", title: "Lemonades & Coolers", image: "/images/menu-generated/beverages.webp" },
-  { id: "desserts", title: "Desserts", image: "/images/menu-generated/desserts.webp" },
+  { id: "shakes", title: "Mojitos", image: MENU_CATEGORY_REPRESENTATIVE_IMAGES.shakes },
+  { id: "beverages", title: "Lemonades", image: MENU_CATEGORY_REPRESENTATIVE_IMAGES.beverages },
+  { id: "desserts", title: "Desserts", image: MENU_CATEGORY_REPRESENTATIVE_IMAGES.desserts },
+  { id: "pastries", title: "Pastries", image: MENU_CATEGORY_REPRESENTATIVE_IMAGES.pastries },
 ] as const;
 
 const MotionSection = ({ children, className = "", id, labelledBy }: { children: ReactNode; className?: string; id?: string; labelledBy?: string }) => {

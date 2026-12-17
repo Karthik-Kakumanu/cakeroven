@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { CATEGORIES } from "@/data/cake-roven-menu";
+import { CATEGORIES, MENU_CATEGORY_REPRESENTATIVE_IMAGES } from "@/data/cake-roven-menu";
 import { formatINR } from "@/lib/utils";
 import { VegBadge } from "@/components/common/VegBadge";
 import { PremiumIcon, PremiumIconName } from "@/components/common/PremiumIcon";
@@ -202,7 +202,7 @@ export function MenuManagerView() {
                 : "bg-white text-[#5C4326] border-[#E8DCB8]"
             }`}
           >
-            <PremiumIcon name={cat.icon as PremiumIconName} className="h-7 w-7" />
+            <Image src={MENU_CATEGORY_REPRESENTATIVE_IMAGES[cat.id] ?? "/images/food-placeholder.svg"} alt="" width={28} height={28} className="h-7 w-7 rounded-md object-cover" />
             <span>{cat.name}</span>
           </button>
         ))}

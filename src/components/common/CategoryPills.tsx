@@ -3,7 +3,7 @@
 import { memo, useRef } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { MENU_CATEGORY_ICON_IMAGES, MENU_FILTER_CATEGORIES } from "@/data/cake-roven-menu";
+import { MENU_CATEGORY_REPRESENTATIVE_IMAGES, MENU_CATEGORY_ICON_IMAGES, MENU_FILTER_CATEGORIES } from "@/data/cake-roven-menu";
 import { CategoryId } from "@/types/cafe";
 
 interface CategoryPillsProps {
@@ -32,7 +32,7 @@ function CategoryPillsComponent({ selectedCategory, onSelectCategory, compactOnM
           <nav aria-label="Browse menu categories" className="no-scrollbar flex snap-x gap-1.5 overflow-x-auto overscroll-x-contain py-1">
             {entries.map((category) => {
               const active = selectedCategory === category.id;
-              const image = MENU_CATEGORY_ICON_IMAGES[category.id];
+              const image = MENU_CATEGORY_REPRESENTATIVE_IMAGES[category.id] ?? MENU_CATEGORY_ICON_IMAGES[category.id];
               return (
                 <button
                   key={category.id}
@@ -84,7 +84,7 @@ function CategoryPillsComponent({ selectedCategory, onSelectCategory, compactOnM
           <div className="flex w-max gap-2 py-1 sm:gap-3">
             {entries.map((category) => {
               const active = selectedCategory === category.id;
-              const image = MENU_CATEGORY_ICON_IMAGES[category.id];
+              const image = MENU_CATEGORY_REPRESENTATIVE_IMAGES[category.id] ?? MENU_CATEGORY_ICON_IMAGES[category.id];
               return (
                 <button
                   key={category.id}
