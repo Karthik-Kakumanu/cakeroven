@@ -87,14 +87,15 @@ self.addEventListener("push", (event) => {
       icon: "/logo.png",
       badge: "/logo.png",
       tag: "cakeroven-pending-order",
+      silent: false,
       renotify: true,
       requireInteraction: true,
-      vibrate: [600, 200, 600, 200, 600, 200, 900],
+      vibrate: [800, 150, 800, 150, 800, 150, 900],
       actions: [
-        { action: "open-admin", title: "Open & Accept/Reject" },
+        { action: "open-admin", title: "Open Order Details" },
       ],
       data: {
-        url: payload.url || "/admin?tab=orders",
+        url: payload.url || (payload.orderId ? `/admin?tab=orders&orderId=${encodeURIComponent(payload.orderId)}` : "/admin?tab=orders"),
         orderId: payload.orderId || null,
       },
     });

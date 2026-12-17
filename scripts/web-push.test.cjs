@@ -26,7 +26,18 @@ const compiled = ts.transpileModule(source, {
 
 const mod = new Module(srcPath, module);
 mod._compile(compiled, srcPath);
-const { encryptWebPushPayload } = mod.exports;
+const { encryptWebPushPayload, createVapidJwt } = mod.exports;
+
+// 0. Test VAPID ES256 JWT signing with generated P-256 keys
+const vapidEcdh = crypto.createECDH("prime256v1");
+vapidEcdh.generateKeys();
+const jwt = createVapidJwt(
+  "https://fcm.googleapis.com",
+  "mailto:cakeroven@gmail.com",
+  vapidEcdh.getPublicKey().toString("base64url"),
+  vapidEcdh.getPrivateKey().toString("base64url"),
+);
+assert.equal(jwt.split(".").length, 3);
 
 // 1. Test RFC 8291 aes128gcm encryption & decryption roundtrip
 const uaEcdh = crypto.createECDH("prime256v1");

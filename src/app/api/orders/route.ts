@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { isSameCustomerAddress } from "@/lib/customer-address";
-import { sendAdminPushAlert } from "@/lib/web-push";
+import { sendAdminPushAlert, startPendingOrderPushReminder } from "@/lib/web-push";
+import { ensureOrderReviewsTable } from "@/lib/reviews-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,15 +10,16 @@ export const dynamic = "force-dynamic";
 function text(value: unknown) { return typeof value === "string" ? value.trim() : ""; }
 function money(value: unknown) { return Number.isFinite(Number(value)) ? Math.max(0, Math.round(Number(value) * 100)) : 0; }
 
-const orderSelect = `SELECT o.*, dp.last_latitude AS rider_latitude, dp.last_longitude AS rider_longitude, dp.last_accuracy_meters AS rider_accuracy, dp.last_location_at AS rider_location_at, COALESCE(JSON_ARRAYAGG(JSON_OBJECT('id', oi.id, 'menuItemId', oi.menu_item_id, 'name', oi.item_name, 'unitPricePaise', oi.unit_price_paise, 'quantity', oi.quantity, 'selectedSize', oi.selected_size, 'selectedCustomizations', oi.selected_customizations, 'specialInstructions', oi.special_instructions, 'itemTotalPaise', oi.item_total_paise)), JSON_ARRAY()) AS items FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id LEFT JOIN delivery_partners dp ON dp.id = o.delivery_partner_id`;
+const orderSelect = `SELECT o.*, dp.name AS rider_name, dp.phone AS rider_phone, dp.vehicle_type AS rider_vehicle_type, dp.vehicle_number AS rider_vehicle_number, dp.last_latitude AS rider_latitude, dp.last_longitude AS rider_longitude, dp.last_accuracy_meters AS rider_accuracy, dp.last_location_at AS rider_location_at, r.rating AS review_rating, r.tags AS review_tags, r.comment AS review_comment, r.created_at AS review_created_at, COALESCE(JSON_ARRAYAGG(JSON_OBJECT('id', oi.id, 'menuItemId', oi.menu_item_id, 'name', oi.item_name, 'unitPricePaise', oi.unit_price_paise, 'quantity', oi.quantity, 'selectedSize', oi.selected_size, 'selectedCustomizations', oi.selected_customizations, 'specialInstructions', oi.special_instructions, 'itemTotalPaise', oi.item_total_paise)), JSON_ARRAY()) AS items FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id LEFT JOIN delivery_partners dp ON dp.id = o.delivery_partner_id LEFT JOIN order_reviews r ON r.order_id = o.id`;
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
-  const ids = (params.get("ids") || "").split(",").map((id) => id.trim()).filter((id) => /^[0-9a-f-]{20,}$/i.test(id)).slice(0, 50);
+  const ids = (params.get("ids") || "").split(",").map((id) => id.trim()).filter((id) => /^[0-9a-z-]{6,}$/i.test(id)).slice(0, 50);
   const phone = (params.get("phone") || "").replace(/\D/g, "").slice(-10);
   if (!ids.length || phone.length !== 10) return NextResponse.json({ orders: [] });
   try {
     const pool = getDbPool();
+    await ensureOrderReviewsTable(pool);
     const placeholders = ids.map(() => "?").join(", ");
     const [rows] = await pool.query(`${orderSelect} WHERE o.id IN (${placeholders}) AND o.customer_phone = ? GROUP BY o.id ORDER BY o.created_at DESC`, [...ids, phone]);
     return NextResponse.json({ orders: rows }, { headers: { "Cache-Control": "no-store" } });
@@ -120,14 +122,16 @@ export async function POST(request: Request) {
       })
       .join(", ");
     const totalRupees = Math.round(money(body.total) / 100);
-    void sendAdminPushAlert({
-      type: "NEW_ORDER",
+    const pushPayload = {
+      type: "NEW_ORDER" as const,
       orderId,
       orderNumber,
-      title: `New Order #${orderNumber} · ₹${totalRupees}`,
-      body: `${itemCount} item(s): ${itemSummary}${items.length > 3 ? "…" : ""} · Accept or reject in Admin`,
-      url: "/admin?tab=orders",
-    }).catch(() => undefined);
+      title: `New ${orderType === "delivery" ? "Delivery" : "Pickup"} #${orderNumber} · ₹${totalRupees}`,
+      body: `${name}: ${itemCount} item(s) — ${itemSummary}${items.length > 3 ? "…" : ""}. Tap to Accept/Reject.`,
+      url: `/admin?tab=orders&orderId=${encodeURIComponent(orderId)}`,
+    };
+    void sendAdminPushAlert(pushPayload).catch(() => undefined);
+    startPendingOrderPushReminder(pushPayload);
     return NextResponse.json({ ok: true, orderId, orderNumber }, { status: 201 });
   } catch (error) {
     if (transactionStarted) await connection.rollback();

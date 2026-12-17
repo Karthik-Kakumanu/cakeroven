@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Order, OrderReview } from "@/types/cafe";
 import { useOrderStore } from "@/store/order-store";
-import { X, Star, Sparkles, Check } from "lucide-react";
+import { X, Star, Check } from "lucide-react";
 
 interface ReviewModalProps {
   order: Order;
   onClose: () => void;
+  onSubmitted?: (review: OrderReview) => void;
 }
 
 const REVIEW_TAGS = [
@@ -19,15 +20,24 @@ const REVIEW_TAGS = [
   "Generous Portions",
 ];
 
-export function ReviewModal({ order, onClose }: ReviewModalProps) {
+export function ReviewModal({ order, onClose, onSubmitted }: ReviewModalProps) {
   const { addOrderReview } = useOrderStore();
-  const [rating, setRating] = useState(5);
-  const [selectedTags, setSelectedTags] = useState<string[]>([
-    "Delicious Taste",
-    "Hot & Fresh",
-  ]);
-  const [comment, setComment] = useState("");
+  const [rating, setRating] = useState(order.review?.rating ?? 5);
+  const [selectedTags, setSelectedTags] = useState<string[]>(
+    order.review?.tags?.length ? order.review.tags : ["Delicious Taste", "Hot & Fresh"],
+  );
+  const [comment, setComment] = useState(order.review?.comment ?? "");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    setRating(order.review?.rating ?? 5);
+    setSelectedTags(order.review?.tags?.length ? order.review.tags : ["Delicious Taste", "Hot & Fresh"]);
+    setComment(order.review?.comment ?? "");
+    setError("");
+    setSubmitted(false);
+  }, [order.id, order.review]);
 
   const toggleTag = (tag: string) => {
     if (selectedTags.includes(tag)) {
@@ -37,20 +47,55 @@ export function ReviewModal({ order, onClose }: ReviewModalProps) {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const review: OrderReview = {
+    setSubmitting(true);
+    setError("");
+
+    let savedReview: OrderReview = {
       rating,
       tags: selectedTags,
       comment: comment.trim(),
       createdAt: new Date().toISOString(),
     };
 
-    addOrderReview(order.id, review);
-    setSubmitted(true);
-    setTimeout(() => {
-      onClose();
-    }, 1200);
+    try {
+      if (!order.id.startsWith("demo-")) {
+        const response = await fetch("/api/reviews", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId: order.id,
+            phone: order.customer.phone,
+            customerName: order.customer.name,
+            rating,
+            tags: selectedTags,
+            comment: comment.trim(),
+          }),
+        });
+        const data = (await response.json().catch(() => ({}))) as {
+          message?: string;
+          review?: OrderReview;
+        };
+        if (!response.ok) {
+          throw new Error(data.message || "Unable to save your review. Please try again.");
+        }
+        if (data.review) {
+          savedReview = data.review;
+        }
+      }
+
+      addOrderReview(order.id, savedReview);
+      onSubmitted?.(savedReview);
+      setSubmitted(true);
+      window.setTimeout(() => {
+        onClose();
+      }, 1100);
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : "Unable to save your review.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -61,14 +106,16 @@ export function ReviewModal({ order, onClose }: ReviewModalProps) {
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-serif text-lg font-bold text-[#2B1D14]">
-              Rate Your Experience
+              {order.review ? "Update Your Food Review" : "Rate Your Experience"}
             </h3>
             <span className="text-xs text-[#7A5E38]">
               Order #{order.orderNumber} • Cake Roven
             </span>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close review modal"
             className="w-8 h-8 rounded-full bg-white text-[#2B1D14] flex items-center justify-center shadow-xs"
           >
             <X className="w-4 h-4" />
@@ -84,17 +131,18 @@ export function ReviewModal({ order, onClose }: ReviewModalProps) {
               Thank You!
             </h4>
             <p className="text-xs text-[#7A5E38]">
-              Your feedback helps our barista and chefs keep crafting the best coffee and bakes.
+              Your review has been saved and published to Cake Roven Guest Reviews.
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
             {/* Star Rating */}
             <div className="flex items-center justify-center gap-2 py-2">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   type="button"
                   key={star}
+                  aria-label={`Rate ${star} out of 5 stars`}
                   onClick={() => setRating(star)}
                   className="p-1 hover:scale-125 transition-transform"
                 >
@@ -143,17 +191,24 @@ export function ReviewModal({ order, onClose }: ReviewModalProps) {
               <textarea
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Share your thoughts on the coffee roast, food temperature, or delivery speed..."
+                placeholder="Share your thoughts on the taste, freshness, packaging, or delivery speed..."
                 rows={3}
-                className="w-full text-xs p-3 rounded-xl border border-[#E8DCB8] outline-none bg-white focus:border-[#DD6B20]"
+                className="w-full text-base sm:text-xs p-3 rounded-xl border border-[#E8DCB8] outline-none bg-white focus:border-[#DD6B20]"
               />
             </div>
 
+            {error && (
+              <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800">
+                {error}
+              </p>
+            )}
+
             <button
               type="submit"
-              className="w-full py-3 rounded-xl bg-[#2B1D14] hover:bg-[#3D2A17] text-white font-bold text-xs shadow-xs transition-all active:scale-95"
+              disabled={submitting}
+              className="w-full min-h-11 py-3 rounded-xl bg-[#2B1D14] hover:bg-[#3D2A17] text-white font-bold text-xs shadow-xs transition-all active:scale-95 disabled:opacity-60"
             >
-              Submit Review
+              {submitting ? "Saving Review…" : order.review ? "Update Review" : "Submit Review"}
             </button>
           </form>
         )}

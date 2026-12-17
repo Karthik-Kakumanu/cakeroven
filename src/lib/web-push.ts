@@ -38,15 +38,27 @@ export async function ensureAdminPushTable(pool: Pool) {
   tableEnsured = true;
 }
 
-export function getVapidConfig() {
-  const publicKey = process.env.VAPID_PUBLIC_KEY?.trim() || "";
-  const privateKey = process.env.VAPID_PRIVATE_KEY?.trim() || "";
-  const subject = process.env.VAPID_SUBJECT?.trim() || "mailto:cakeroven@gmail.com";
-  const configured = Boolean(publicKey && privateKey);
-  return { configured, publicKey, privateKey, subject };
+function normalizeVapidKey(raw: string | undefined) {
+  return (raw || "")
+    .trim()
+    .replace(/^['"]|['"]$/g, "")
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replace(/=+$/g, "");
 }
 
-function createVapidJwt(audience: string, subject: string, publicKeyB64: string, privateKeyB64: string) {
+export function getVapidConfig() {
+  const publicKey = normalizeVapidKey(process.env.VAPID_PUBLIC_KEY);
+  const privateKey = normalizeVapidKey(process.env.VAPID_PRIVATE_KEY);
+  const subject = (process.env.VAPID_SUBJECT || "").trim() || "mailto:cakeroven@gmail.com";
+  const missingVars: string[] = [];
+  if (!publicKey) missingVars.push("VAPID_PUBLIC_KEY");
+  if (!privateKey) missingVars.push("VAPID_PRIVATE_KEY");
+  const configured = Boolean(publicKey && privateKey);
+  return { configured, publicKey, privateKey, subject, missingVars };
+}
+
+export function createVapidJwt(audience: string, subject: string, publicKeyB64: string, privateKeyB64: string) {
   const pubBytes = Buffer.from(publicKeyB64, "base64url");
   const privBytes = Buffer.from(privateKeyB64, "base64url");
   if (pubBytes.length !== 65 || pubBytes[0] !== 0x04 || privBytes.length !== 32) {
@@ -164,9 +176,16 @@ export async function removeAdminPushSubscription(endpoint: string) {
   await pool.query("DELETE FROM admin_push_subscriptions WHERE endpoint = ?", [endpoint]);
 }
 
+export async function getAdminPushSubscriptionCount() {
+  const pool = getDbPool();
+  await ensureAdminPushTable(pool);
+  const [rows] = await pool.query("SELECT COUNT(*) AS count FROM admin_push_subscriptions");
+  return Number((rows as Array<{ count?: number }>)[0]?.count || 0);
+}
+
 export async function sendAdminPushAlert(payload: AdminPushPayload) {
   const { configured } = getVapidConfig();
-  if (!configured) return { sent: 0, skipped: true };
+  if (!configured) return { sent: 0, totalSubscriptions: 0, skipped: true, failedStatuses: [] as number[] };
 
   const pool = getDbPool();
   await ensureAdminPushTable(pool);
@@ -174,21 +193,25 @@ export async function sendAdminPushAlert(payload: AdminPushPayload) {
     "SELECT endpoint, p256dh, auth FROM admin_push_subscriptions",
   );
   const subscriptions = rows as PushSubscriptionRecord[];
-  if (!subscriptions.length) return { sent: 0, skipped: false };
+  if (!subscriptions.length) return { sent: 0, totalSubscriptions: 0, skipped: false, failedStatuses: [] as number[] };
 
   let sent = 0;
   const expiredEndpoints: string[] = [];
+  const failedStatuses: number[] = [];
 
   await Promise.allSettled(
     subscriptions.map(async (subscription) => {
       try {
         const result = await sendSinglePush(subscription, payload);
         if (result.ok) sent += 1;
-        else if (result.status === 404 || result.status === 410) {
-          expiredEndpoints.push(subscription.endpoint);
+        else {
+          failedStatuses.push(result.status);
+          if (result.status === 404 || result.status === 410) {
+            expiredEndpoints.push(subscription.endpoint);
+          }
         }
       } catch {
-        // Keep other admin devices unaffected if one push endpoint times out.
+        failedStatuses.push(0);
       }
     }),
   );
@@ -198,5 +221,61 @@ export async function sendAdminPushAlert(payload: AdminPushPayload) {
     await pool.query(`DELETE FROM admin_push_subscriptions WHERE endpoint IN (${placeholders})`, expiredEndpoints);
   }
 
-  return { sent, skipped: false };
+  return { sent, totalSubscriptions: subscriptions.length, skipped: false, failedStatuses };
+}
+
+declare global {
+  // eslint-disable-next-line no-var
+  var cakeRovenPushReminders: Map<string, NodeJS.Timeout> | undefined;
+}
+
+const reminders = (globalThis.cakeRovenPushReminders ??= new Map<string, NodeJS.Timeout>());
+
+/**
+ * Repeats high-urgency Web Push alerts every 4s (up to 5 minutes) while an order
+ * remains in 'placed' status, so closed/locked admin devices keep alerting until
+ * the order is accepted or rejected.
+ */
+export function startPendingOrderPushReminder(payload: AdminPushPayload & { orderId: string }) {
+  const { configured } = getVapidConfig();
+  if (!configured || reminders.has(payload.orderId)) return;
+
+  let attempts = 0;
+  const maxAttempts = 75;
+  const timer = setInterval(async () => {
+    attempts += 1;
+    if (attempts > maxAttempts) {
+      clearInterval(timer);
+      reminders.delete(payload.orderId);
+      return;
+    }
+
+    try {
+      const pool = getDbPool();
+      const [rows] = await pool.query("SELECT status FROM orders WHERE id = ? LIMIT 1", [payload.orderId]);
+      const status = String((rows as Array<{ status?: string }>)[0]?.status || "");
+      if (status !== "placed") {
+        clearInterval(timer);
+        reminders.delete(payload.orderId);
+        return;
+      }
+      await sendAdminPushAlert({
+        ...payload,
+        title: `URGENT ORDER: ${payload.title}`,
+      });
+    } catch {
+      // Keep retrying on transient DB/network errors until maxAttempts.
+    }
+  }, 4_000);
+
+  if (typeof timer.unref === "function") timer.unref();
+  reminders.set(payload.orderId, timer);
+}
+
+export function stopPendingOrderPushReminder(orderId: string) {
+  const timer = reminders.get(orderId);
+  if (timer) {
+    clearInterval(timer);
+    reminders.delete(orderId);
+  }
 }

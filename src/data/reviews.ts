@@ -22,12 +22,15 @@ export interface CustomerReview {
   categories: ReviewFilter[];
   localGuide?: boolean;
   reviewerMetadata?: string;
-  source: "Google";
+  source: "Google" | "Verified Order";
   contributorUrl?: string;
   directReviewUrl: string | null;
   photos: string[];
   featured: boolean;
   mixedFeedback: boolean;
+  orderNumber?: string;
+  itemsSummary?: string;
+  tags?: string[];
 }
 
 const capturedAt = "2026-12";

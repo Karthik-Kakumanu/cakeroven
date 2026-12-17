@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-server";
 import {
+  getAdminPushSubscriptionCount,
   getVapidConfig,
   removeAdminPushSubscription,
   saveAdminPushSubscription,
@@ -12,8 +13,17 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const auth = await requireAdmin(request);
   if (auth.response) return auth.response;
-  const { configured, publicKey } = getVapidConfig();
-  return NextResponse.json({ configured, publicKey: configured ? publicKey : null }, { headers: { "Cache-Control": "no-store" } });
+  const { configured, publicKey, missingVars } = getVapidConfig();
+  let subscriptionCount = 0;
+  try {
+    subscriptionCount = await getAdminPushSubscriptionCount();
+  } catch {
+    subscriptionCount = 0;
+  }
+  return NextResponse.json(
+    { configured, publicKey: configured ? publicKey : null, missingVars, subscriptionCount },
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }
 
 export async function POST(request: Request) {

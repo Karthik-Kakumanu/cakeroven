@@ -75,9 +75,13 @@ export default function DeliveryPortalPage() {
         if (!stopped) setGpsState("active");
       } catch { if (!stopped) setGpsState("blocked"); } finally { sending = false; }
     };
+    navigator.geolocation.getCurrentPosition(sendPosition, () => setGpsState("blocked"), { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
     const watch = navigator.geolocation.watchPosition(sendPosition, () => setGpsState("blocked"), { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
+    const pingTimer = window.setInterval(() => {
+      navigator.geolocation.getCurrentPosition(sendPosition, () => undefined, { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 });
+    }, 15000);
     setGpsState("waiting");
-    return () => { stopped = true; navigator.geolocation.clearWatch(watch); };
+    return () => { stopped = true; navigator.geolocation.clearWatch(watch); window.clearInterval(pingTimer); };
   }, [token, activeOrders.length]);
 
   const login = async (event: React.FormEvent) => {

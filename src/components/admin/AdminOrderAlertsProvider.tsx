@@ -23,6 +23,7 @@ const DEFAULT_ALARM_AUDIO_URL = "/audio/admin-order-alarm.wav";
 const ARMED_STORAGE_KEY = "cakeroven-admin-alarm-armed";
 const CUSTOM_AUDIO_STORAGE_KEY = "cakeroven-admin-custom-alarm-audio";
 const CUSTOM_AUDIO_NAME_KEY = "cakeroven-admin-custom-alarm-name";
+const VAPID_KEY_STORAGE_KEY = "cakeroven-admin-vapid-key";
 const MAX_CUSTOM_AUDIO_BYTES = 1.5 * 1024 * 1024;
 
 type PushStatus = "unknown" | "subscribed" | "not-configured" | "permission-denied" | "unsupported" | "idle";
@@ -37,10 +38,13 @@ type AlertContextValue = {
   serverError: string;
   notificationPermission: NotificationPermission | "unsupported";
   pushStatus: PushStatus;
+  pushSubscriptionCount: number;
+  missingVapidVars: string[];
   customAudioName: string | null;
   enableAlarm: () => Promise<void>;
   disableAlarm: () => Promise<void>;
   playTest: () => Promise<void>;
+  sendTestPush: () => Promise<{ ok: boolean; message: string }>;
   uploadCustomAudio: (file: File) => Promise<void>;
   resetCustomAudio: () => void;
   refreshOrders: () => Promise<void>;
@@ -194,15 +198,28 @@ function OrderAlertPopup({
               Items ({order.items.reduce((sum, item) => sum + item.quantity, 0)})
             </h3>
             <ul className="mt-2 divide-y divide-[#f5ebec] rounded-xl border border-[#f1e4e6]">
-              {order.items.map((item) => (
-                <li key={item.cartItemId} className="flex items-center justify-between gap-3 px-3 py-2.5 text-xs">
-                  <span className="min-w-0 font-semibold text-[#492a25]">
-                    {item.quantity} × {item.menuItem.name}
-                    {item.selectedSize ? ` · ${item.selectedSize.name}` : ""}
-                  </span>
-                  <span className="shrink-0 font-bold text-[#775b54]">{formatINR(item.itemTotal)}</span>
-                </li>
-              ))}
+              {order.items.map((item) => {
+                const customizationLabels = item.selectedCustomizations
+                  .flatMap((group) => group.selectedOptions.map((option) => option.name))
+                  .filter(Boolean);
+                return (
+                  <li key={item.cartItemId} className="px-3 py-2.5 text-xs">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="min-w-0 font-semibold text-[#492a25]">
+                        {item.quantity} × {item.menuItem.name}
+                        {item.selectedSize ? ` · ${item.selectedSize.name}` : ""}
+                      </span>
+                      <span className="shrink-0 font-bold text-[#775b54]">{formatINR(item.itemTotal)}</span>
+                    </div>
+                    {customizationLabels.length > 0 && (
+                      <p className="mt-1 text-[10px] text-[#7c5f56]">{customizationLabels.join(" · ")}</p>
+                    )}
+                    {item.specialInstructions && (
+                      <p className="mt-1 text-[10px] italic text-[#b34b59]">Note: “{item.specialInstructions}”</p>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
@@ -212,9 +229,15 @@ function OrderAlertPopup({
             </div>
           )}
 
-          <div className="flex items-baseline justify-between border-t border-[#f2e6e8] pt-3">
-            <span className="text-xs font-semibold text-[#563a35]">Order Total</span>
-            <strong className="font-serif text-xl text-[#492a25]">{formatINR(order.total)}</strong>
+          <div className="space-y-1 border-t border-[#f2e6e8] pt-3 text-[11px] text-[#7c5f56]">
+            <div className="flex justify-between"><span>Subtotal</span><span>{formatINR(order.subtotal)}</span></div>
+            {order.deliveryFee > 0 && <div className="flex justify-between"><span>Delivery fee</span><span>{formatINR(order.deliveryFee)}</span></div>}
+            {order.tax > 0 && <div className="flex justify-between"><span>GST</span><span>{formatINR(order.tax)}</span></div>}
+            {order.discount > 0 && <div className="flex justify-between text-emerald-700"><span>Discount</span><span>−{formatINR(order.discount)}</span></div>}
+            <div className="flex items-baseline justify-between pt-1.5 text-xs font-semibold text-[#563a35]">
+              <span>Order Total</span>
+              <strong className="font-serif text-xl text-[#492a25]">{formatINR(order.total)}</strong>
+            </div>
           </div>
 
           <div className="rounded-xl border border-[#f0e1e2] bg-white p-3">
@@ -309,12 +332,17 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | "unsupported">("default");
   const [pushStatus, setPushStatus] = useState<PushStatus>("unknown");
+  const [pushSubscriptionCount, setPushSubscriptionCount] = useState(0);
+  const [missingVapidVars, setMissingVapidVars] = useState<string[]>([]);
   const [customAudioSrc, setCustomAudioSrc] = useState<string | null>(null);
   const [customAudioName, setCustomAudioName] = useState<string | null>(null);
   const [noticeOrderId, setNoticeOrderId] = useState<string | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
+  const decodedBufferRef = useRef<{ url: string; buffer: AudioBuffer } | null>(null);
+  const bufferSourceRef = useRef<AudioBufferSourceNode | null>(null);
+  const keepaliveSourceRef = useRef<AudioBufferSourceNode | null>(null);
   const fallbackOscillatorTimerRef = useRef<number | null>(null);
   const vibrateTimerRef = useRef<number | null>(null);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
@@ -358,9 +386,67 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
   }, [activeAudioUrl]);
 
   const stopWebAudioFallback = useCallback(() => {
+    if (bufferSourceRef.current) {
+      try {
+        bufferSourceRef.current.stop();
+        bufferSourceRef.current.disconnect();
+      } catch {
+        // Ignore if already stopped.
+      }
+      bufferSourceRef.current = null;
+    }
     if (fallbackOscillatorTimerRef.current !== null) {
       window.clearInterval(fallbackOscillatorTimerRef.current);
       fallbackOscillatorTimerRef.current = null;
+    }
+  }, []);
+
+  const loadDecodedBuffer = useCallback(async (url: string) => {
+    const ctx = audioContextRef.current;
+    if (!ctx) return null;
+    if (decodedBufferRef.current?.url === url) return decodedBufferRef.current.buffer;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) return null;
+      const arrayBuffer = await response.arrayBuffer();
+      const decoded = await ctx.decodeAudioData(arrayBuffer);
+      decodedBufferRef.current = { url, buffer: decoded };
+      return decoded;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  // Keeps the Web Audio engine alive silently while armed so incoming orders ring immediately
+  // even when the admin tab is minimized or the phone screen is locked.
+  const ensureAudioKeepalive = useCallback(() => {
+    const ctx = audioContextRef.current;
+    if (!ctx || ctx.state !== "running" || keepaliveSourceRef.current) return;
+    try {
+      const silentBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      gain.gain.value = 0.00001;
+      source.buffer = silentBuffer;
+      source.loop = true;
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      source.start();
+      keepaliveSourceRef.current = source;
+    } catch {
+      // Optional keepalive.
+    }
+  }, []);
+
+  const stopAudioKeepalive = useCallback(() => {
+    if (keepaliveSourceRef.current) {
+      try {
+        keepaliveSourceRef.current.stop();
+        keepaliveSourceRef.current.disconnect();
+      } catch {
+        // Ignore.
+      }
+      keepaliveSourceRef.current = null;
     }
   }, []);
 
@@ -387,9 +473,42 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
 
   const startContinuousAlarm = useCallback(async () => {
     if (typeof window === "undefined") return;
+    const AudioCtx = window.AudioContext;
+    let startedBufferLoop = false;
+
+    if (AudioCtx) {
+      audioContextRef.current ??= new AudioCtx();
+      if (audioContextRef.current.state === "suspended") {
+        await audioContextRef.current.resume().catch(() => undefined);
+      }
+      if (audioContextRef.current.state === "running") {
+        setAudioUnlocked(true);
+        ensureAudioKeepalive();
+        const buffer = await loadDecodedBuffer(activeAudioUrl);
+        if (buffer && !bufferSourceRef.current) {
+          try {
+            const source = audioContextRef.current.createBufferSource();
+            const gain = audioContextRef.current.createGain();
+            gain.gain.value = 1;
+            source.buffer = buffer;
+            source.loop = true;
+            source.connect(gain);
+            gain.connect(audioContextRef.current.destination);
+            source.start(0);
+            bufferSourceRef.current = source;
+            startedBufferLoop = true;
+          } catch {
+            startedBufferLoop = false;
+          }
+        } else if (bufferSourceRef.current) {
+          startedBufferLoop = true;
+        }
+      }
+    }
+
     const audio = ensureAudioElement();
     let startedElement = false;
-    if (audio) {
+    if (audio && !startedBufferLoop) {
       audio.loop = true;
       audio.volume = 1;
       try {
@@ -401,22 +520,13 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
       }
     }
 
-    if (!startedElement) {
-      const AudioCtx = window.AudioContext;
-      if (AudioCtx) {
-        audioContextRef.current ??= new AudioCtx();
-        if (audioContextRef.current.state === "suspended") {
-          await audioContextRef.current.resume().catch(() => undefined);
-        }
-        if (audioContextRef.current.state === "running") {
-          setAudioUnlocked(true);
-          stopWebAudioFallback();
-          playWebAudioPulse();
-          fallbackOscillatorTimerRef.current = window.setInterval(playWebAudioPulse, 850);
-        }
+    if (!startedBufferLoop && !startedElement) {
+      if (audioContextRef.current?.state === "running") {
+        setAudioUnlocked(true);
+        stopWebAudioFallback();
+        playWebAudioPulse();
+        fallbackOscillatorTimerRef.current = window.setInterval(playWebAudioPulse, 850);
       }
-    } else {
-      stopWebAudioFallback();
     }
 
     if ("mediaSession" in navigator) {
@@ -445,7 +555,7 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
         navigator.vibrate([500, 150, 500, 150, 800]);
       }, 1700);
     }
-  }, [ensureAudioElement, playWebAudioPulse, stopWebAudioFallback]);
+  }, [activeAudioUrl, ensureAudioElement, ensureAudioKeepalive, loadDecodedBuffer, playWebAudioPulse, stopWebAudioFallback]);
 
   const stopContinuousAlarm = useCallback(() => {
     if (audioRef.current) {
@@ -502,8 +612,11 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
             icon: "/logo.png",
             badge: "/logo.png",
             tag: "cakeroven-pending-order",
+            silent: false,
+            renotify: true,
             requireInteraction: true,
-          });
+            vibrate: [600, 200, 600, 200, 600, 200, 900],
+          } as NotificationOptions);
           return;
         }
       } catch {
@@ -549,7 +662,14 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
         cache: "no-store",
       });
       if (!vapidResponse.ok) return;
-      const vapidData = (await vapidResponse.json()) as { configured?: boolean; publicKey?: string | null };
+      const vapidData = (await vapidResponse.json()) as {
+        configured?: boolean;
+        publicKey?: string | null;
+        missingVars?: string[];
+        subscriptionCount?: number;
+      };
+      setMissingVapidVars(Array.isArray(vapidData.missingVars) ? vapidData.missingVars : []);
+      setPushSubscriptionCount(Number(vapidData.subscriptionCount || 0));
       if (!vapidData.configured || !vapidData.publicKey) {
         setPushStatus("not-configured");
         return;
@@ -566,6 +686,11 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
 
       await navigator.serviceWorker.ready;
       let subscription = await registration.pushManager.getSubscription();
+      const previousKey = window.localStorage.getItem(VAPID_KEY_STORAGE_KEY);
+      if (subscription && previousKey !== vapidData.publicKey) {
+        await subscription.unsubscribe().catch(() => undefined);
+        subscription = null;
+      }
       if (!subscription) {
         subscription = await registration.pushManager.subscribe({
           userVisibleOnly: true,
@@ -585,7 +710,13 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
           keys: subJson.keys,
         }),
       });
-      setPushStatus(saveResponse.ok ? "subscribed" : "idle");
+      if (saveResponse.ok) {
+        window.localStorage.setItem(VAPID_KEY_STORAGE_KEY, vapidData.publicKey);
+        setPushStatus("subscribed");
+        setPushSubscriptionCount((c) => Math.max(1, c));
+      } else {
+        setPushStatus("idle");
+      }
     } catch {
       setPushStatus("idle");
     }
@@ -617,6 +748,8 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
     if (typeof window === "undefined") return;
     setNotificationPermission("Notification" in window ? Notification.permission : "unsupported");
     try {
+      const requestedOrderId = new URLSearchParams(window.location.search).get("orderId");
+      if (requestedOrderId) setNoticeOrderId(requestedOrderId);
       const savedAudio = window.localStorage.getItem(CUSTOM_AUDIO_STORAGE_KEY);
       const savedName = window.localStorage.getItem(CUSTOM_AUDIO_NAME_KEY);
       if (savedAudio) setCustomAudioSrc(savedAudio);
@@ -645,6 +778,8 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
           if (audioContextRef.current.state === "suspended") {
             await audioContextRef.current.resume();
           }
+          ensureAudioKeepalive();
+          void loadDecodedBuffer(activeAudioUrl);
         }
         const audio = ensureAudioElement();
         if (audio && pendingOrders.length === 0) {
@@ -668,7 +803,7 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
     };
-  }, [alarmEnabled, audioUnlocked, ensureAudioElement, pendingOrders.length, startContinuousAlarm]);
+  }, [activeAudioUrl, alarmEnabled, audioUnlocked, ensureAudioElement, ensureAudioKeepalive, loadDecodedBuffer, pendingOrders.length, startContinuousAlarm]);
 
   // Continuous live order polling (3s) + SW message bridge so backgrounded/locked PWAs react immediately.
   useEffect(() => {
@@ -732,21 +867,35 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
     }
   }, [alarmEnabled, localOrders, noticeOrderId, pendingOrders, serverOrders, showSystemNotification]);
 
+  const pendingOrderIdsKey = useMemo(
+    () => pendingOrders.map((order) => order.id).join(","),
+    [pendingOrders],
+  );
+  const pendingOrdersRef = useRef<Order[]>(pendingOrders);
+  pendingOrdersRef.current = pendingOrders;
+
   // Start or stop continuous loud alarm strictly based on pendingOrders.length > 0.
   useEffect(() => {
-    if (alarmEnabled && pendingOrders.length > 0) {
+    if (alarmEnabled && pendingOrderIdsKey) {
       void startContinuousAlarm();
-    } else {
-      stopContinuousAlarm();
-      if (pendingOrders.length === 0) {
-        void clearSystemNotifications();
-      }
+      const notifyInterval = window.setInterval(() => {
+        const firstOrder = pendingOrdersRef.current[0];
+        if (firstOrder && (document.visibilityState !== "visible" || !audioUnlocked)) {
+          void showSystemNotification(firstOrder);
+        }
+      }, 6000);
+      return () => window.clearInterval(notifyInterval);
     }
-  }, [alarmEnabled, clearSystemNotifications, pendingOrders.length, startContinuousAlarm, stopContinuousAlarm]);
+    stopContinuousAlarm();
+    if (!pendingOrderIdsKey) {
+      void clearSystemNotifications();
+    }
+  }, [alarmEnabled, audioUnlocked, clearSystemNotifications, pendingOrderIdsKey, showSystemNotification, startContinuousAlarm, stopContinuousAlarm]);
 
   useEffect(() => () => {
     stopContinuousAlarm();
-  }, [stopContinuousAlarm]);
+    stopAudioKeepalive();
+  }, [stopAudioKeepalive, stopContinuousAlarm]);
 
   const enableAlarm = useCallback(async () => {
     if (typeof window === "undefined") return;
@@ -757,6 +906,8 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
         if (audioContextRef.current.state === "suspended") {
           await audioContextRef.current.resume();
         }
+        ensureAudioKeepalive();
+        void loadDecodedBuffer(activeAudioUrl);
       }
       const audio = ensureAudioElement();
       if (audio) {
@@ -795,14 +946,16 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
       // Ignore storage error.
     }
     await syncPushSubscription();
-  }, [ensureAudioElement, pendingOrders.length, syncPushSubscription]);
+  }, [activeAudioUrl, ensureAudioElement, ensureAudioKeepalive, loadDecodedBuffer, pendingOrders.length, syncPushSubscription]);
 
   const unsubscribeOnSignOut = useCallback(async () => {
     stopContinuousAlarm();
+    stopAudioKeepalive();
     await clearSystemNotifications();
     setAlarmEnabled(false);
     try {
       window.localStorage.removeItem(ARMED_STORAGE_KEY);
+      window.localStorage.removeItem(VAPID_KEY_STORAGE_KEY);
       if ("serviceWorker" in navigator) {
         const reg = await navigator.serviceWorker.getRegistration("/");
         const sub = await reg?.pushManager.getSubscription();
@@ -821,7 +974,28 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
     } catch {
       // Ignore cleanup failures during sign-out.
     }
-  }, [clearSystemNotifications, stopContinuousAlarm]);
+  }, [clearSystemNotifications, stopAudioKeepalive, stopContinuousAlarm]);
+
+  const sendTestPush = useCallback(async () => {
+    const token = window.localStorage.getItem("cr_adminToken") || "";
+    if (!token) return { ok: false, message: "Please sign in as admin first." };
+    await syncPushSubscription();
+    const res = await fetch("/api/admin/push/test", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; sent?: number; totalSubscriptions?: number; message?: string };
+    if (!res.ok) return { ok: false, message: data.message || "Test push failed." };
+    if (!data.totalSubscriptions) {
+      return { ok: false, message: "No subscribed admin devices yet. Tap Enable Loud Alarm & Push on each phone/laptop first." };
+    }
+    return {
+      ok: Boolean(data.ok),
+      message: data.ok
+        ? `Sent test push to ${data.sent}/${data.totalSubscriptions} admin device(s).`
+        : `Push returned errors for ${data.totalSubscriptions} subscription(s). Check VAPID keys & re-enable.`,
+    };
+  }, [syncPushSubscription]);
 
   const disableAlarm = useCallback(async () => {
     if (pendingOrders.length > 0) return;
@@ -970,10 +1144,13 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
       serverError,
       notificationPermission,
       pushStatus,
+      pushSubscriptionCount,
+      missingVapidVars,
       customAudioName,
       enableAlarm,
       disableAlarm,
       playTest,
+      sendTestPush,
       uploadCustomAudio,
       resetCustomAudio,
       refreshOrders,
@@ -988,13 +1165,16 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
       customAudioName,
       disableAlarm,
       enableAlarm,
+      missingVapidVars,
       notificationPermission,
       openPendingPopup,
       pendingOrders,
       playTest,
       pushStatus,
+      pushSubscriptionCount,
       refreshOrders,
       resetCustomAudio,
+      sendTestPush,
       serverError,
       serverOrders,
       simulateNewOrder,
@@ -1104,14 +1284,19 @@ export function OrderAlertSettings() {
     pendingCount,
     notificationPermission,
     pushStatus,
+    pushSubscriptionCount,
+    missingVapidVars,
     customAudioName,
     enableAlarm,
     disableAlarm,
     playTest,
+    sendTestPush,
     uploadCustomAudio,
     resetCustomAudio,
   } = useAdminOrderAlerts();
   const [uploadError, setUploadError] = useState("");
+  const [testPushMsg, setTestPushMsg] = useState("");
+  const [sendingTestPush, setSendingTestPush] = useState(false);
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -1159,9 +1344,9 @@ export function OrderAlertSettings() {
           <span className="text-[#947870] block">Background Web Push</span>
           <strong className={pushStatus === "subscribed" ? "text-emerald-700" : "text-[#783C2D]"}>
             {pushStatus === "subscribed"
-              ? "Active on this device"
+              ? `Active (${pushSubscriptionCount} device${pushSubscriptionCount === 1 ? "" : "s"})`
               : pushStatus === "not-configured"
-              ? "Add VAPID keys in env"
+              ? `Missing: ${missingVapidVars.join(", ") || "VAPID keys"}`
               : pushStatus === "permission-denied"
               ? "Permission denied"
               : "Tap Enable to register"}
@@ -1193,7 +1378,28 @@ export function OrderAlertSettings() {
         >
           Test Loud Ring
         </button>
+
+        <button
+          type="button"
+          disabled={sendingTestPush}
+          onClick={async () => {
+            setSendingTestPush(true);
+            setTestPushMsg("");
+            try {
+              const res = await sendTestPush();
+              setTestPushMsg(res.message);
+            } finally {
+              setSendingTestPush(false);
+            }
+          }}
+          className="min-h-10 rounded-full border border-[#ead3d6] px-4 text-xs font-semibold text-[#783C2D] hover:bg-[#FFF3F5] disabled:opacity-50"
+        >
+          {sendingTestPush ? "Sending Push…" : "Test Push (All Devices)"}
+        </button>
       </div>
+      {testPushMsg && (
+        <p className="mt-2 text-[11px] font-semibold text-[#783C2D]">{testPushMsg}</p>
+      )}
 
       <div className="mt-4 rounded-xl border border-dashed border-[#e4ccd0] bg-[#fffafb] p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">

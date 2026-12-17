@@ -6,10 +6,64 @@ import { useOrderStore } from "@/store/order-store";
 import { useCartStore } from "@/store/cart-store";
 import { OrderTracker } from "@/components/order/OrderTracker";
 import { OrderHistoryCard } from "@/components/order/OrderHistoryCard";
-import { MenuItem, Order } from "@/types/cafe";
+import { MenuItem, Order, OrderReview } from "@/types/cafe";
 import { useUserStore } from "@/store/user-store";
 import { useMenuCatalog } from "@/store/menu-override-store";
-import { Clock, ShoppingBag, ArrowRight } from "lucide-react";
+import { Clock, ArrowRight } from "lucide-react";
+
+function parseJsonField<T>(value: unknown, fallback: T): T {
+  if (value == null) return fallback;
+  if (typeof value === "object") return value as T;
+  if (typeof value !== "string") return fallback;
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function mapRiderFields(row: Record<string, unknown>) {
+  const lat = row.rider_latitude != null ? Number(row.rider_latitude) : NaN;
+  const lng = row.rider_longitude != null ? Number(row.rider_longitude) : NaN;
+  const isTerminal = ["delivered", "completed", "rejected", "cancelled"].includes(String(row.status || ""));
+  const deliveryPartnerLocation =
+    !isTerminal && Number.isFinite(lat) && Number.isFinite(lng)
+      ? {
+          latitude: lat,
+          longitude: lng,
+          accuracy: row.rider_accuracy != null ? Number(row.rider_accuracy) : undefined,
+          updatedAt: row.rider_location_at ? String(row.rider_location_at) : undefined,
+        }
+      : undefined;
+
+  const riderName = row.rider_name ? String(row.rider_name) : "";
+  const deliveryPartner = riderName
+    ? {
+        name: riderName,
+        phone: row.rider_phone ? String(row.rider_phone) : "",
+        rating: 5,
+        deliveriesCount: 0,
+        vehicle: row.rider_vehicle_type ? String(row.rider_vehicle_type) : "Bike",
+        vehicleNumber: row.rider_vehicle_number ? String(row.rider_vehicle_number) : "",
+        avatar: "",
+        distanceKm: 0,
+        currentLat: Number.isFinite(lat) ? lat : 0,
+        currentLng: Number.isFinite(lng) ? lng : 0,
+      }
+    : undefined;
+
+  const reviewRating = row.review_rating != null ? Number(row.review_rating) : NaN;
+  const review: OrderReview | undefined = Number.isFinite(reviewRating) && reviewRating > 0
+    ? {
+        rating: reviewRating,
+        tags: parseJsonField<string[]>(row.review_tags, []),
+        comment: row.review_comment ? String(row.review_comment) : undefined,
+        createdAt: String(row.review_created_at || row.created_at || new Date().toISOString()),
+      }
+    : undefined;
+
+  return { deliveryPartnerLocation, deliveryPartner, review };
+}
 
 export default function OrdersPage() {
   const { orders, activeTrackingId, setActiveTrackingId, replaceOrders } = useOrderStore();
@@ -19,7 +73,7 @@ export default function OrdersPage() {
   const [liveOrders, setLiveOrders] = useState<Order[] | null>(null);
 
   useEffect(() => {
-    if (!isAuthenticated) { replaceOrders([]); return; }
+    if (!isAuthenticated) { replaceOrders([]); setLiveOrders(null); return; }
     const controller = new AbortController();
     let loading = false;
     const loadHistory = async () => {
@@ -31,20 +85,26 @@ export default function OrdersPage() {
         const body = await response.json() as { orders?: Array<Record<string, unknown>> };
         const catalog = new Map(menuItems.map((item) => [item.id, item]));
         const mapped = (body.orders || []).map((row) => {
-          const rawItems = typeof row.items === "string" ? JSON.parse(row.items) as Array<Record<string, unknown>> : Array.isArray(row.items) ? row.items as Array<Record<string, unknown>> : [];
+          const rawItems = parseJsonField<Array<Record<string, unknown>>>(row.items, []);
           const items = rawItems.map((item) => {
             const menuItem = catalog.get(String(item.menuItemId)) || ({ id: String(item.menuItemId || "unknown"), name: String(item.name || "Menu item"), slug: "", description: "", price: Number(item.unitPricePaise || 0) / 100, categoryId: "soups", dietary: null, image: "/images/products/temporary-placeholder.svg" } as MenuItem);
-            return { cartItemId: String(item.id || `${row.id}-${item.menuItemId}`), menuItem, quantity: Math.max(1, Number(item.quantity) || 1), selectedCustomizations: [], specialInstructions: String(item.specialInstructions || ""), itemTotal: Number(item.itemTotalPaise || 0) / 100 };
+            const parsedSize = parseJsonField<Order["items"][number]["selectedSize"]>(item.selectedSize, undefined);
+            const parsedCustomizations = parseJsonField<Order["items"][number]["selectedCustomizations"]>(item.selectedCustomizations, []);
+            return { cartItemId: String(item.id || `${row.id}-${item.menuItemId}`), menuItem, quantity: Math.max(1, Number(item.quantity) || 1), selectedSize: parsedSize && typeof parsedSize === "object" ? parsedSize : undefined, selectedCustomizations: Array.isArray(parsedCustomizations) ? parsedCustomizations : [], specialInstructions: String(item.specialInstructions || ""), itemTotal: Number(item.itemTotalPaise || 0) / 100 };
           });
-          const address = typeof row.delivery_address === "string" ? JSON.parse(row.delivery_address) : row.delivery_address;
+          const address = parseJsonField<Order["customer"]["deliveryAddress"]>(row.delivery_address, undefined);
+          const { deliveryPartnerLocation, deliveryPartner, review } = mapRiderFields(row);
           return {
             id: String(row.id), orderNumber: String(row.order_number), createdAt: String(row.created_at), status: String(row.status) as Order["status"], orderType: String(row.order_type) as Order["orderType"],
-            customer: { name: String(row.customer_name || ""), phone: String(row.customer_phone || ""), email: String(row.customer_email || ""), deliveryAddress: address as Order["customer"]["deliveryAddress"] },
+            customer: { name: String(row.customer_name || ""), phone: String(row.customer_phone || ""), email: String(row.customer_email || ""), deliveryAddress: address },
             items, subtotal: Number(row.subtotal_paise || 0) / 100, deliveryFee: Number(row.delivery_fee_paise || 0) / 100, packagingFee: Number(row.packaging_fee_paise || 0) / 100, tax: Number(row.tax_paise || 0) / 100, discount: Number(row.discount_paise || 0) / 100, deliveryTip: Number(row.delivery_tip_paise || 0) / 100, couponCode: String(row.coupon_code || "") || undefined, total: Number(row.total_paise || 0) / 100, specialInstructions: String(row.special_instructions || ""), paymentMethod: String(row.payment_method) as Order["paymentMethod"], estimatedDeliveryTime: String(row.estimated_delivery_time || ""), rejectionReason: String(row.rejection_reason || "") || undefined,
-            deliveryPartner: row.rider_latitude != null && row.rider_longitude != null ? { id: "assigned", name: "Delivery partner", phone: "", vehicleType: "bike", vehicleNumber: "", isAvailable: true, lastLocation: { latitude: Number(row.rider_latitude), longitude: Number(row.rider_longitude), accuracy: row.rider_accuracy != null ? Number(row.rider_accuracy) : undefined, updatedAt: String(row.rider_location_at || "") } } : undefined,
+            deliveryPartner,
+            deliveryPartnerLocation,
+            review,
           } as Order;
         });
         replaceOrders(mapped);
+        setLiveOrders(null);
       } catch (error: unknown) {
         if ((error as { name?: string }).name !== "AbortError") console.warn("Account order history refresh failed", error);
       } finally {
@@ -52,7 +112,7 @@ export default function OrdersPage() {
       }
     };
     void loadHistory();
-    const timer = window.setInterval(() => void loadHistory(), 10000);
+    const timer = window.setInterval(() => void loadHistory(), 5000);
     const onVisibilityChange = () => { if (document.visibilityState === "visible") void loadHistory(); };
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => { controller.abort(); window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisibilityChange); };
@@ -69,16 +129,28 @@ export default function OrdersPage() {
         const ids = orders.map((order) => order.id).join(",");
         const response = await fetch(`/api/orders?ids=${encodeURIComponent(ids)}&phone=${encodeURIComponent(phone)}`, { cache: "no-store", signal: controller.signal });
         if (!response.ok) return;
-        const data = (await response.json()) as { orders?: Array<{ id: string; status: Order["status"]; rejection_reason?: string | null; estimated_delivery_time?: string | null; rider_latitude?: number | string | null; rider_longitude?: number | string | null; rider_accuracy?: number | string | null; rider_location_at?: string | null }> };
-        const updates = new Map((data.orders || []).map((row) => [row.id, row]));
-        if (!cancelled && updates.size) setLiveOrders(orders.map((order) => {
-          const update = updates.get(order.id);
-          return update ? { ...order, status: update.status, rejectionReason: update.rejection_reason || undefined, estimatedDeliveryTime: update.estimated_delivery_time || order.estimatedDeliveryTime, deliveryPartnerLocation: ["delivered", "completed", "rejected", "cancelled"].includes(update.status) ? undefined : update.rider_latitude != null && update.rider_longitude != null ? { latitude: Number(update.rider_latitude), longitude: Number(update.rider_longitude), accuracy: update.rider_accuracy != null ? Number(update.rider_accuracy) : undefined, updatedAt: update.rider_location_at || undefined } : order.deliveryPartnerLocation } : order;
-        }));
+        const data = (await response.json()) as { orders?: Array<Record<string, unknown>> };
+        const updates = new Map((data.orders || []).map((row) => [String(row.id), row]));
+        if (!cancelled && updates.size) {
+          setLiveOrders(orders.map((order) => {
+            const update = updates.get(order.id);
+            if (!update) return order;
+            const { deliveryPartnerLocation, deliveryPartner, review } = mapRiderFields(update);
+            return {
+              ...order,
+              status: String(update.status) as Order["status"],
+              rejectionReason: update.rejection_reason ? String(update.rejection_reason) : undefined,
+              estimatedDeliveryTime: update.estimated_delivery_time ? String(update.estimated_delivery_time) : order.estimatedDeliveryTime,
+              deliveryPartnerLocation: deliveryPartnerLocation ?? order.deliveryPartnerLocation,
+              deliveryPartner: deliveryPartner ?? order.deliveryPartner,
+              review: review ?? order.review,
+            };
+          }));
+        }
       } catch (error) { if (error instanceof DOMException && error.name === "AbortError") return; /* Keep the locally saved order visible if the refresh is temporarily unavailable. */ }
     };
     void refresh();
-    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void refresh(); }, 5000);
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void refresh(); }, 4000);
     const onVisibilityChange = () => { if (document.visibilityState === "visible") void refresh(); };
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => { cancelled = true; controller.abort(); window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisibilityChange); };
@@ -138,7 +210,15 @@ export default function OrdersPage() {
           {/* Active Order Live Tracker */}
           <div className="lg:col-span-7">
             {activeOrder ? (
-              <OrderTracker order={activeOrder} onReorder={handleReorder} />
+              <OrderTracker
+                order={activeOrder}
+                onReorder={handleReorder}
+                onReviewSaved={(orderId, review) => {
+                  setLiveOrders((prev) =>
+                    prev ? prev.map((o) => (o.id === orderId ? { ...o, review } : o)) : prev,
+                  );
+                }}
+              />
             ) : (
               <div className="p-8 text-center text-xs text-[#7A5E38] bg-white rounded-3xl border border-[#E8DCB8]">
                 Select an order from the right to inspect its live status.

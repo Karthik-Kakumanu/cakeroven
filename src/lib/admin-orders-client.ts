@@ -29,25 +29,32 @@ export function mapAdminDatabaseOrder(row: Record<string, unknown>): Order {
       email: row.customer_email ? String(row.customer_email) : undefined,
       deliveryAddress,
     },
-    items: rawItems.map((item) => ({
-      cartItemId: String(item.id),
-      quantity: Number(item.quantity),
-      itemTotal: Number(item.itemTotalPaise || 0) / 100,
-      menuItem: {
-        id: String(item.menuItemId),
-        name: String(item.name),
-        price: Number(item.unitPricePaise || 0) / 100,
-        image: "/images/products/temporary-placeholder.svg",
-        description: "",
-        slug: String(item.menuItemId),
-        categoryId: "cakes",
-        dietary: null,
-        customizationGroups: [],
-      } as never,
-      selectedCustomizations: [],
-      selectedSize: undefined,
-      specialInstructions: item.specialInstructions ? String(item.specialInstructions) : undefined,
-    })),
+    items: rawItems.map((item) => {
+      const parsedSize = parseDatabaseJson<Order["items"][number]["selectedSize"]>(item.selectedSize, undefined);
+      const parsedCustomizations = parseDatabaseJson<Order["items"][number]["selectedCustomizations"]>(
+        item.selectedCustomizations,
+        [],
+      );
+      return {
+        cartItemId: String(item.id),
+        quantity: Number(item.quantity),
+        itemTotal: Number(item.itemTotalPaise || 0) / 100,
+        menuItem: {
+          id: String(item.menuItemId),
+          name: String(item.name),
+          price: Number(item.unitPricePaise || 0) / 100,
+          image: "/images/products/temporary-placeholder.svg",
+          description: "",
+          slug: String(item.menuItemId),
+          categoryId: "cakes",
+          dietary: null,
+          customizationGroups: [],
+        } as never,
+        selectedCustomizations: Array.isArray(parsedCustomizations) ? parsedCustomizations : [],
+        selectedSize: parsedSize && typeof parsedSize === "object" ? parsedSize : undefined,
+        specialInstructions: item.specialInstructions ? String(item.specialInstructions) : undefined,
+      };
+    }),
     subtotal: Number(row.subtotal_paise || 0) / 100,
     deliveryFee: Number(row.delivery_fee_paise || 0) / 100,
     packagingFee: Number(row.packaging_fee_paise || 0) / 100,

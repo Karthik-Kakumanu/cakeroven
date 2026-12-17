@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+
+const AdminGlobalOrderWatcher = dynamic(
+  () => import("@/components/admin/AdminGlobalOrderWatcher").then((m) => m.AdminGlobalOrderWatcher),
+  { ssr: false },
+);
 
 const DEMO_STORAGE_KEYS = new Set([
   "cakeroven-cart-storage",
@@ -11,6 +17,16 @@ const DEMO_STORAGE_KEYS = new Set([
 
 /** Same-origin demo persistence sync. Lazy-loads target store modules only when another tab modifies them. */
 export function DemoRuntime() {
+  const [hasAdminToken, setHasAdminToken] = useState(false);
+
+  useEffect(() => {
+    try {
+      setHasAdminToken(Boolean(window.localStorage.getItem("cr_adminToken")));
+    } catch {
+      setHasAdminToken(false);
+    }
+  }, []);
+
   useEffect(() => {
     void import("@/store/demo-settings-store").then((m) => m.useDemoSettingsStore.getState().syncStoreSchedule());
     const scheduleTimer = window.setInterval(() => {
@@ -54,5 +70,5 @@ export function DemoRuntime() {
     return () => globalThis.clearTimeout(timer);
   }, []);
 
-  return null;
+  return hasAdminToken ? <AdminGlobalOrderWatcher /> : null;
 }

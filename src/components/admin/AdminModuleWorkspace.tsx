@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CUSTOMER_REVIEWS } from "@/data/reviews";
+import { CUSTOMER_REVIEWS, type CustomerReview } from "@/data/reviews";
 import { MENU_ITEMS } from "@/data/cake-roven-menu";
 import { AdminTab } from "@/components/admin/AdminSidebar";
 import { CakeMediaStudio } from "@/components/admin/CakeMediaStudio";
@@ -50,8 +50,20 @@ function OffersModule() {
 
 function ReviewsModule() {
   const [query, setQuery] = useState("");
-  const reviews = CUSTOMER_REVIEWS.filter((review) => `${review.reviewerName} ${review.reviewText}`.toLowerCase().includes(query.toLowerCase()));
-  return <div className="space-y-4"><WorkspaceHeading eyebrow="Customer voice" title="Reviews" description="The current selected-review collection is shown read-only. Ratings and wording remain as supplied; review moderation is not connected." tag={`${CUSTOMER_REVIEWS.length} selected records`} /><label className="relative block sm:w-64"><span className="sr-only">Search reviews</span><Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#a88e87]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search selected reviews" className="h-9 w-full rounded-lg border border-[#eadbdd] pl-9 pr-3 text-[10px] outline-none focus:border-[#D54F62]" /></label>{reviews.length ? <div className="grid gap-3 lg:grid-cols-2">{reviews.slice(0, 12).map((review) => <article key={review.id} className="rounded-2xl border border-[#f0e1e2] bg-white p-4"><p className="text-xs leading-6 text-[#6e524d]">“{review.reviewText}”</p><div className="mt-3 flex items-center justify-between gap-2 border-t border-[#f5ebec] pt-3"><span className="text-[10px] font-semibold text-[#563a35]">{review.reviewerName}</span><span className="text-[9px] text-[#927a73]">{review.rating == null ? "Rating not supplied" : `${review.rating} / 5`}</span></div></article>)}</div> : <EmptyConnection title="No selected reviews match" detail="Try a different search phrase." />}</div>;
+  const [liveReviews, setLiveReviews] = useState<CustomerReview[]>([]);
+  useEffect(() => {
+    fetch("/api/reviews", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { reviews: [] }))
+      .then((data: { reviews?: CustomerReview[] }) => {
+        if (Array.isArray(data.reviews)) setLiveReviews(data.reviews);
+      })
+      .catch(() => undefined);
+  }, []);
+  const combined = useMemo(() => [...liveReviews, ...CUSTOMER_REVIEWS], [liveReviews]);
+  const reviews = combined.filter((review) =>
+    `${review.reviewerName} ${review.reviewText} ${review.itemsSummary || ""}`.toLowerCase().includes(query.toLowerCase()),
+  );
+  return <div className="space-y-4"><WorkspaceHeading eyebrow="Customer voice" title="Reviews" description="Verified post-delivery customer reviews appear first, followed by curated Google reviews." tag={`${liveReviews.length} order · ${CUSTOMER_REVIEWS.length} Google`} /><label className="relative block sm:w-64"><span className="sr-only">Search reviews</span><Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#a88e87]" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search reviews" className="h-9 w-full rounded-lg border border-[#eadbdd] pl-9 pr-3 text-[10px] outline-none focus:border-[#D54F62]" /></label>{reviews.length ? <div className="grid gap-3 lg:grid-cols-2">{reviews.slice(0, 24).map((review) => <article key={review.id} className="rounded-2xl border border-[#f0e1e2] bg-white p-4"><div className="mb-2 flex items-center justify-between gap-2"><span className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${review.source === "Verified Order" ? "bg-emerald-50 text-emerald-800" : "bg-[#FFF3F5] text-[#995860]"}`}>{review.source}</span><span className="text-[10px] font-bold text-[#783C2D]">{review.rating == null ? "Rating not supplied" : `${review.rating} / 5 ★`}</span></div><p className="text-xs leading-6 text-[#6e524d]">“{review.reviewText}”</p>{review.itemsSummary && <p className="mt-1.5 text-[10px] font-medium text-[#8c746d]">Ordered: {review.itemsSummary}</p>}<div className="mt-3 flex items-center justify-between gap-2 border-t border-[#f5ebec] pt-3"><span className="text-[10px] font-semibold text-[#563a35]">{review.reviewerName}</span><span className="text-[9px] text-[#927a73]">{review.originalDateLabel}</span></div></article>)}</div> : <EmptyConnection title="No reviews match" detail="Try a different search phrase." />}</div>;
 }
 
 function ContentModule() {

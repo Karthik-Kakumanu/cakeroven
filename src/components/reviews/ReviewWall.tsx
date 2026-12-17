@@ -1,11 +1,30 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, MessageSquareQuote } from "lucide-react";
 import { FEATURED_REVIEWS, GOOGLE_MAPS_SEARCH_URL, GOOGLE_RATING_COUNT_SNAPSHOT, GOOGLE_RATING_SNAPSHOT, type CustomerReview } from "@/data/reviews";
 import { ReviewCard } from "./ReviewCard";
 
-export function ReviewWall({ reviews = FEATURED_REVIEWS, showHeader = true, showActions = true }: { reviews?: CustomerReview[]; showHeader?: boolean; showActions?: boolean }) {
+export function ReviewWall({ reviews, showHeader = true, showActions = true }: { reviews?: CustomerReview[]; showHeader?: boolean; showActions?: boolean }) {
+  const [liveReviews, setLiveReviews] = useState<CustomerReview[]>([]);
+
+  useEffect(() => {
+    if (reviews) return;
+    let cancelled = false;
+    fetch("/api/reviews", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { reviews: [] }))
+      .then((data: { reviews?: CustomerReview[] }) => {
+        if (!cancelled && Array.isArray(data.reviews)) {
+          setLiveReviews(data.reviews);
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [reviews]);
+
+  const displayReviews = reviews ?? [...liveReviews.slice(0, 4), ...FEATURED_REVIEWS].slice(0, 8);
+
   return (
     <section data-review-wall className="mx-auto w-full max-w-7xl rounded-[1.75rem] bg-[#fffaf8] px-4 py-8 sm:rounded-[2rem] sm:px-6 sm:py-12 lg:px-8" aria-labelledby={showHeader ? "review-wall-title" : undefined}>
       {showHeader && <div className="mx-auto mb-6 max-w-2xl text-center sm:mb-9">
@@ -20,7 +39,7 @@ export function ReviewWall({ reviews = FEATURED_REVIEWS, showHeader = true, show
         <span className="text-[10px] text-[#9b806a]">({GOOGLE_RATING_COUNT_SNAPSHOT.toLocaleString()} ratings)</span>
       </div>}
       <div className="grid grid-cols-2 items-stretch gap-2.5 sm:gap-4 lg:grid-cols-4">
-        {reviews.map((review, index) => <ReviewCard key={review.id} review={review} index={index} />)}
+        {displayReviews.map((review, index) => <ReviewCard key={review.id} review={review} index={index} />)}
       </div>
       {showActions && <div className="mt-7 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row sm:items-center sm:gap-3">
         <Link href="/reviews" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#783C2D] px-5 text-sm font-semibold text-white transition hover:bg-[#5d3027] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] focus-visible:ring-offset-2">Read all selected reviews <ArrowRight className="h-4 w-4" /></Link>

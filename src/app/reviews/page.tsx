@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Cake,
@@ -23,6 +23,7 @@ import {
   GOOGLE_RATING_COUNT_SNAPSHOT,
   GOOGLE_RATING_SNAPSHOT,
   REVIEW_FILTERS,
+  type CustomerReview,
   type ReviewFilter,
 } from "@/data/reviews";
 import { ReviewFilters } from "@/components/reviews/ReviewFilters";
@@ -41,34 +42,51 @@ const CATEGORY_NOTES: Record<ReviewFilter, string> = {
 export default function ReviewsPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"All" | ReviewFilter>("All");
+  const [liveReviews, setLiveReviews] = useState<CustomerReview[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/reviews", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { reviews: [] }))
+      .then((data: { reviews?: CustomerReview[] }) => {
+        if (!cancelled && Array.isArray(data.reviews)) {
+          setLiveReviews(data.reviews);
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
+
+  const allReviews = useMemo(() => [...liveReviews, ...CUSTOMER_REVIEWS], [liveReviews]);
 
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>();
     for (const filter of REVIEW_FILTERS) {
       counts.set(
         filter,
-        CUSTOMER_REVIEWS.filter((r) => r.categories.includes(filter) || r.category === filter).length
+        allReviews.filter((r) => r.categories.includes(filter) || r.category === filter).length
       );
     }
     return counts;
-  }, []);
+  }, [allReviews]);
 
   const filteredReviews = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return CUSTOMER_REVIEWS.filter((review) => {
+    return allReviews.filter((review) => {
       const categoryMatch = category === "All" || review.categories.includes(category);
       const queryMatch =
         !needle ||
         review.reviewerName.toLowerCase().includes(needle) ||
         review.reviewText.toLowerCase().includes(needle) ||
-        review.category.toLowerCase().includes(needle);
+        review.category.toLowerCase().includes(needle) ||
+        (review.itemsSummary || "").toLowerCase().includes(needle);
       return categoryMatch && queryMatch;
     });
-  }, [category, query]);
+  }, [allReviews, category, query]);
 
   const fiveStarCuratedCount = useMemo(
-    () => CUSTOMER_REVIEWS.filter((r) => (r.rating ?? 0) >= 5).length,
-    []
+    () => allReviews.filter((r) => (r.rating ?? 0) >= 5).length,
+    [allReviews]
   );
 
   const handleSelectHighlightCategory = (targetCategory: "All" | ReviewFilter) => {
@@ -172,7 +190,7 @@ export default function ReviewsPage() {
                   Curated
                 </p>
                 <p className="mt-1 font-serif text-lg font-semibold text-[#FFF9F4] sm:text-3xl">
-                  {CUSTOMER_REVIEWS.length}
+                  {allReviews.length}
                 </p>
                 <p className="mt-0.5 truncate text-[10px] text-[#D8C5BD] sm:text-xs">
                   {fiveStarCuratedCount} five-star + mixed

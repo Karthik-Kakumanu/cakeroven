@@ -54,5 +54,10 @@ export const useOrderStore = create<OrderState>()((set, get) => ({
       getOrderById: (orderId) => {
         return get().orders.find((o) => o.id === orderId);
       },
-      replaceOrders: (orders) => set({ orders, activeTrackingId: orders[0]?.id || null }),
+      replaceOrders: (orders) => set((state) => ({
+        orders,
+        activeTrackingId: orders.some((o) => o.id === state.activeTrackingId)
+          ? state.activeTrackingId
+          : orders[0]?.id || null,
+      })),
   }));
