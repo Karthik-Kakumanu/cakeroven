@@ -24,6 +24,7 @@ export function normalizeMenuImage(item: {
 
   const generatedImage = generatedImages[`${categoryId}-${String(item.slug)}`];
   const isLegacyCategoryImage = imageUrl.startsWith("/images/menu-generated/") || imageUrl.startsWith("/images/categories/");
+  if (needsDistinctProductImage(categoryId, imageUrl)) return { ...item, image_url: getDistinctProductImage(categoryId, String(item.slug)) };
   if (generatedImage && isLegacyCategoryImage) return { ...item, image_url: generatedImage };
   if (categoryId === "pizza" && imageUrl === "/images/menu-generated/pizza.webp") {
     return { ...item, image_url: getPizzaFallbackImage({ slug: String(item.slug), dietary: item.dietary == null ? null : String(item.dietary) }) };
@@ -31,6 +32,7 @@ export function normalizeMenuImage(item: {
   return item;
 }
 import generatedProductImages from "@/data/generated-product-images.json";
+import { getDistinctProductImage, needsDistinctProductImage } from "@/lib/menu-product-image";
 
 const generatedImages = generatedProductImages as Record<string, string>;
 

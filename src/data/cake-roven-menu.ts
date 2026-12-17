@@ -3,6 +3,7 @@ import officialMenu from "@/data/official-menu.json";
 import legacyIds from "@/data/legacy-menu-id-map.json";
 import generatedProductImages from "@/data/generated-product-images.json";
 import { getPizzaFallbackImage } from "@/lib/menu-image-fallback";
+import { getDistinctProductImage } from "@/lib/menu-product-image";
 
 const categoryIcons: Record<string, string> = Object.fromEntries(["soups", "eggitarians", "veg-starters", "nonveg-starters", "seafood", "sandwiches", "burgers", "fried-chicken", "pasta", "maggi", "wraps", "pizza", "noodles", "fried-rice", "shakes", "beverages", "desserts", "pastries"].map((id) => [id, "food"]));
 
@@ -157,7 +158,9 @@ export const MENU_ITEMS: MenuItem[] = officialMenu.products.map((product) => {
     dietary: product.dietary as DietaryType | null,
     image: isSuppliedSoupImage
       ? product.imagePath
-      : individualImage
+      : ["pizza", "noodles", "fried-rice", "shakes", "beverages", "desserts", "pastries"].includes(product.categoryId)
+        ? getDistinctProductImage(product.categoryId, product.slug)
+        : individualImage
         ?? (product.categoryId === "pizza" ? getPizzaFallbackImage(product) : undefined)
         ?? MENU_CATEGORY_ICON_IMAGES[product.categoryId]
         ?? MENU_CATEGORY_IMAGES[product.categoryId]
