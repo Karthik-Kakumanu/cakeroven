@@ -33,7 +33,7 @@ export default function OrdersPage() {
         const mapped = (body.orders || []).map((row) => {
           const rawItems = typeof row.items === "string" ? JSON.parse(row.items) as Array<Record<string, unknown>> : Array.isArray(row.items) ? row.items as Array<Record<string, unknown>> : [];
           const items = rawItems.map((item) => {
-            const menuItem = catalog.get(String(item.menuItemId)) || ({ id: String(item.menuItemId || "unknown"), name: String(item.name || "Menu item"), slug: "", description: "", price: Number(item.unitPricePaise || 0) / 100, categoryId: "soups", dietary: null, image: "/images/food-placeholder.svg" } as MenuItem);
+            const menuItem = catalog.get(String(item.menuItemId)) || ({ id: String(item.menuItemId || "unknown"), name: String(item.name || "Menu item"), slug: "", description: "", price: Number(item.unitPricePaise || 0) / 100, categoryId: "soups", dietary: null, image: "/images/products/temporary-placeholder.svg" } as MenuItem);
             return { cartItemId: String(item.id || `${row.id}-${item.menuItemId}`), menuItem, quantity: Math.max(1, Number(item.quantity) || 1), selectedCustomizations: [], specialInstructions: String(item.specialInstructions || ""), itemTotal: Number(item.itemTotalPaise || 0) / 100 };
           });
           const address = typeof row.delivery_address === "string" ? JSON.parse(row.delivery_address) : row.delivery_address;

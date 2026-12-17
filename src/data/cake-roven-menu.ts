@@ -74,6 +74,11 @@ export const MENU_ITEMS: MenuItem[] = officialMenu.products.map((product) => {
   const variants = product.variants as { id: string; label: string; price: number; dietary?: string; imagePath?: string }[] | undefined;
   const isSuppliedSoupImage = product.categoryId === "soups" && product.imageStatus === "ai_generated_pending_client_approval";
   const individualImage = generatedImageMap[product.id];
+  const hasRealGeneratedImage = Boolean(
+    individualImage &&
+    !individualImage.startsWith("/images/menu-generated/") &&
+    !individualImage.startsWith("/images/categories/")
+  );
   const variantImages = Object.fromEntries((variants ?? []).filter((variant) => variant.imagePath).map((variant) => [variant.id, variant.imagePath!]));
   const customizationGroups: CustomizationGroup[] = variants?.length
     ? [{
@@ -158,14 +163,16 @@ export const MENU_ITEMS: MenuItem[] = officialMenu.products.map((product) => {
     dietary: product.dietary as DietaryType | null,
     image: isSuppliedSoupImage
       ? product.imagePath
-      : ["pizza", "noodles", "fried-rice", "shakes", "beverages", "desserts", "pastries"].includes(product.categoryId)
-        ? getDistinctProductImage(product.categoryId, product.slug)
-        : individualImage
-        ?? (product.categoryId === "pizza" ? getPizzaFallbackImage(product) : undefined)
-        ?? MENU_CATEGORY_ICON_IMAGES[product.categoryId]
-        ?? MENU_CATEGORY_IMAGES[product.categoryId]
-        ?? MENU_CATEGORY_ICON_IMAGES.desserts,
-    imageIsPlaceholder: !isSuppliedSoupImage && !individualImage,
+      : hasRealGeneratedImage
+        ? individualImage!
+        : ["pizza", "noodles", "fried-rice", "shakes", "beverages", "desserts", "pastries"].includes(product.categoryId)
+          ? getDistinctProductImage(product.categoryId, product.slug)
+          : individualImage
+          ?? (product.categoryId === "pizza" ? getPizzaFallbackImage(product) : undefined)
+          ?? MENU_CATEGORY_ICON_IMAGES[product.categoryId]
+          ?? MENU_CATEGORY_IMAGES[product.categoryId]
+          ?? MENU_CATEGORY_ICON_IMAGES.desserts,
+    imageIsPlaceholder: !isSuppliedSoupImage && !hasRealGeneratedImage,
     ...(Object.keys(variantImages).length ? { variantImages } : {}),
     plannedImagePath: product.imagePath,
     sourceGroup: product.sourceGroup,

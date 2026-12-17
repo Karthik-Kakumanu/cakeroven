@@ -15,6 +15,7 @@ import { getMenuUnitPrice } from "@/lib/menu-pricing";
 import { useShallow } from "zustand/react/shallow";
 
 const MENU_CARD_IMAGE_SIZES = "(max-width: 639px) 46vw, (max-width: 1023px) 44vw, 280px";
+const CARD_FALLBACK_IMAGE = "/images/products/temporary-placeholder.svg";
 
 interface FoodCardProps {
   item: MenuItem;
@@ -46,7 +47,15 @@ function FoodCardComponent({
 
   const [justAdded, setJustAdded] = useState(false);
   const [manageSelectionsOpen, setManageSelectionsOpen] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [item.image]);
+
+  const cardImageSrc = imageFailed ? CARD_FALLBACK_IMAGE : item.image || CARD_FALLBACK_IMAGE;
+  const isFallbackDisplay = imageFailed || Boolean(item.imageIsPlaceholder);
 
   useEffect(() => () => {
     if (addedTimer.current) clearTimeout(addedTimer.current);
@@ -185,12 +194,13 @@ function FoodCardComponent({
         <div className={`relative shrink-0 flex flex-col items-center ${menuExperience ? "order-1 w-full sm:order-2 sm:w-auto" : ""}`}>
         <div {...(!menuExperience ? { "data-cursor": "VIEW" } : {})} className={`relative overflow-hidden rounded-2xl border border-[#E8DCB8]/60 bg-[#F5EFE6] ${menuExperience ? "aspect-square w-full sm:h-36 sm:w-36 sm:aspect-auto" : "h-28 w-28 sm:h-36 sm:w-36"}`}>
             <Image
-              src={item.image}
+              src={cardImageSrc}
               alt={item.name}
               fill
               priority={priority}
               sizes={menuExperience ? MENU_CARD_IMAGE_SIZES : "(max-width: 640px) 112px, 144px"}
-              className={`${item.imageIsPlaceholder ? "object-contain p-2" : "object-cover object-center"} ${menuExperience ? "" : "group-hover:scale-105 transition-transform duration-200"} ${!inStock ? "grayscale opacity-50" : ""}`}
+              onError={() => setImageFailed(true)}
+              className={`${isFallbackDisplay ? "object-contain p-2" : "object-cover object-center"} ${menuExperience ? "" : "group-hover:scale-105 transition-transform duration-200"} ${!inStock ? "grayscale opacity-50" : ""}`}
             />
 
             {/* Favorite Heart Button */}
@@ -277,13 +287,14 @@ function FoodCardComponent({
         {/* Image Container with Badges */}
         <div {...(!menuExperience ? { "data-cursor": "VIEW" } : {})} className={`relative w-full ${menuExperience ? "aspect-square sm:aspect-[4/3]" : "aspect-[4/3]"} overflow-hidden rounded-2xl bg-[#F5EFE6] mb-3`}>
           <Image
-            src={item.image}
+            src={cardImageSrc}
             alt={item.name}
             fill
             priority={priority}
                 quality={72}
                 sizes={menuExperience ? MENU_CARD_IMAGE_SIZES : "(max-width: 639px) 46vw, (max-width: 1023px) 44vw, 280px"}
-            className={`${item.imageIsPlaceholder ? "object-contain p-2" : "object-cover object-center"} ${menuExperience ? "" : "group-hover:scale-105 transition-transform duration-200"} ${!inStock ? "grayscale opacity-60" : ""}`}
+            onError={() => setImageFailed(true)}
+            className={`${isFallbackDisplay ? "object-contain p-2" : "object-cover object-center"} ${menuExperience ? "" : "group-hover:scale-105 transition-transform duration-200"} ${!inStock ? "grayscale opacity-60" : ""}`}
           />
 
           {/* Top Overlays */}

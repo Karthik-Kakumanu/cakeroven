@@ -29,10 +29,20 @@ function candidates(product) {
 
 async function main() {
   fs.mkdirSync(outputRoot, { recursive: true });
+  const mapPath = path.join(root, "src/data/generated-product-images.json");
+  const existingMap = fs.existsSync(mapPath) ? JSON.parse(fs.readFileSync(mapPath, "utf8")) : {};
   let optimized = 0;
   let fallback = 0;
+  let preservedCloudinary = 0;
 
   for (const product of menu.products) {
+    const existingUrl = existingMap[product.id];
+    if (typeof existingUrl === "string" && existingUrl.startsWith("https://res.cloudinary.com/")) {
+      outputMap[product.id] = existingUrl;
+      preservedCloudinary += 1;
+      continue;
+    }
+
     const source = candidates(product).find((file) => fs.existsSync(file));
     if (!source) {
       const categoryArtwork = `/images/menu-generated/${product.categoryId}.webp`;
@@ -60,7 +70,7 @@ async function main() {
     `${JSON.stringify(outputMap, null, 2)}\n`,
     "utf8",
   );
-  console.log(`Optimized ${optimized} individual menu images; ${fallback} products use distinct category artwork.`);
+  console.log(`Optimized ${optimized} individual menu images; ${preservedCloudinary} Cloudinary URLs preserved; ${fallback} products use distinct category artwork.`);
 }
 
 main().catch((error) => {

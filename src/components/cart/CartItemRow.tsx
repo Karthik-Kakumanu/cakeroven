@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { CartItem } from "@/types/cafe";
 import { VegBadge } from "@/components/common/VegBadge";
@@ -15,17 +15,24 @@ interface CartItemRowProps {
 
 export function CartItemRow({ item, onEdit }: CartItemRowProps) {
   const { updateQuantity, removeItem } = useCartStore();
+  const primaryImage = item.selectedSize ? item.menuItem.variantImages?.[item.selectedSize.id] ?? item.menuItem.image : item.menuItem.image;
+  const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [primaryImage]);
 
   return (
     <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-[#E8DCB8]/80 shadow-xs hover:border-[#B89B6C] transition-all">
       {/* Item Thumbnail */}
       <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-[#F5EFE6] shrink-0 border border-[#E8DCB8]/60">
         <Image
-          src={item.selectedSize ? item.menuItem.variantImages?.[item.selectedSize.id] ?? item.menuItem.image : item.menuItem.image}
+          src={imageFailed ? "/images/products/temporary-placeholder.svg" : primaryImage || "/images/products/temporary-placeholder.svg"}
           alt={`${item.menuItem.name}${item.selectedSize ? ` — ${item.selectedSize.name}` : ""}`}
           fill
           sizes="64px"
-          className="object-cover object-center"
+          onError={() => setImageFailed(true)}
+          className={imageFailed ? "object-contain p-1.5" : "object-cover object-center"}
         />
       </div>
 

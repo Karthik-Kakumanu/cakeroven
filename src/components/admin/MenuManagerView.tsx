@@ -11,6 +11,23 @@ import { sortMenuItemsByCategory } from "@/lib/menu-order";
 import { Search, Power, ChevronLeft, ChevronRight, X, Pencil, Plus, Upload, ImagePlus, Download, FileUp } from "lucide-react";
 import type { CategoryId, MenuItem } from "@/types/cafe";
 
+const ADMIN_FALLBACK_IMAGE = "/images/products/temporary-placeholder.svg";
+
+function AdminMenuImage({ src, alt, sizes, className }: { src: string; alt: string; sizes: string; className: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setFailed(false); }, [src]);
+  return (
+    <Image
+      src={failed ? ADMIN_FALLBACK_IMAGE : src || ADMIN_FALLBACK_IMAGE}
+      alt={alt}
+      fill
+      sizes={sizes}
+      onError={() => setFailed(true)}
+      className={failed ? "object-contain p-1.5" : className}
+    />
+  );
+}
+
 export function MenuManagerView() {
   const [serverItems, setServerItems] = useState<MenuItem[]>([]);
   const [serverLoaded, setServerLoaded] = useState(false);
@@ -202,7 +219,7 @@ export function MenuManagerView() {
                 : "bg-white text-[#5C4326] border-[#E8DCB8]"
             }`}
           >
-            <Image src={MENU_CATEGORY_REPRESENTATIVE_IMAGES[cat.id] ?? "/images/food-placeholder.svg"} alt="" width={28} height={28} className="h-7 w-7 rounded-md object-cover" />
+            <Image src={MENU_CATEGORY_REPRESENTATIVE_IMAGES[cat.id] ?? ADMIN_FALLBACK_IMAGE} alt="" width={28} height={28} className="h-7 w-7 rounded-md object-cover" />
             <span>{cat.name}</span>
           </button>
         ))}
@@ -234,10 +251,9 @@ export function MenuManagerView() {
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
                         <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[#F5EFE6] shrink-0 border border-[#E8DCB8]">
-                          <Image
+                          <AdminMenuImage
                             src={item.image}
                             alt={item.name}
-                            fill
                             sizes="48px"
                             className="object-cover"
                           />
