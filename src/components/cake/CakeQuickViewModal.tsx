@@ -119,7 +119,7 @@ export function CakeQuickViewModal({
   const grandTotal = unitPrice * quantity;
 
   const handleAddToBag = () => {
-    if (isCustomInquiry) return;
+    if (isCustomInquiry || resolvedWeight > 1) return;
     addItem(menuItem, quantity, weightOption, customizations, "");
     setJustAddedWeight(activeWeightMeta.label);
   };
@@ -230,7 +230,7 @@ export function CakeQuickViewModal({
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7B5F54]">
-                  1. Choose Cake Weight (Up to 5 kg)
+                  1. Choose Cake Weight
                 </span>
                 <span className="text-[10px] font-semibold text-[#8B5D27]">
                   Add multiple weights anytime
@@ -257,7 +257,7 @@ export function CakeQuickViewModal({
                           active ? "text-[#E4C387]" : "text-[#7A5D52]"
                         }`}
                       >
-                        {formatINR(option.price)}
+                        {option.weightKg > 1 ? "Quote required" : formatINR(option.price)}
                       </span>
                     </button>
                   );
@@ -366,6 +366,10 @@ export function CakeQuickViewModal({
                 <Sparkles className="h-4 w-4 text-[#E4C387]" />
                 Request Custom Theme Quote on WhatsApp
                 <ArrowRight className="h-4 w-4" />
+              </a>
+            ) : resolvedWeight > 1 ? (
+              <a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#23130E] px-5 text-xs font-bold uppercase tracking-wider text-white">
+                <Sparkles className="h-4 w-4 text-[#E4C387]" /> Request 2 kg+ Cake Quote on WhatsApp <ArrowRight className="h-4 w-4" />
               </a>
             ) : (
               <div className="space-y-2">

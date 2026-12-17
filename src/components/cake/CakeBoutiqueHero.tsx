@@ -84,7 +84,7 @@ export function CakeBoutiqueHero({
 
           <p className="mx-auto mt-3.5 max-w-xl text-sm leading-6 text-[#D8C3B8] sm:text-base sm:leading-7 lg:mx-0">
             Discover handcrafted celebration cakes baked fresh to order in Guntur — order from
-            ½ kg up to 5 kg online, or contact our bakery directly for custom multi-tier designs.
+            Standard cakes in ½ kg and 1 kg sizes can be ordered online; 2 kg+ cakes, tiered cakes, and custom designs are quoted by our bakery. Please enquire in advance so we can confirm your date.
           </p>
 
           {/* Primary & Secondary Conversion CTAs */}
@@ -93,14 +93,14 @@ export function CakeBoutiqueHero({
               href="#cake-catalog"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#C84359] px-7 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-[0_14px_30px_-14px_rgba(200,67,89,0.7)] transition-colors hover:bg-[#AD3448] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C387]"
             >
-              Explore Our Cakes
+              Order a Cake
               <ArrowDown aria-hidden="true" className="h-4 w-4 text-[#FFE8B6]" />
             </a>
             <a
-              href="#occasions"
+              href="#custom-studio"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#E4C387]/50 bg-white/[0.05] px-6 text-xs font-semibold uppercase tracking-[0.12em] text-[#F9EBE2] transition-colors hover:border-[#E4C387] hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C387]"
             >
-              Shop by Occasion
+              Request a Custom Design
               <ArrowRight aria-hidden="true" className="h-3.5 w-3.5 text-[#E4C387]" />
             </a>
           </div>
@@ -231,8 +231,8 @@ export function CakeBoutiqueHero({
                 {/* Weight Matrix up to 5 kg */}
                 <div>
                   <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.16em]">
-                    <span className="text-[#CDB5A7]">2. Select Weight (Up to 5 kg)</span>
-                    <span className="text-[#E4C387]">{weightMeta.tierStyle}</span>
+                    <span className="text-[#CDB5A7]">2. Plan Weight</span>
+                    <span className="text-[#E4C387]">½–1 kg online · 2 kg+ by quote</span>
                   </div>
                   <div className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
                     {HERO_WEIGHT_TABS.map((wt) => {
@@ -285,7 +285,7 @@ export function CakeBoutiqueHero({
                   className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#C84359] px-5 text-xs font-bold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#AD3448] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E4C387]"
                 >
                   <Layers aria-hidden="true" className="h-4 w-4 text-[#FFE8B6]" />
-                  Order {activeCake.name} ({activeOption.label})
+                  {effectiveWeight > 1 ? `Request ${activeCake.name} (${activeOption.label})` : `Order ${activeCake.name} (${activeOption.label})`}
                 </button>
               </div>
             ) : (

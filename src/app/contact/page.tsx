@@ -71,7 +71,7 @@ export default function ContactPage() {
           </nav>
 
           <span className="rounded-full border border-[#EAD6CC] bg-[#FFF5EE] px-3 py-1 text-[11px] font-semibold text-[#783C2D]">
-            Open 10 AM – 10 PM
+            Open {STORE_CONFIG.deliveryHours}
           </span>
         </div>
       </div>
@@ -290,7 +290,7 @@ export default function ContactPage() {
             <div className="mt-3 space-y-2 text-xs text-[#6E544C]">
               <p className="flex justify-between gap-4">
                 <span>Every day</span>
-                <span className="font-semibold text-[#4A2B26]">10:00 AM – 10:00 PM</span>
+                <span className="font-semibold text-[#4A2B26]">{STORE_CONFIG.deliveryHours}</span>
               </p>
               <p className="flex justify-between gap-4">
                 <span>Custom cakes</span>

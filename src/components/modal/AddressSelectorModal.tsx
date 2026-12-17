@@ -154,7 +154,7 @@ export function AddressSelectorModal({ onClose, addressToEdit }: AddressSelector
             {/* Strict Notice Banner */}
             <div className="bg-[#fff7eb] px-4 py-3 border-b border-[#ead7b8] flex items-start gap-2 text-[10px] leading-4 text-[#783C2D] font-semibold">
               <ShieldCheck className="w-4 h-4 text-[#DD6B20] shrink-0" />
-              <span>We currently deliver only within 7 km of Cake Roven in Guntur. Checkout verifies the live map pin.</span>
+              <span>We currently deliver only within {STORE_CONFIG.deliveryRadiusKm} km of Cake Roven in Guntur. Checkout verifies the live map pin.</span>
             </div>
 
             {/* Content */}

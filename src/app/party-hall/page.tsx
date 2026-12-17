@@ -120,8 +120,8 @@ export default function PartyHallPage() {
           <figure className="order-1 overflow-hidden rounded-[1.5rem] border border-white/15 bg-[#190F0D] shadow-2xl sm:rounded-[2rem] lg:order-2">
             <div className="relative aspect-[16/10] w-full sm:aspect-[4/3]">
               <Image
-                src="/images/cafe-experience/party-hall.webp"
-                alt="Illustrative demo artwork for the Cake Roven celebration space; not an actual venue photograph"
+                src="/images/cafe-experience/cafe-lounge.webp"
+                alt="Cake Roven café lounge seating in Guntur for celebrations"
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 46vw"
@@ -129,8 +129,7 @@ export default function PartyHallPage() {
               />
             </div>
             <figcaption className="border-t border-white/10 bg-[#1B100E] px-4 py-2.5 text-[11px] leading-snug text-[#D8C5BD] sm:px-5">
-              Illustrative demo artwork, not an actual venue photograph. Original venue photos are confirmed directly by
-              our Guntur team during enquiry.
+              Real Cake Roven café lounge photo. Seating, guest capacity, and current availability are confirmed directly by our Guntur team.
             </figcaption>
           </figure>
 
@@ -154,17 +153,24 @@ export default function PartyHallPage() {
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#D54F62] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#bf3e51] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C596]"
               >
                 <CalendarDays className="h-4 w-4" />
-                Check Date &amp; Plan Party
+                Check Availability on WhatsApp
               </a>
               <Link
                 href="/cakes"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#E6C596]/40 bg-white/[0.06] px-5 text-sm font-semibold text-[#FFF9F4] transition-colors hover:bg-white/10"
               >
-                Explore Cakes up to 5 kg
+                Explore Celebration Cakes
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
+        <div className="grid gap-4 rounded-[1.5rem] border border-[#EEDFD7] bg-white p-5 sm:grid-cols-2 sm:p-7">
+          <div><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D54F62]">Verified before you plan</p><h2 className="mt-1.5 font-serif text-2xl font-semibold text-[#4A2B26]">Guest range &amp; availability</h2><p className="mt-2 text-sm leading-6 text-[#5E4842]">Share your expected guest count and date on WhatsApp. Our venue team confirms the suitable seating range, availability, and current pricing before anything is booked.</p></div>
+          <div className="rounded-2xl bg-[#FFF7F2] p-4"><p className="font-semibold text-[#4A2B26]">What we can coordinate</p><ul className="mt-2 grid gap-2 text-sm text-[#5E4842] sm:grid-cols-2"><li>• Seating plan</li><li>• Cake options</li><li>• Food and drinks</li><li>• Celebration setup</li></ul></div>
         </div>
       </section>
 

@@ -15,7 +15,7 @@ export function SweetClubPreview() {
               Scan. Collect. Enjoy.
             </h2>
             <p className="mt-3 max-w-md text-sm leading-6 text-[#765f58]">
-              Dine-in bills of ₹500+ or online orders of ₹1,000+ earn one stamp toward your card. Complete 11 stamps and your 12th stamp is our treat.
+              Spend ₹500 or more on a dine-in bill, or ₹1,000 or more on a website order, to earn one stamp. Collect 11 stamps; the 12th stamp unlocks ₹1,000 of dine-in food.
             </p>
             <Link
               href="/rewards"

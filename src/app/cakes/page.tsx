@@ -3,9 +3,9 @@ import { CakeWorldExperience } from "@/components/cake/CakeWorldExperience";
 import { BOUTIQUE_CAKES } from "@/components/cake/cake-boutique-data";
 
 export const metadata: Metadata = {
-  title: "Handcrafted Celebration Cakes | Cake Roven, Guntur",
+  title: "Order Cakes Online & Custom Designs | Cake Roven, Guntur",
   description:
-    "Explore Cake Roven handcrafted celebration cakes in ½ kg, 1 kg, and 2 kg+ bespoke designs. Choose fresh cream classics, Belgian chocolate, eggless options, and photo cakes in Guntur.",
+    "Order standard ½ kg and 1 kg cakes online, or enquire ahead for 2 kg+ custom and tiered celebration cakes from Cake Roven in Guntur.",
   alternates: {
     canonical: "/cakes",
   },

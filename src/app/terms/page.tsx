@@ -1,0 +1,3 @@
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Terms | Cake Roven", description: "Terms for ordering from Cake Roven." };
+export default function TermsPage() { return <main className="mx-auto max-w-3xl px-4 py-12 text-[#4A2B26] sm:py-16"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#D54F62]">Cake Roven</p><h1 className="mt-2 font-serif text-4xl font-semibold">Terms</h1><p className="mt-5 leading-7 text-[#5E4842]">Orders are subject to item availability, delivery-zone validation, preparation capacity and confirmation by Cake Roven. Prices, timings and custom-cake designs are confirmed at checkout or through the bakery team.</p></main>; }

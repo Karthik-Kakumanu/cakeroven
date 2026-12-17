@@ -4,7 +4,7 @@ import React, { useState, useMemo, useCallback, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { MENU_FILTER_CATEGORIES } from "@/data/cake-roven-menu";
 import { sortMenuItemsByCategory } from "@/lib/menu-order";
-import { useMenuCatalog } from "@/store/menu-override-store";
+import { useMenuCatalogState } from "@/store/menu-override-store";
 import { CartItem, CategoryId, MenuItem } from "@/types/cafe";
 import { FoodCard } from "@/components/common/FoodCard";
 import { CategoryPills } from "@/components/common/CategoryPills";
@@ -29,7 +29,7 @@ export default function MenuPage() {
   const [visibleCount, setVisibleCount] = useState<number>(INITIAL_BATCH_SIZE);
 
   const { isPureVegOnly } = useUserStore();
-  const menuItems = useMenuCatalog();
+  const { items: menuItems, loading: menuLoading, error: menuLoadError } = useMenuCatalogState();
 
   // Reset visible slice count whenever filters or category change for instant rendering
   useEffect(() => {
@@ -214,16 +214,27 @@ export default function MenuPage() {
       </div>
 
       {/* Menu Items */}
-      {filteredItems.length === 0 ? (
+      {menuLoading ? (
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Loading menu dishes" aria-busy="true">
+          {Array.from({ length: 12 }, (_, index) => (
+            <div key={index} className="overflow-hidden rounded-2xl border border-[#E8DCB8] bg-white" aria-hidden="true">
+              <div className="aspect-square animate-pulse bg-[#f3e8df]" />
+              <div className="space-y-2 p-3 sm:p-4">
+                <div className="h-4 w-4/5 animate-pulse rounded bg-[#f3e8df]" />
+                <div className="h-3 w-2/5 animate-pulse rounded bg-[#f3e8df]" />
+                <div className="h-9 w-full animate-pulse rounded-xl bg-[#f8eee9]" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : filteredItems.length === 0 ? (
         <div className="bg-white rounded-3xl p-12 text-center border border-[#E8DCB8] space-y-3">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#fff1f3] text-[#D54F62]"><Search className="h-5 w-5" /></div>
-          <p className="font-serif text-lg font-bold text-[#2B1D14]">
-            No Dishes Found.
-          </p>
+          <p className="font-serif text-lg font-bold text-[#2B1D14]">{menuLoadError ? "Menu temporarily unavailable." : searchQuery.trim() ? "No Dishes Found." : "No dishes in this filter."}</p>
           <p className="text-xs text-[#7A5E38] max-w-sm mx-auto">
             We couldn’t find a dish matching your search. Try another search term.
           </p>
-          {(() => {
+          {!menuLoadError && (() => {
             const query = searchQuery.trim().toLowerCase();
             if (query.length < 3) return null;
             const candidate = menuItems

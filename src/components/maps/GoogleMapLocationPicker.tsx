@@ -155,7 +155,7 @@ export function isWithinGunturCity(
 
   void city;
   void pincode;
-  return { isDeliverable: false, reason: "Choose an exact map pin to check the 7 km delivery area." };
+  return { isDeliverable: false, reason: `Choose an exact map pin to check the ${STORE_CONFIG.deliveryRadiusKm} km delivery area.` };
 }
 
 interface GoogleMapLocationPickerProps {
@@ -730,7 +730,7 @@ export function GoogleMapLocationPicker({
 
       <div className="flex items-center justify-between gap-3 border-b border-[#E8DCB8] bg-white px-3 py-2 text-[10px] font-semibold text-[#7A5E38]">
         <span>Move the orange pin to your doorstep</span>
-        <span className="shrink-0 text-[#A88962]">Dashed ring = 7 km delivery area</span>
+        <span className="shrink-0 text-[#A88962]">Dashed ring = {STORE_CONFIG.deliveryRadiusKm} km delivery area</span>
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">

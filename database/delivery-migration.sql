@@ -1,4 +1,4 @@
--- Production delivery foundation. Run once after schema.sql.
+  -- Production delivery foundation. Run once after schema.sql.
 
 CREATE TABLE IF NOT EXISTS delivery_partners (
   id CHAR(36) PRIMARY KEY,

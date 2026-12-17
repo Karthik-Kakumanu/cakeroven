@@ -19,7 +19,7 @@ import {
   Truck,
 } from "lucide-react";
 import { FoodCard } from "@/components/common/FoodCard";
-import { CUSTOMER_REVIEWS } from "@/data/reviews";
+import { CUSTOMER_REVIEWS, GOOGLE_MAPS_SEARCH_URL } from "@/data/reviews";
 import { useMenuCatalog } from "@/store/menu-override-store";
 import { STORE_CONFIG, STORE_MAP_URL } from "@/store/store-config";
 import type { CartItem, MenuItem } from "@/types/cafe";
@@ -719,6 +719,10 @@ export function CakeWorldExperience() {
 
       {/* 07. CUSTOM CAKE EXPERIENCE (2 kg+ CONCIERGE) */}
       <CustomCakeConciergeBand />
+      {(() => {
+        const review = CUSTOMER_REVIEWS.find((item) => item.category === "Custom Cakes" && item.originalDateLabel.includes("month"));
+        return review ? <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8" aria-label="Recent cake review"><article className="rounded-2xl border border-[#ead7d7] bg-white p-5 sm:flex sm:items-center sm:justify-between sm:gap-8"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#D54F62]">Recent cake customer</p><p className="mt-2 max-w-3xl text-sm leading-6 text-[#614b45]">“{review.reviewText}”</p><p className="mt-3 text-[10px] text-[#967d75]"><strong className="text-[#783C2D]">{review.reviewerName}</strong> · {review.originalDateLabel} · Google</p></div><a href={GOOGLE_MAPS_SEARCH_URL} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-[#e6cdd0] px-4 text-xs font-semibold text-[#9f4755] sm:mt-0">Read source on Google</a></article></section> : null;
+      })()}
 
       {/* 08. CRAFTSMANSHIP & KITCHEN STANDARDS */}
       <section

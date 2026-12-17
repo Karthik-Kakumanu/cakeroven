@@ -169,8 +169,7 @@ export default function RewardsPage() {
               <span className="block italic text-[#E6C596]">Enjoy ₹1,000 On Us.</span>
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#E7D8D1] sm:mt-4 sm:text-base sm:leading-7">
-              Every ₹500+ dine-in visit and ₹1,000+ website order earns one stamp on the same card. Collect 11 stamps
-              and Cake Roven gifts the 12th—worth ₹1,000 in dine-in treats.
+              Spend ₹500 or more on a dine-in bill, or ₹1,000 or more on a website order, to earn one stamp. Collect 11 stamps; the 12th stamp unlocks ₹1,000 of dine-in food.
             </p>
 
             {/* Fast Rules Snapshot */}
@@ -205,14 +204,14 @@ export default function RewardsPage() {
                 rel="noopener noreferrer"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#D54F62] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#bf3e51] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C596]"
               >
-                Open The Sweet Club
+                Check My Stamps
                 <ArrowRight className="h-4 w-4" />
               </a>
               <Link
                 href="/profile"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#E6C596]/40 bg-white/[0.06] px-5 text-sm font-semibold text-[#FFF9F4] transition-colors hover:bg-white/10"
               >
-                View Live Stamps in Account
+                Open Rewards Portal
               </Link>
             </div>
             <p className="mt-2.5 text-[11px] text-[#CBB3AA]">No app download required · One stamp per qualifying bill.</p>
@@ -302,8 +301,7 @@ export default function RewardsPage() {
               Your next sweet reward is one scan away.
             </h2>
             <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#5E4842] sm:text-base">
-              Scan our official Sweet Club QR code right at your table or tap below to launch the rewards portal
-              immediately.
+              Scan our official Sweet Club QR code right at your table. Spend ₹500 or more on a dine-in bill, or ₹1,000 or more on a website order, to earn one stamp. Collect 11 stamps; the 12th stamp unlocks ₹1,000 of dine-in food.
             </p>
           </div>
 

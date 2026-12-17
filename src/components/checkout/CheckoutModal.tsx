@@ -292,7 +292,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
         </div>
 
         <div className="px-4 py-2 bg-[#F5EFE6] border-b border-[#E8DCB8] text-[11px] text-[#783C2D]">
-          Delivery is available only within 7 km of Cake Roven in Guntur. Your map pin is checked live.
+          Delivery is available only within {STORE_CONFIG.deliveryRadiusKm} km of Cake Roven in Guntur. Your map pin is checked live.
         </div>
 
         {/* Scrollable Form Content */}
@@ -341,7 +341,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
                   3. Delivery Address
                 </label>
                 <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                  7 km service area · Guntur only
+                  {STORE_CONFIG.deliveryRadiusKm} km service area · Guntur only
                 </span>
               </div>
 
@@ -374,7 +374,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
               ) : (
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-semibold">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Within the 7 km delivery radius · Guntur</span>
+                  <span>Within the {STORE_CONFIG.deliveryRadiusKm} km delivery radius · Guntur</span>
                 </div>
               )}
 
@@ -611,7 +611,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
             ) : !canPlaceOrder ? (
               <div className="flex items-center gap-1.5 text-xs text-center">
                 <AlertTriangle className="w-4 h-4 text-rose-600" />
-                <span>{!storeOpen ? "Store paused" : !phoneVerified ? "Verify phone to continue" : STORE_CONFIG.googlePlaceVerified ? "Outside 7 km · Switch to Pickup" : "Delivery unavailable · Choose Pickup"}</span>
+                <span>{!storeOpen ? "Store paused" : !phoneVerified ? "Verify phone to continue" : STORE_CONFIG.googlePlaceVerified ? `Outside ${STORE_CONFIG.deliveryRadiusKm} km · Switch to Pickup` : "Delivery unavailable · Choose Pickup"}</span>
               </div>
             ) : (
               <div className="flex items-center gap-2">

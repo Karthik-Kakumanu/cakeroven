@@ -119,6 +119,13 @@ export const CAKE_MENU_SECTIONS = [
 ] as const;
 
 const activeRunwayVideos = new Set<HTMLVideoElement>();
+function getVideoFallback(media: Media) {
+  return media.posterPath
+    ?? allPhotos.find((photo) => (media.relatedMediaIds as readonly string[] | undefined)?.includes(photo.id))?.optimizedPath
+    ?? allPhotos[(media.displayOrder ?? 0) % Math.max(1, allPhotos.length)]?.optimizedPath
+    ?? "/images/cake-atelier/normalized/cr-cake-0001.webp";
+}
+
 function playVisibleVideo(video: HTMLVideoElement) {
   const max = window.matchMedia("(max-width: 767px)").matches ? 1 : 2;
   activeRunwayVideos.add(video);
@@ -137,6 +144,7 @@ export function AutoVideo({ media, onOpen, pauseAll = false, className = "" }: {
   const visibleRef = useRef(false);
   const [visible, setVisible] = useState(false);
   const [autoplayFailed, setAutoplayFailed] = useState(false);
+  const [mediaFailed, setMediaFailed] = useState(false);
   useEffect(() => {
     const element = videoRef.current;
     if (!element || !("IntersectionObserver" in window)) return;
@@ -173,8 +181,9 @@ export function AutoVideo({ media, onOpen, pauseAll = false, className = "" }: {
   }, [pauseAll]);
   return (
     <button type="button" data-cursor="PLAY" onClick={onOpen} className={`group relative block w-full overflow-hidden bg-transparent text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] focus-visible:ring-offset-2 ${className}`} aria-label="Open Cake Roven cake film">
-      <video ref={videoRef} src={visible && !pauseAll ? media.optimizedPath ?? undefined : undefined} poster={visible ? media.posterPath ?? undefined : undefined} muted playsInline loop preload="none" {...({ loading: "lazy" } as Record<string, string>)} onPlay={() => setAutoplayFailed(false)} onError={() => setAutoplayFailed(true)} className="h-full w-full object-cover" />
-      {(autoplayFailed || !visible) && <span className="pointer-events-none absolute inset-0 grid place-items-center bg-black/10"><span className="grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-black/30 text-white backdrop-blur-sm"><Play className="ml-0.5 h-4 w-4 fill-current" /></span></span>}
+      {!mediaFailed && <video ref={videoRef} src={visible && !pauseAll ? media.optimizedPath ?? undefined : undefined} poster={getVideoFallback(media)} muted playsInline loop preload="none" {...({ loading: "lazy" } as Record<string, string>)} onPlay={() => setAutoplayFailed(false)} onError={() => { setMediaFailed(true); setAutoplayFailed(false); activeRunwayVideos.delete(videoRef.current!); }} className="h-full w-full object-cover" />}
+      {mediaFailed && <Image src={getVideoFallback(media)} alt={media.alt || "Handcrafted Cake Roven cake"} fill sizes="(max-width: 640px) 70vw, 220px" className="object-cover" />}
+      {(autoplayFailed || !visible || mediaFailed) && <span className="pointer-events-none absolute inset-0 grid place-items-center bg-black/10"><span className="grid h-11 w-11 place-items-center rounded-full border border-white/70 bg-black/30 text-white backdrop-blur-sm"><Play className="ml-0.5 h-4 w-4 fill-current" /></span></span>}
     </button>
   );
 }
@@ -302,6 +311,7 @@ export function CakeReelsViewer({ viewer, onClose, photos: sourcePhotos, videos:
   const videos = sourceVideos.filter(isVideoMedia);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(true);
+  const [videoFailed, setVideoFailed] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [shareMessage, setShareMessage] = useState("");
@@ -322,6 +332,7 @@ export function CakeReelsViewer({ viewer, onClose, photos: sourcePhotos, videos:
   useEffect(() => { setLocalViewer(viewer); }, [viewer]);
   const currentIndex = localViewer?.index ?? 0;
   const currentMedia = localViewer ? (localViewer.type === "video" ? videos[currentIndex] : photos[currentIndex]) : null;
+  useEffect(() => { setVideoFailed(false); setPlaying(true); }, [currentMedia?.id]);
   const navigate = useCallback((delta: number) => {
     setZoom(1);
     setPan({ x: 0, y: 0 });
@@ -425,7 +436,7 @@ export function CakeReelsViewer({ viewer, onClose, photos: sourcePhotos, videos:
     <button type="button" onClick={() => navigate(1)} aria-label="Next cake" className="absolute right-2 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/45 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3b2bb] sm:grid"><ChevronRight className="h-5 w-5" /></button>
     <div className="flex h-full w-full max-w-[min(100%,1150px)] flex-col items-center justify-center gap-3 pt-[max(3.5rem,env(safe-area-inset-top))] pb-[max(.5rem,env(safe-area-inset-bottom))] sm:pt-12">
       <div className="relative flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onWheel={(event) => { if (localViewer?.type !== "photo") return; event.preventDefault(); setZoom((v) => Math.max(1, Math.min(3, v + (event.deltaY < 0 ? .15 : -.15)))); }} style={{ touchAction: localViewer?.type === "photo" ? "none" : "pan-y" }}>
-        {localViewer?.type === "video" ? <div className="relative aspect-[9/16] h-[min(82dvh,800px)] max-w-[min(92vw,450px)] overflow-hidden rounded-[1.75rem] border border-white/15 bg-black shadow-2xl"><video key={currentMedia.id} ref={videoRef} src={currentMedia.optimizedPath || undefined} poster={currentMedia.posterPath || undefined} muted={muted} playsInline loop autoPlay controls={false} controlsList="nodownload nofullscreen noremoteplayback" disablePictureInPicture onClick={() => setPlaying((v) => !v)} className="h-full w-full object-cover" onTimeUpdate={(event) => { const progress = event.currentTarget.parentElement?.querySelector<HTMLElement>("[data-video-progress]"); if (progress && event.currentTarget.duration) progress.style.transform = `scaleX(${event.currentTarget.currentTime / event.currentTarget.duration})`; }} /><div className="absolute inset-x-0 bottom-0 h-1 bg-white/20"><div data-video-progress className="h-full origin-left scale-x-0 bg-[#D54F62]" /></div></div> : <AnimatePresence mode="wait"><motion.div key={currentMedia.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : .2 }} className="relative flex h-full w-full items-center justify-center"><Image src={currentMedia.optimizedPath!} alt={currentMedia.alt || "Handcrafted Cake Roven cake"} width={currentMedia.width || 900} height={currentMedia.height || 1200} priority className="max-h-full max-w-full select-none rounded-[1rem] object-contain transition-transform duration-150" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transformOrigin: "center" }} onDoubleClick={() => { setZoom((v) => v === 1 ? 2 : 1); setPan({ x: 0, y: 0 }); }} onPointerDown={(event) => { if (zoom <= 1) return; panDrag.current = { active: true, x: event.clientX, y: event.clientY, originX: pan.x, originY: pan.y }; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerMove={(event) => { if (panDrag.current.active) setPan({ x: panDrag.current.originX + event.clientX - panDrag.current.x, y: panDrag.current.originY + event.clientY - panDrag.current.y }); }} onPointerUp={() => { panDrag.current.active = false; }} onPointerCancel={() => { panDrag.current.active = false; }} /></motion.div></AnimatePresence>}
+        {localViewer?.type === "video" ? <div className="relative aspect-[9/16] h-[min(82dvh,800px)] max-w-[min(92vw,450px)] overflow-hidden rounded-[1.75rem] border border-white/15 bg-black shadow-2xl">{videoFailed ? <Image src={getVideoFallback(currentMedia)} alt={currentMedia.alt || "Handcrafted Cake Roven cake"} fill sizes="(max-width: 640px) 92vw, 450px" priority className="object-cover" /> : <video key={currentMedia.id} ref={videoRef} src={currentMedia.optimizedPath || undefined} poster={getVideoFallback(currentMedia)} muted={muted} playsInline loop autoPlay controls={false} controlsList="nodownload nofullscreen noremoteplayback" disablePictureInPicture onClick={() => setPlaying((v) => !v)} onError={() => { setVideoFailed(true); setPlaying(false); }} className="h-full w-full object-cover" onTimeUpdate={(event) => { const progress = event.currentTarget.parentElement?.querySelector<HTMLElement>("[data-video-progress]"); if (progress && event.currentTarget.duration) progress.style.transform = `scaleX(${event.currentTarget.currentTime / event.currentTarget.duration})`; }} />}{!videoFailed && <div className="absolute inset-x-0 bottom-0 h-1 bg-white/20"><div data-video-progress className="h-full origin-left scale-x-0 bg-[#D54F62]" /></div>}{videoFailed && <div className="absolute inset-x-3 bottom-3 rounded-xl bg-black/55 px-3 py-2 text-center text-[10px] font-semibold text-white">Showing a cake photo while this video is unavailable on this device.</div>}</div> : <AnimatePresence mode="wait"><motion.div key={currentMedia.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : .2 }} className="relative flex h-full w-full items-center justify-center"><Image src={currentMedia.optimizedPath!} alt={currentMedia.alt || "Handcrafted Cake Roven cake"} width={currentMedia.width || 900} height={currentMedia.height || 1200} priority className="max-h-full max-w-full select-none rounded-[1rem] object-contain transition-transform duration-150" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transformOrigin: "center" }} onDoubleClick={() => { setZoom((v) => v === 1 ? 2 : 1); setPan({ x: 0, y: 0 }); }} onPointerDown={(event) => { if (zoom <= 1) return; panDrag.current = { active: true, x: event.clientX, y: event.clientY, originX: pan.x, originY: pan.y }; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerMove={(event) => { if (panDrag.current.active) setPan({ x: panDrag.current.originX + event.clientX - panDrag.current.x, y: panDrag.current.originY + event.clientY - panDrag.current.y }); }} onPointerUp={() => { panDrag.current.active = false; }} onPointerCancel={() => { panDrag.current.active = false; }} /></motion.div></AnimatePresence>}
       </div>
       <div className="flex min-h-12 w-full flex-wrap items-center justify-center gap-2 sm:gap-3">
         <span aria-live="polite" className="mr-1 text-[10px] text-white/70">{localViewer?.type === "video" ? `Video ${localViewer.index + 1} of ${videos.length}` : `Cake ${localViewer?.index! + 1} of ${photos.length}`}</span>

@@ -59,6 +59,15 @@ const nextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      { source: '/products', destination: '/menu', permanent: true },
+      { source: '/product/:slug', destination: '/menu', permanent: true },
+      { source: '/custom-cake', destination: '/cakes#custom-studio', permanent: true },
+      { source: '/custom-cakes', destination: '/cakes#custom-studio', permanent: true },
+      { source: '/custom-cakes/:path*', destination: '/cakes#custom-studio', permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

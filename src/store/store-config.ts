@@ -13,6 +13,7 @@ export const STORE_CONFIG = {
   phone: "+919985895175",
   email: "cakeroven@gmail.com",
   deliveryRadiusKm: 7,
+  deliveryHours: "10:00 AM – 10:00 PM",
   freeDeliveryThreshold: 500,
   standardDeliveryCharge: 100,
   // Pickup is not listed in verified business configuration; keep disabled until the owner confirms it.
