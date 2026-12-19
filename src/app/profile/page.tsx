@@ -10,7 +10,7 @@ import { FoodCard } from "@/components/common/FoodCard";
 import { FoodDetailModal } from "@/components/modal/FoodDetailModal";
 import { AddressSelectorModal } from "@/components/modal/AddressSelectorModal";
 import { ReviewModal } from "@/components/modal/ReviewModal";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatINR } from "@/lib/utils";
 import { STORE_CONFIG } from "@/store/store-config";
 import { MenuItem, Order } from "@/types/cafe";
 import {
@@ -31,9 +31,84 @@ import {
   UserRound,
   Phone,
   Pencil,
+  ShoppingBag,
+  Receipt,
 } from "lucide-react";
 
-type ProfileTab = "addresses" | "stamps" | "favorites" | "support";
+type ProfileTab = "addresses" | "orders" | "stamps" | "favorites" | "support";
+
+type CustomerOrderItem = {
+  id: string;
+  name: string;
+  quantity: number;
+  itemTotalPaise: number;
+  selectedSize?: unknown;
+  selectedCustomizations?: unknown;
+  specialInstructions?: string;
+};
+
+type CustomerOrder = {
+  id: string;
+  order_number: string;
+  created_at: string;
+  status: string;
+  order_type: string;
+  payment_method: string;
+  subtotal_paise: number;
+  delivery_fee_paise: number;
+  packaging_fee_paise: number;
+  tax_paise: number;
+  discount_paise: number;
+  delivery_tip_paise: number;
+  total_paise: number;
+  items: unknown;
+};
+
+function parseOrderValue(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  try {
+    return JSON.parse(value) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+function parseCustomerOrderItems(value: unknown): CustomerOrderItem[] {
+  const parsed = parseOrderValue(value);
+  if (!Array.isArray(parsed)) return [];
+  return parsed.flatMap((item, index) => {
+    if (!item || typeof item !== "object") return [];
+    const row = item as Record<string, unknown>;
+    return [{
+      id: String(row.id || index),
+      name: String(row.name || "Menu item"),
+      quantity: Math.max(1, Number(row.quantity) || 1),
+      itemTotalPaise: Number(row.itemTotalPaise) || 0,
+      selectedSize: parseOrderValue(row.selectedSize),
+      selectedCustomizations: parseOrderValue(row.selectedCustomizations),
+      specialInstructions: String(row.specialInstructions || ""),
+    }];
+  });
+}
+
+function orderItemOptions(item: CustomerOrderItem): string[] {
+  const labels: string[] = [];
+  if (item.selectedSize && typeof item.selectedSize === "object" && "name" in item.selectedSize) {
+    labels.push(String(item.selectedSize.name));
+  }
+  if (Array.isArray(item.selectedCustomizations)) {
+    for (const group of item.selectedCustomizations) {
+      if (!group || typeof group !== "object" || !("selectedOptions" in group)) continue;
+      const options = group.selectedOptions;
+      if (Array.isArray(options)) {
+        labels.push(...options.flatMap((option) =>
+          option && typeof option === "object" && "name" in option ? [String(option.name)] : [],
+        ));
+      }
+    }
+  }
+  return labels.filter(Boolean);
+}
 
 export default function ProfilePage() {
   const {
@@ -63,6 +138,9 @@ export default function ProfilePage() {
   const [loyaltyLoading, setLoyaltyLoading] = useState(false);
   const [loyaltyError, setLoyaltyError] = useState("");
   const [loyaltyRetry, setLoyaltyRetry] = useState(0);
+  const [customerOrders, setCustomerOrders] = useState<CustomerOrder[]>([]);
+  const [orderHistoryLoading, setOrderHistoryLoading] = useState(false);
+  const [orderHistoryError, setOrderHistoryError] = useState("");
 
   useEffect(() => {
     if (!isAuthenticated || !profile.phone || loyaltyCard) return;
@@ -87,6 +165,40 @@ export default function ProfilePage() {
       .finally(() => setLoyaltyLoading(false));
     return () => controller.abort();
   }, [isAuthenticated, profile.phone, loyaltyCard, loyaltyRetry, setLoyaltyCard, updateProfile]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setCustomerOrders([]);
+      setOrderHistoryError("");
+      setOrderHistoryLoading(false);
+      return;
+    }
+    if (activeTab !== "orders") return;
+
+    const controller = new AbortController();
+    const loadOrders = async () => {
+      setOrderHistoryLoading(true);
+      setOrderHistoryError("");
+      try {
+        const response = await fetch("/api/customer/orders", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const body = await response.json() as { orders?: CustomerOrder[]; message?: string };
+        if (!response.ok) throw new Error(body.message || "Unable to load your order history.");
+        setCustomerOrders(Array.isArray(body.orders) ? body.orders : []);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setOrderHistoryError(error instanceof Error ? error.message : "Unable to load your order history.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setOrderHistoryLoading(false);
+      }
+    };
+
+    void loadOrders();
+    return () => controller.abort();
+  }, [activeTab, isAuthenticated]);
 
   // Filter favorite menu items
   const favoriteItems = menuItems.filter((item) =>
@@ -147,6 +259,7 @@ export default function ProfilePage() {
       <div className="no-scrollbar mt-5 flex items-center gap-2 overflow-x-auto border-b border-[#eadfce] pb-2">
         {[
           { id: "addresses" as ProfileTab, label: "Saved Addresses", icon: MapPin },
+          { id: "orders" as ProfileTab, label: customerOrders.length ? `Order History (${customerOrders.length})` : "Order History", icon: ShoppingBag },
           { id: "stamps" as ProfileTab, label: "Rewards", icon: Gift },
           { id: "favorites" as ProfileTab, label: `Liked Dishes (${favoriteItems.length})`, icon: Heart },
           { id: "support" as ProfileTab, label: "Help & Support Chat", icon: MessageSquare },
@@ -156,9 +269,11 @@ export default function ProfilePage() {
 
           return (
             <button
+              type="button"
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold shrink-0 transition-all border ${
+              aria-pressed={isActive}
+              className={`flex min-h-11 items-center gap-2 rounded-2xl border px-4 text-xs font-bold shrink-0 transition-all ${
                 isActive
                   ? "bg-[#2B1D14] text-white border-[#2B1D14] shadow-xs"
                   : "bg-white text-[#5C4326] border-[#E8DCB8] hover:border-[#B89B6C]"
@@ -170,6 +285,150 @@ export default function ProfilePage() {
           );
         })}
       </div>
+
+      {activeTab === "orders" && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[.18em] text-[#c96a2b]">Your purchases</p>
+              <h3 className="mt-1 font-serif text-xl font-bold text-[#2B1D14]">
+                Order History ({customerOrders.length})
+              </h3>
+              <p className="mt-1 text-sm leading-5 text-[#806c63]">
+                View order IDs, items, payment details, and totals from your account.
+              </p>
+            </div>
+            <Link
+              href="/orders"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#ead3d6] bg-white px-4 text-sm font-bold text-[#783C2D]"
+            >
+              Track an order
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {!isAuthenticated ? (
+            <div className="rounded-2xl border border-dashed border-[#d9c29d] bg-white p-6 text-center">
+              <ShoppingBag className="mx-auto h-9 w-9 text-[#c96a2b]" />
+              <p className="mt-3 text-sm font-semibold text-[#2B1D14]">Sign in to see your order history</p>
+              <Link href="/login" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#c96a2b] px-5 text-sm font-bold text-white">
+                Sign in
+              </Link>
+            </div>
+          ) : orderHistoryLoading ? (
+            <div className="rounded-2xl border border-[#eadfce] bg-white p-6 text-sm text-[#806c63]">
+              Loading your orders…
+            </div>
+          ) : orderHistoryError ? (
+            <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+              {orderHistoryError}
+            </div>
+          ) : customerOrders.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#d9c29d] bg-white p-6 text-center">
+              <ShoppingBag className="mx-auto h-9 w-9 text-[#c96a2b]" />
+              <p className="mt-3 text-sm font-semibold text-[#2B1D14]">No orders yet</p>
+              <p className="mt-1 text-sm leading-5 text-[#806c63]">Your completed and current orders will appear here.</p>
+              <Link href="/menu" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[#c96a2b] px-5 text-sm font-bold text-white">
+                Browse menu
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {customerOrders.map((order) => {
+                const items = parseCustomerOrderItems(order.items);
+                const status = order.status.replaceAll("-", " ");
+                const statusClass = ["delivered", "completed"].includes(order.status)
+                  ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                  : ["rejected", "cancelled"].includes(order.status)
+                  ? "border-rose-300 bg-rose-50 text-rose-800"
+                  : "border-amber-300 bg-amber-50 text-amber-800";
+                return (
+                  <article key={order.id} className="overflow-hidden rounded-2xl border border-[#eadfce] bg-white shadow-[0_8px_24px_rgba(85,54,35,.06)]">
+                    <header className="flex flex-col gap-3 border-b border-[#f2e7df] p-4 sm:flex-row sm:items-start sm:justify-between sm:p-5">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h4 className="font-serif text-lg font-bold text-[#2B1D14]">
+                            Order #{order.order_number}
+                          </h4>
+                          <span className={`rounded-full border px-2.5 py-1 text-xs font-bold capitalize ${statusClass}`}>
+                            {status}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-sm text-[#806c63]">{formatDate(order.created_at)}</p>
+                        <p className="mt-2 break-all text-xs text-[#806c63]">
+                          <span className="font-semibold text-[#5C4326]">Order ID: </span>{order.id}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap gap-2 text-xs font-semibold text-[#783C2D]">
+                        <span className="rounded-lg bg-[#fff7ed] px-3 py-2 capitalize">
+                          {order.order_type.replaceAll("-", " ")}
+                        </span>
+                        <span className="rounded-lg bg-[#fff7ed] px-3 py-2 capitalize">
+                          {order.payment_method.replaceAll("_", " ")}
+                        </span>
+                      </div>
+                    </header>
+
+                    <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
+                      <section className="min-w-0">
+                        <h5 className="flex items-center gap-2 text-sm font-bold text-[#2B1D14]">
+                          <ShoppingBag className="h-4 w-4 text-[#c96a2b]" />
+                          Items ({items.length})
+                        </h5>
+                        {items.length ? (
+                          <ul className="mt-2 space-y-2">
+                            {items.map((item) => {
+                              const options = orderItemOptions(item);
+                              return (
+                                <li key={item.id} className="rounded-xl bg-[#FAF7F2] p-3">
+                                  <div className="flex min-w-0 items-start justify-between gap-3 text-sm">
+                                    <span className="min-w-0 break-words font-semibold text-[#5C4326]">
+                                      {item.quantity} × {item.name}
+                                    </span>
+                                    <span className="shrink-0 font-bold text-[#2B1D14]">
+                                      {formatINR(item.itemTotalPaise / 100)}
+                                    </span>
+                                  </div>
+                                  {options.length > 0 && (
+                                    <p className="mt-1 break-words text-xs text-[#806c63]">{options.join(" · ")}</p>
+                                  )}
+                                  {item.specialInstructions && (
+                                    <p className="mt-1 break-words text-xs text-[#806c63]">Note: {item.specialInstructions}</p>
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        ) : (
+                          <p className="mt-2 text-sm text-[#806c63]">Item details unavailable.</p>
+                        )}
+                      </section>
+
+                      <section className="rounded-xl border border-[#f0e5dc] p-3 sm:p-4">
+                        <h5 className="flex items-center gap-2 text-sm font-bold text-[#2B1D14]">
+                          <Receipt className="h-4 w-4 text-[#c96a2b]" />
+                          Bill details
+                        </h5>
+                        <dl className="mt-3 space-y-2 text-sm">
+                          <div className="flex justify-between gap-3"><dt className="text-[#806c63]">Subtotal</dt><dd className="font-medium">{formatINR(Number(order.subtotal_paise || 0) / 100)}</dd></div>
+                          {Number(order.delivery_fee_paise) > 0 && <div className="flex justify-between gap-3"><dt className="text-[#806c63]">Delivery</dt><dd>{formatINR(Number(order.delivery_fee_paise) / 100)}</dd></div>}
+                          {Number(order.packaging_fee_paise) > 0 && <div className="flex justify-between gap-3"><dt className="text-[#806c63]">Packaging</dt><dd>{formatINR(Number(order.packaging_fee_paise) / 100)}</dd></div>}
+                          {Number(order.tax_paise) > 0 && <div className="flex justify-between gap-3"><dt className="text-[#806c63]">Tax</dt><dd>{formatINR(Number(order.tax_paise) / 100)}</dd></div>}
+                          {Number(order.discount_paise) > 0 && <div className="flex justify-between gap-3 text-emerald-700"><dt>Discount</dt><dd>−{formatINR(Number(order.discount_paise) / 100)}</dd></div>}
+                          {Number(order.delivery_tip_paise) > 0 && <div className="flex justify-between gap-3"><dt className="text-[#806c63]">Tip</dt><dd>{formatINR(Number(order.delivery_tip_paise) / 100)}</dd></div>}
+                          <div className="flex justify-between gap-3 border-t border-[#eadfce] pt-2 text-base font-bold text-[#2B1D14]">
+                            <dt>Total paid</dt><dd>{formatINR(Number(order.total_paise || 0) / 100)}</dd>
+                          </div>
+                        </dl>
+                      </section>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Tab: Saved Addresses */}
       {activeTab === "addresses" && (

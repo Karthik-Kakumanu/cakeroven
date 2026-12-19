@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Order, OrderStatus } from "@/types/cafe";
 import { useOrderStore } from "@/store/order-store";
-import { OrderAlertSettings, useAdminOrderAlerts } from "@/components/admin/AdminOrderAlertsProvider";
+import { useAdminOrderAlerts } from "@/components/admin/AdminOrderAlertsProvider";
 import { formatINR, formatDate } from "@/lib/utils";
 import { LiveRiderMap } from "@/components/maps/LiveRiderMap";
 import { adminOrderStatus } from "@/lib/order-display";
@@ -343,7 +343,6 @@ export function LiveOrdersView() {
         </div>
       )}
       {rejectOrderId && <div className="fixed inset-0 z-[120] grid place-items-center bg-[#301c1c]/45 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) setRejectOrderId(null); }}><section role="dialog" aria-modal="true" aria-labelledby="reject-order-title" className="w-full max-w-sm rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-2xl"><p className="text-[9px] font-bold uppercase tracking-wider text-[#D54F62]">Order confirmation</p><h3 id="reject-order-title" className="mt-1 font-serif text-xl text-[#492a25]">Reject order?</h3><p className="mt-2 text-xs text-[#846b65]">Choose a reason to reject this order and stop the incoming-order alarm.</p><label className="mt-4 block text-[10px] font-semibold text-[#73564f]">Rejection reason<select autoFocus value={rejectionReason} onChange={(event) => setRejectionReason(event.target.value)} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] bg-white px-3 text-xs outline-none focus:border-[#D54F62]"><option value="">Select a reason</option><option>Item unavailable</option><option>Outside service area</option><option>Unable to prepare in time</option><option>Other</option></select></label><div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setRejectOrderId(null)} className="min-h-9 rounded-full border border-[#eadbdd] px-4 text-[10px] font-semibold">Cancel</button><button type="button" disabled={!rejectionReason} onClick={confirmReject} className="min-h-9 rounded-full bg-rose-700 px-4 text-[10px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Confirm rejection</button></div></section></div>}
-      <OrderAlertSettings />
     </div>
   );
 }

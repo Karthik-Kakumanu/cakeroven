@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  BarChart3, BookOpen, Cake, ChefHat, ChevronRight, ClipboardList, CookingPot,
+  BarChart3, BellRing, BookOpen, Cake, ChefHat, ChevronRight, ClipboardList, CookingPot,
   FileBarChart2, Gift, Gauge, Image as ImageIcon, MessageSquareText, PackagePlus, PanelLeftClose,
   PanelLeftOpen, Store, Tags, Truck, Users, X,
 } from "lucide-react";
@@ -11,6 +11,7 @@ import {
 export const ADMIN_NAV = [
   { id: "overview", label: "Overview", icon: Gauge },
   { id: "orders", label: "Live Orders", icon: ClipboardList },
+  { id: "notifications", label: "Notifications", icon: BellRing },
   { id: "kitchen", label: "Kitchen Management", icon: CookingPot },
   { id: "menu", label: "Menu Management", icon: BookOpen },
   { id: "addons", label: "Add-ons & Customizations", icon: PackagePlus },

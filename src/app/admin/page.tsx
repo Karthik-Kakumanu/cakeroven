@@ -110,12 +110,13 @@ function StudioContent() {
 
         <div className="mx-auto max-w-[1600px] space-y-5 p-3 sm:p-6 lg:p-8">
           <OrderAlertBanner />
-          {activeTab === "overview" && <><OrderAlertSettings /><OverviewView selectedDate={selectedDate} onQuickAction={handleQuickAction} onTabChange={setActiveTab} onSimulateOrder={alerts.simulateNewOrder} /></>}
+          {activeTab === "overview" && <OverviewView selectedDate={selectedDate} onQuickAction={handleQuickAction} onTabChange={setActiveTab} onSimulateOrder={alerts.simulateNewOrder} />}
           {activeTab === "orders" && <LiveOrdersView />}
+          {activeTab === "notifications" && <OrderAlertSettings />}
           {activeTab === "kitchen" && <KitchenManagementView />}
           {activeTab === "menu" && <MenuManagerView />}
           {activeTab === "analytics" && <AnalyticsView />}
-          {!(["overview", "orders", "kitchen", "menu", "analytics"] as AdminTab[]).includes(activeTab) && <AdminModuleWorkspace tab={activeTab} />}
+          {!(["overview", "orders", "notifications", "kitchen", "menu", "analytics"] as AdminTab[]).includes(activeTab) && <AdminModuleWorkspace tab={activeTab} />}
         </div>
       </main>
 

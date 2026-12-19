@@ -174,41 +174,41 @@ export default function OrdersPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div className="mx-auto w-full max-w-6xl min-w-0 space-y-4 px-3 py-4 sm:space-y-6 sm:px-6 sm:py-6 lg:px-8">
       <div className="space-y-1">
-        <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#2B1D14]">
+        <h1 className="font-serif text-xl font-bold leading-tight text-[#2B1D14] sm:text-3xl">
           Live Kitchen Tracking &amp; History
         </h1>
-        <p className="text-xs sm:text-sm text-[#7A5E38]">
+        <p className="text-sm leading-6 text-[#7A5E38]">
           Follow live kitchen updates from Cake Roven. Rider GPS appears after the assigned delivery partner starts the delivery.
         </p>
       </div>
 
       {visibleOrders.length === 0 ? (
-        <div className="bg-white rounded-3xl p-12 text-center border border-[#E8DCB8] shadow-subtle space-y-4">
-          <div className="w-20 h-20 rounded-full bg-[#F5EFE6] border-2 border-dashed border-[#D4C29A] flex items-center justify-center text-[#9A7B4F] mx-auto">
-            <Clock className="w-9 h-9" />
+        <div className="space-y-4 rounded-2xl border border-[#E8DCB8] bg-white p-5 text-center shadow-subtle sm:rounded-3xl sm:p-12">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-dashed border-[#D4C29A] bg-[#F5EFE6] text-[#9A7B4F] sm:h-20 sm:w-20">
+            <Clock className="h-8 w-8 sm:h-9 sm:w-9" />
           </div>
           <div className="space-y-1">
             <h3 className="font-serif text-xl font-bold text-[#2B1D14]">
               No Orders Placed Yet
             </h3>
-            <p className="text-xs text-[#7A5E38] max-w-sm mx-auto">
+            <p className="mx-auto max-w-sm text-sm leading-6 text-[#7A5E38]">
               Place your first order to experience our four-step live order tracker.
             </p>
           </div>
           <Link
             href="/menu"
-            className="inline-flex items-center gap-2 bg-[#DD6B20] hover:bg-[#C05621] text-white px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold shadow-caramel transition-all active:scale-95"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#DD6B20] px-6 py-3 text-sm font-bold text-white shadow-caramel transition-colors hover:bg-[#C05621]"
           >
             <span>Browse Food Menu</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12">
           {/* Active Order Live Tracker */}
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             {activeOrder ? (
               <OrderTracker
                 order={activeOrder}
@@ -227,15 +227,15 @@ export default function OrdersPage() {
           </div>
 
           {/* Order History Column */}
-          <div className="lg:col-span-5 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="min-w-0 space-y-3 lg:col-span-5">
+            <div className="flex flex-wrap items-end justify-between gap-1.5">
               <h3 className="font-serif text-lg font-bold text-[#2B1D14]">
                 Order History ({visibleOrders.length})
               </h3>
-              <span className="text-[11px] text-[#9A7B4F]">Click to view details</span>
+              <span className="text-xs text-[#9A7B4F]">Tap an order to track it</span>
             </div>
 
-            <div className="space-y-2.5 max-h-[750px] overflow-y-auto pr-1">
+            <div className="space-y-2.5 lg:max-h-[750px] lg:overflow-y-auto lg:pr-1">
               {visibleOrders.map((ord) => (
                 <OrderHistoryCard
                   key={ord.id}

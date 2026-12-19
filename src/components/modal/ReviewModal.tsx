@@ -99,10 +99,10 @@ export function ReviewModal({ order, onClose, onSubmitted }: ReviewModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-2 backdrop-blur-sm animate-in fade-in duration-200 sm:items-center sm:p-4">
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div className="relative z-10 bg-[#FAF7F2] w-full max-w-md rounded-3xl p-6 shadow-floating border border-[#E8DCB8] space-y-5">
+      <div className="relative z-10 max-h-[calc(100dvh-1rem)] w-full max-w-md space-y-5 overflow-y-auto rounded-2xl border border-[#E8DCB8] bg-[#FAF7F2] p-4 shadow-floating sm:rounded-3xl sm:p-6">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="font-serif text-lg font-bold text-[#2B1D14]">
@@ -116,7 +116,7 @@ export function ReviewModal({ order, onClose, onSubmitted }: ReviewModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close review modal"
-            className="w-8 h-8 rounded-full bg-white text-[#2B1D14] flex items-center justify-center shadow-xs"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-[#2B1D14] shadow-xs"
           >
             <X className="w-4 h-4" />
           </button>
@@ -137,17 +137,17 @@ export function ReviewModal({ order, onClose, onSubmitted }: ReviewModalProps) {
         ) : (
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
             {/* Star Rating */}
-            <div className="flex items-center justify-center gap-2 py-2">
+            <div className="flex items-center justify-center gap-1 py-2 sm:gap-2">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
                   type="button"
                   key={star}
                   aria-label={`Rate ${star} out of 5 stars`}
                   onClick={() => setRating(star)}
-                  className="p-1 hover:scale-125 transition-transform"
+                  className="grid h-11 w-11 place-items-center rounded-lg transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DD6B20]"
                 >
                   <Star
-                    className={`w-8 h-8 ${
+                    className={`h-7 w-7 sm:h-8 sm:w-8 ${
                       star <= rating
                         ? "text-amber-400 fill-amber-400"
                         : "text-stone-300"
@@ -170,7 +170,7 @@ export function ReviewModal({ order, onClose, onSubmitted }: ReviewModalProps) {
                       type="button"
                       key={tag}
                       onClick={() => toggleTag(tag)}
-                      className={`text-xs px-3 py-1.5 rounded-xl border transition-all ${
+                      className={`inline-flex min-h-11 items-center rounded-xl border px-3 py-2 text-sm transition-all ${
                         isSelected
                           ? "bg-[#DD6B20] text-white border-[#DD6B20] font-bold"
                           : "bg-white text-[#5C4326] border-[#E8DCB8] hover:border-[#B89B6C]"
