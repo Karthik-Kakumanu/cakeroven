@@ -1358,6 +1358,18 @@ export function OrderAlertSettings() {
           </strong>
         </div>
       </div>
+      {notificationPermission === "denied" && (
+        <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs leading-5 text-amber-950">
+          <p className="font-bold">Notifications are blocked for this site by your browser.</p>
+          <p className="mt-1">To allow them on Android:</p>
+          <ol className="mt-1 list-decimal space-y-0.5 pl-5">
+            <li>Tap the site controls icon beside the address, then choose Permissions → Notifications → Allow.</li>
+            <li>If that option is missing, open ⋮ → Settings → Site settings → Notifications → cakeroven.com → Allow.</li>
+            <li>Return here, reload the page, then tap Enable Loud Alarm &amp; Push.</li>
+          </ol>
+          <p className="mt-1">If you installed Cake Roven as an app, also allow notifications in Android Settings → Apps → Cake Roven → Notifications.</p>
+        </div>
+      )}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button
