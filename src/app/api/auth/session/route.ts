@@ -8,11 +8,13 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const session = await readCustomerSession();
-  if (!session) return NextResponse.json({ authenticated: false }, { status: 401 });
+  // Anonymous browsing is normal. Return a successful empty session so the
+  // global hydrator does not create a noisy console error on every public page.
+  if (!session) return NextResponse.json({ authenticated: false }, { headers: { "Cache-Control": "no-store" } });
   try {
     const [rows] = await getDbPool().query("SELECT id, name, phone, email, dob, crm_member_code, loyalty_stamps, loyalty_rewards, loyalty_last_synced_at FROM customers WHERE id = ? LIMIT 1", [session.customerId]);
     const customer = (rows as Array<Record<string, unknown>>)[0];
-    if (!customer) { await clearCustomerSession(); return NextResponse.json({ authenticated: false }, { status: 401 }); }
+    if (!customer) { await clearCustomerSession(); return NextResponse.json({ authenticated: false }, { headers: { "Cache-Control": "no-store" } }); }
     const [addressRows] = await getDbPool().query(
       "SELECT id, tag, flat, street, landmark, city, pincode, latitude, longitude, accuracy_meters AS accuracyMeters, location_source AS locationSource, is_default AS isDefault FROM customer_addresses WHERE customer_id = ? ORDER BY is_default DESC, updated_at DESC",
       [session.customerId],
@@ -48,7 +50,7 @@ export async function GET() {
       try {
         const [rows] = await getDbPool().query("SELECT id, name, phone, email, dob FROM customers WHERE id = ? LIMIT 1", [session.customerId]);
         const customer = (rows as Array<Record<string, unknown>>)[0];
-        if (!customer) return NextResponse.json({ authenticated: false }, { status: 401 });
+        if (!customer) return NextResponse.json({ authenticated: false }, { headers: { "Cache-Control": "no-store" } });
         return NextResponse.json({ authenticated: true, customer, card: null, addresses: [], favoriteItemIds: [], crm: { source: "unavailable", lastSyncedAt: null } }, { headers: { "Cache-Control": "no-store" } });
       } catch (fallbackError) { console.error("Customer session fallback failed", fallbackError); }
     }

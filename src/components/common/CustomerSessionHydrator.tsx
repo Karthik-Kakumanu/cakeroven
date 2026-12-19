@@ -16,7 +16,11 @@ export function CustomerSessionHydrator() {
     const controller = new AbortController();
     void fetch("/api/auth/session", { cache: "no-store", signal: controller.signal }).then(async (response) => {
       if (!response.ok) { signOut(); return; }
-      const body = await response.json() as { customer?: { name?: string; phone?: string; email?: string; dob?: string }; card?: { dob?: string } | null; addresses?: import("@/types/cafe").SavedAddress[]; favoriteItemIds?: string[] };
+      const body = await response.json() as { authenticated?: boolean; customer?: { name?: string; phone?: string; email?: string; dob?: string }; card?: { dob?: string } | null; addresses?: import("@/types/cafe").SavedAddress[]; favoriteItemIds?: string[] };
+      if (body.authenticated === false) {
+        if (useUserStore.getState().isAuthenticated) signOut();
+        return;
+      }
       if (!body.customer) return;
       replaceOrders([]);
       const dob = String(body.customer.dob || body.card?.dob || "");

@@ -549,7 +549,9 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
       }).catch(() => undefined);
     }
 
-    if ("vibrate" in navigator && vibrateTimerRef.current === null) {
+    // Chrome blocks vibration until the frame has had a user activation. The
+    // alarm audio/push path must still work, so vibration is optional.
+    if ("vibrate" in navigator && navigator.userActivation?.hasBeenActive && vibrateTimerRef.current === null) {
       navigator.vibrate([500, 150, 500, 150, 800]);
       vibrateTimerRef.current = window.setInterval(() => {
         navigator.vibrate([500, 150, 500, 150, 800]);
@@ -567,7 +569,7 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
       window.clearInterval(vibrateTimerRef.current);
       vibrateTimerRef.current = null;
     }
-    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+    if (typeof navigator !== "undefined" && "vibrate" in navigator && navigator.userActivation?.hasBeenActive) {
       navigator.vibrate(0);
     }
     if (wakeLockRef.current) {
