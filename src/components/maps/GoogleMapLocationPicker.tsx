@@ -510,8 +510,7 @@ export function GoogleMapLocationPicker({
     return () => window.clearInterval(timer);
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = () => {
     if (!hasCustomerPin) {
       setStatusMessage("Set the customer pin with Current GPS, address search, or the interactive map before saving.");
       return;
@@ -564,6 +563,7 @@ export function GoogleMapLocationPicker({
       {/* Top Header */}
       <div className="p-3.5 sm:p-4 bg-white border-b border-[#E8DCB8] flex items-center justify-between gap-2 shrink-0">
         <button
+          type="button"
           onClick={onCancel}
           className="p-1.5 rounded-xl text-[#7A5E38] hover:bg-[#FAF7F2] transition-colors"
           title="Back to saved addresses"
@@ -588,6 +588,7 @@ export function GoogleMapLocationPicker({
           </p>
         </div>
         <button
+          type="button"
           onClick={handleDetectGPS}
           disabled={isLocating}
           className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEEBC8] hover:bg-[#FBD38D] text-[#DD6B20] text-xs font-bold transition-all active:scale-95 shrink-0"
@@ -624,6 +625,7 @@ export function GoogleMapLocationPicker({
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => {
                 setSearchQuery("");
                 setIsSearching(false);
@@ -782,11 +784,7 @@ export function GoogleMapLocationPicker({
           </div>
         )}
 
-      <form
-        id="delivery-address-form"
-        onSubmit={handleSubmit}
-        className="p-3 sm:p-4 space-y-3"
-      >
+      <div className="p-3 sm:p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h4 className="text-xs font-serif font-bold text-[#2B1D14]">
@@ -880,7 +878,7 @@ export function GoogleMapLocationPicker({
           />
         </div>
 
-      </form>
+      </div>
       </div>
       <div className="flex items-center gap-2 border-t border-[#E8DCB8] bg-white p-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] shrink-0">
         <button
@@ -891,8 +889,8 @@ export function GoogleMapLocationPicker({
           Cancel
         </button>
         <button
-          type="submit"
-          form="delivery-address-form"
+          type="button"
+          onClick={handleSubmit}
           disabled={!canSaveAddress}
           className={`flex-1 py-2.5 rounded-xl text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-warm transition-all ${
             canSaveAddress

@@ -214,18 +214,30 @@ export const useUserStore = create<UserState>()(
         set({ supportChat: INITIAL_SUPPORT_MESSAGES });
       },
 
-      hydrateAccount: (data) => set({
-        isAuthenticated: true,
-        profile: { ...get().profile, name: data.name, phone: data.phone, email: data.email || "", dob: data.dob || "" },
-        savedAddresses: data.addresses || [],
-        selectedAddressId: (data.addresses || []).find((address) => address.isDefault)?.id || data.addresses?.[0]?.id || "",
-        favoriteItemIds: data.favoriteItemIds || [],
-      }),
+      hydrateAccount: (data) => {
+        const localAddresses = get().savedAddresses;
+        const serverAddresses = Array.isArray(data.addresses) ? data.addresses : [];
+        const addresses = serverAddresses.length ? serverAddresses : localAddresses;
+        set({
+          isAuthenticated: true,
+          profile: { ...get().profile, name: data.name, phone: data.phone, email: data.email || "", dob: data.dob || "" },
+          savedAddresses: addresses,
+          selectedAddressId: addresses.find((address) => address.isDefault)?.id || addresses[0]?.id || "",
+          favoriteItemIds: data.favoriteItemIds || [],
+        });
+      },
     }),
     {
       name: "cakeroven-user-storage",
       version: 7,
-      partialize: (state) => ({ isPureVegOnly: state.isPureVegOnly }),
+      partialize: (state) => ({
+        isAuthenticated: state.isAuthenticated,
+        profile: state.profile,
+        savedAddresses: state.savedAddresses,
+        selectedAddressId: state.selectedAddressId,
+        favoriteItemIds: state.favoriteItemIds,
+        isPureVegOnly: state.isPureVegOnly,
+      }),
       migrate: (persisted) => {
         return persisted as UserState;
       },

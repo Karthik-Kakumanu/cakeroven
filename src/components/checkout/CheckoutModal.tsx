@@ -17,6 +17,7 @@ import {
 } from "@/components/maps/GoogleMapLocationPicker";
 import { isWithinDeliveryRadius } from "@/lib/delivery-coverage";
 import { useDemoSettingsStore } from "@/store/demo-settings-store";
+import { AddressSelectorModal } from "@/components/modal/AddressSelectorModal";
 import {
   X,
   Bike,
@@ -68,6 +69,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
   const [otpExpiresAt, setOtpExpiresAt] = useState(0);
   const [remainingOtpSeconds, setRemainingOtpSeconds] = useState(0);
   const [phoneVerified, setPhoneVerified] = useState(Boolean(isAuthenticated && profile.phone));
+  const [showAddressPicker, setShowAddressPicker] = useState(false);
   const [otpError, setOtpError] = useState("");
   // Kept as compatibility aliases for the existing markup while the live OTP UI below is used.
   const demoOtp = "";
@@ -91,6 +93,15 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
     if (!isAuthenticated || !profile.phone) return;
     setName(profile.name); setPhone(profile.phone.replace(/\D/g, "").slice(-10)); setPhoneVerified(true);
   }, [isAuthenticated, profile.name, profile.phone]);
+
+  useEffect(() => {
+    if (!activeAddr) return;
+    setFlat(activeAddr.flat || "");
+    setStreet(activeAddr.street || "");
+    setLandmark(activeAddr.landmark || "");
+    setCity(activeAddr.city || "Guntur");
+    setPincode(activeAddr.pincode || "522006");
+  }, [activeAddr]);
 
   const subtotal = getSubtotal();
   const deliveryFee = getDeliveryFee();
@@ -379,7 +390,10 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
               )}
 
               {/* Saved Address Quick Selectors */}
-              <div className="flex gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => setShowAddressPicker(true)} className="min-h-11 rounded-xl border border-[#D54F62] bg-[#FFF3F5] px-3 text-[11px] font-bold text-[#9f4755]">
+                  {savedAddresses.length ? "Choose saved pin" : "Add delivery pin"}
+                </button>
                 {savedAddresses.map((addr) => {
                   const isSelected = selectedAddressId === addr.id;
                   return (
@@ -631,6 +645,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
           </button>
         </div>
       </div>
+      {showAddressPicker && <AddressSelectorModal onClose={() => setShowAddressPicker(false)} />}
     </div>
   );
 }
