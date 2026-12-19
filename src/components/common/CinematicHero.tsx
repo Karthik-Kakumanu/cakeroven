@@ -25,7 +25,7 @@ export function CinematicHero() {
             <Link
               href="/menu"
               prefetch={true}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#D54F62] px-5 text-sm font-semibold text-white shadow-[0_10px_22px_-12px_rgba(213,79,98,.75)] transition hover:-translate-y-0.5 hover:bg-[#bf4054] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] focus-visible:ring-offset-2 active:scale-[.98] sm:px-6"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#A33F4D] px-5 text-sm font-semibold text-white shadow-[0_10px_22px_-12px_rgba(163,63,77,.75)] transition hover:-translate-y-0.5 hover:bg-[#8d3442] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A33F4D] focus-visible:ring-offset-2 active:scale-[.98] sm:px-6"
             >
               <span>Order Food</span>
               <span aria-hidden="true">→</span>
@@ -49,6 +49,7 @@ export function CinematicHero() {
             alt="Cake Roven handcrafted celebration cakes and café favourites"
             fill
             priority
+            fetchPriority="high"
             quality={78}
             decoding="async"
             sizes="(min-width: 1024px) 52vw, (max-width: 639px) 360px, 92vw"

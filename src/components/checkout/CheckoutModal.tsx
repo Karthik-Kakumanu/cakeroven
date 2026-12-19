@@ -59,7 +59,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
   const activeAddr =
     savedAddresses.find((a) => a.id === selectedAddressId) || savedAddresses[0];
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("upi");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [orderNotes, setOrderNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [otpRequested, setOtpRequested] = useState(false);
@@ -472,11 +472,11 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
 
             <div className="space-y-2">
               <label
-                onClick={() => setPaymentMethod("upi")}
+                aria-disabled="true"
                 className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
                   paymentMethod === "upi"
                     ? "border-[#D54F62] bg-[#FEEBC8]/30 shadow-xs"
-                    : "border-[#E8DCB8] bg-[#FAF7F2]/50 hover:border-[#B89B6C]"
+                  : "border-[#E8DCB8] bg-[#FAF7F2]/50"
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -488,7 +488,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
                       Instant UPI (Google Pay / PhonePe / Paytm)
                     </span>
                     <span className="text-[10px] text-[#7A5E38]">
-                      Fastest checkout via simulated UPI intent
+                      Online UPI is temporarily unavailable
                     </span>
                   </div>
                 </div>
@@ -508,11 +508,11 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
               
 
               <label
-                onClick={() => setPaymentMethod("card")}
+                aria-disabled="true"
                 className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
                   paymentMethod === "card"
                     ? "border-[#D54F62] bg-[#FEEBC8]/30 shadow-xs"
-                    : "border-[#E8DCB8] bg-[#FAF7F2]/50 hover:border-[#B89B6C]"
+                  : "border-[#E8DCB8] bg-[#FAF7F2]/50"
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -524,7 +524,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
                       Credit / Debit Card (Visa, Mastercard, RuPay)
                     </span>
                     <span className="text-[10px] text-[#7A5E38]">
-                      Simulated card authorization
+                      Online card payment is temporarily unavailable
                     </span>
                   </div>
                 </div>
@@ -567,7 +567,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
 
           {/* Delivery Note */}
           <p className="rounded-xl border border-[#f2c5cc] bg-[#FFF3F5] px-3 py-2 text-[11px] font-semibold text-[#783C2D]">
-            {paymentMethod === "cod" ? "COD order: please keep the exact amount ready for delivery." : "Online payment will be connected with Razorpay in the next release."}
+            Cash on Delivery is currently the only available payment method. Please keep the exact amount ready for delivery.
           </p>
           <div className="space-y-1">
             <label className="text-[11px] font-semibold text-[#7A5E38] block">
@@ -590,7 +590,16 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
             <span className="font-serif text-xl font-bold text-[#2B1D14]">
               {formatINR(total)}
             </span>
-            <span className="block max-w-[210px] text-[9px] leading-4 text-[#806c63]">GST 5%: CGST 2.5% + SGST 2.5%.</span>
+            <details className="mt-1 max-w-[230px] text-[10px] leading-4 text-[#806c63]">
+              <summary className="cursor-pointer font-semibold text-[#783C2D]">View price breakdown</summary>
+              <div className="mt-1 space-y-0.5" aria-label="Order price breakdown">
+                <div className="flex justify-between gap-3"><span>Items</span><span>{formatINR(subtotal)}</span></div>
+                <div className="flex justify-between gap-3"><span>Delivery</span><span>{formatINR(deliveryFee)}</span></div>
+                {packagingFee > 0 && <div className="flex justify-between gap-3"><span>Packaging</span><span>{formatINR(packagingFee)}</span></div>}
+                {discount > 0 && <div className="flex justify-between gap-3 text-emerald-700"><span>Discount</span><span>-{formatINR(discount)}</span></div>}
+                <div className="flex justify-between gap-3"><span>GST (5%)</span><span>{formatINR(tax)}</span></div>
+              </div>
+            </details>
           </div>
 
           <button

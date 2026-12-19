@@ -30,7 +30,7 @@ export function HomePopularDishes({
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8" aria-labelledby="home-popular-title">
       <div className="mb-4 flex items-end justify-between gap-4 sm:mb-5">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#b66b73]">A few kitchen favourites</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#8f4d59]">A few kitchen favourites</p>
           <h2 id="home-popular-title" className="mt-1 font-serif text-2xl font-semibold text-[#783C2D] sm:text-4xl">Popular Dishes</h2>
           <p className="mt-1.5 text-sm text-[#806e66]">From the Cake Roven menu.</p>
         </div>

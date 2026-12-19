@@ -256,7 +256,7 @@ function FoodCardComponent({
               <button
                 onClick={handleAddClick}
                 aria-label={`Add ${item.name} to cart`}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl py-1.5 font-extrabold text-xs uppercase tracking-wider transition-colors active:scale-[.98] ${menuExperience ? "w-full justify-center border border-[#D54F62] bg-white px-3 text-[#D54F62] hover:bg-[#fff4f5] sm:w-auto sm:px-6" : "bg-white px-5 text-[#DD6B20] shadow-warm border border-[#E8DCB8] hover:bg-[#DD6B20] hover:border-[#DD6B20] hover:text-white sm:px-6"}`}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl py-1.5 font-extrabold text-xs uppercase tracking-wider transition-colors active:scale-[.98] ${menuExperience ? "w-full justify-center border border-[#A33F4D] bg-white px-3 text-[#8d3442] hover:bg-[#fff4f5] sm:w-auto sm:px-6" : "bg-white px-5 text-[#DD6B20] shadow-warm border border-[#E8DCB8] hover:bg-[#DD6B20] hover:border-[#DD6B20] hover:text-white sm:px-6"}`}
               >
                 {justAdded ? <><Check className="h-3.5 w-3.5" /><span>Added</span></> : <><span>Add</span><Plus className="h-3.5 w-3.5" /></>}
               </button>
@@ -383,7 +383,7 @@ function FoodCardComponent({
               {storeOpen ? "Unavailable" : "Ordering Paused"}
             </button>
           ) : totalQuantity > 0 ? (
-                <div className={`flex w-full items-center overflow-hidden rounded-xl ${menuExperience ? "bg-[#D54F62] text-white sm:w-auto" : "bg-[#D54F62] text-white shadow-sm sm:w-auto"}`}>
+                <div className={`flex w-full items-center overflow-hidden rounded-xl ${menuExperience ? "bg-[#A33F4D] text-white sm:w-auto" : "bg-[#A33F4D] text-white shadow-sm sm:w-auto"}`}>
               <button
                 onClick={handleDecrement}
                 className={`min-h-11 min-w-10 flex items-center justify-center hover:bg-[#bf4054] active:scale-95 transition-all ${menuExperience ? "flex-1 sm:flex-initial" : ""}`}
@@ -404,7 +404,7 @@ function FoodCardComponent({
             <button
               onClick={handleAddClick}
               aria-label={`Add ${item.name} to cart`}
-                className={`inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl py-1.5 text-xs font-extrabold tracking-wider uppercase transition-colors active:scale-[.98] ${menuExperience ? "bg-[#D54F62] px-3 text-white hover:bg-[#bf4054] sm:w-auto sm:px-6" : "border border-[#D54F62] bg-[#D54F62] px-5 text-white shadow-[0_8px_18px_-12px_rgba(213,79,98,.75)] hover:border-[#bf4054] hover:bg-[#bf4054] sm:w-auto sm:px-6"}`}
+                className={`inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl py-1.5 text-xs font-extrabold tracking-wider uppercase transition-colors active:scale-[.98] ${menuExperience ? "bg-[#A33F4D] px-3 text-white hover:bg-[#8d3442] sm:w-auto sm:px-6" : "border border-[#A33F4D] bg-[#A33F4D] px-5 text-white shadow-[0_8px_18px_-12px_rgba(163,63,77,.75)] hover:border-[#8d3442] hover:bg-[#8d3442] sm:w-auto sm:px-6"}`}
             >
               {justAdded ? <><Check className="h-3.5 w-3.5" /><span>Added</span></> : <><span>Add</span><Plus className="h-3.5 w-3.5" /></>}
             </button>

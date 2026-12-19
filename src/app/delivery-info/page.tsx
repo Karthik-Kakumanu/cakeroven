@@ -11,6 +11,9 @@ import {
   Truck,
 } from "lucide-react";
 import { STORE_CONFIG, STORE_DIRECTIONS_URL } from "@/store/store-config";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({ title: "Food & Cake Delivery in Guntur | Cake Roven", description: "Check Cake Roven's delivery radius, hours and pricing for cakes, cafe food and restaurant orders across Guntur.", path: "/delivery-info", keywords: ["food delivery in Guntur", "cake delivery Guntur", "restaurant delivery Guntur", "Cake Roven delivery"] });
 
 const policyRows = [
   {

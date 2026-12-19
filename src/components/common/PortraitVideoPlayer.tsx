@@ -148,7 +148,7 @@ export function PortraitVideoPlayer({
         <div className="relative aspect-[9/16] w-full bg-[#1B100E]">
           <video
             ref={inlineRef}
-            src={src}
+            src={inView ? src : undefined}
             aria-label={ariaLabel}
             muted
             autoPlay={autoPlayInView && firstViewAutoplay && inView && !reducedMotion && !fullViewOpen}
@@ -169,8 +169,8 @@ export function PortraitVideoPlayer({
             }}
             className="h-full w-full object-cover"
           >
-            <source src={src} type="video/mp4" />
-            {fallbackSrc ? <source src={fallbackSrc} type="video/webm" /> : null}
+            {inView && <source src={src} type="video/mp4" />}
+            {inView && fallbackSrc ? <source src={fallbackSrc} type="video/webm" /> : null}
             <track kind="captions" />
           </video>
 

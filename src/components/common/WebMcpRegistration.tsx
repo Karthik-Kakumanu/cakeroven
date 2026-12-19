@@ -46,5 +46,5 @@ export function WebMcpRegistration() {
       window.clearTimeout(stopRetry);
     };
   }, []);
-  return <form toolname="find_cake_roven_menu_items" tooldescription="Find food and cake items available from Cake Roven in Guntur." className="sr-only" aria-label="Find Cake Roven menu items"><input name="query" type="search" /></form>;
+  return <form toolname="find_cake_roven_menu_items" tooldescription="Find food and cake items available from Cake Roven in Guntur." className="sr-only" aria-label="Find Cake Roven menu items"><label htmlFor="webmcp-menu-search">Search the Cake Roven menu</label><input id="webmcp-menu-search" name="query" type="search" /></form>;
 }

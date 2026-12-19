@@ -39,7 +39,7 @@ export function HomepagePromoStrip() {
       </div>)}
       <div className="flex min-w-[min(245px,82vw)] snap-start items-center gap-3 px-4 py-3 sm:min-w-0 sm:px-5 sm:py-4"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#f5f5df] text-[#7b7047]"><Bike className="h-4 w-4" /></span><div><p className="text-xs font-semibold leading-4 text-[#783C2D]">FREE DELIVERY</p><p className="mt-0.5 text-[9px] leading-4 text-[#806e66]">₹{STORE_CONFIG.freeDeliveryThreshold}+ before discounts · no coupon</p></div></div>
     </div>
-    <div className="flex items-center justify-between gap-3 px-4 py-1.5 text-[9px] text-[#806e66] sm:px-5"><span>One discount coupon per order.</span><span>₹{STORE_CONFIG.standardDeliveryCharge} delivery below ₹{STORE_CONFIG.freeDeliveryThreshold}.</span></div>
+    <div className="flex items-center justify-between gap-3 px-4 py-1.5 text-[9px] text-[#604c45] sm:px-5"><span>One discount coupon per order.</span><span>₹{STORE_CONFIG.standardDeliveryCharge} delivery below ₹{STORE_CONFIG.freeDeliveryThreshold}.</span></div>
     <p className="sr-only" aria-live="polite">{copied ? `${copied} copied to clipboard` : ""}</p>
   </section>;
 }

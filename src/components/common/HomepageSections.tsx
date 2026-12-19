@@ -29,7 +29,7 @@ const MotionSection = ({ children, className = "", id, labelledBy }: { children:
 export function HomepageCategoryNavigation() {
   return <MotionSection className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8" labelledBy="home-category-title">
     <div className="mb-4 flex items-end justify-between gap-4 sm:mb-5">
-      <div><p className="homepage-editorial-label text-[10px] font-semibold uppercase tracking-[.2em] text-[#b66b73]">From the kitchen</p><h2 id="home-category-title" className="mt-1 font-serif text-2xl font-semibold text-[#783C2D] sm:text-3xl">Find a favourite</h2></div>
+      <div><p className="homepage-editorial-label text-[10px] font-semibold uppercase tracking-[.2em] text-[#8f4d59]">From the kitchen</p><h2 id="home-category-title" className="mt-1 font-serif text-2xl font-semibold text-[#783C2D] sm:text-3xl">Find a favourite</h2></div>
       <Link href="/menu" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#783C2D] transition hover:bg-[#FFF3F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62]">Full menu <ArrowRight className="h-4 w-4" /></Link>
     </div>
     <nav aria-label="Popular food categories" className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-2 sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible lg:grid-cols-8">
@@ -38,7 +38,7 @@ export function HomepageCategoryNavigation() {
         <span className="mt-2 block min-h-8 text-center text-[11px] font-medium leading-4 text-[#56382f] sm:min-h-9 sm:text-xs">{category.title}</span>
       </Link>)}
     </nav>
-    <p className="mt-1 text-center text-[10px] tracking-wide text-[#9a8179] sm:hidden">Swipe to browse categories</p>
+    <p className="mt-1 text-center text-[10px] tracking-wide text-[#705b54] sm:hidden">Swipe to browse categories</p>
   </MotionSection>;
 }
 

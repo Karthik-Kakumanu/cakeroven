@@ -66,6 +66,19 @@ export default function HomePage() {
       <SweetClubPreview />
       <ReviewWall />
       {/* No genuine customer testimonial videos are present yet; stock demo clips are not shown as customer stories. */}
+      <section aria-labelledby="guntur-search-intent" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="rounded-[2rem] border border-[#EEDFD7] bg-[#FFF9F4] p-6 sm:p-8">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D54F62]">Guntur favourites</p>
+          <h2 id="guntur-search-intent" className="mt-2 max-w-3xl font-serif text-2xl font-semibold text-[#4A2B26] sm:text-3xl">A bakery, cafe and restaurant for Guntur celebrations</h2>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#6E544C]">Looking for a bakery in Guntur, a cafe near Brindavan Gardens, a restaurant for family food, or a custom cake for a birthday? Explore our popular menu and celebration spaces, then order online or message our team.</p>
+          <nav aria-label="Guntur food and celebration pages" className="mt-5 flex flex-wrap gap-2.5 text-xs font-semibold">
+            <Link href="/cakes" className="min-h-11 rounded-full border border-[#E5C8C0] bg-white px-4 py-3 text-[#783C2D] hover:border-[#D54F62]">Custom cakes in Guntur</Link>
+            <Link href="/menu" className="min-h-11 rounded-full border border-[#E5C8C0] bg-white px-4 py-3 text-[#783C2D] hover:border-[#D54F62]">Popular cafe food</Link>
+            <Link href="/party-hall" className="min-h-11 rounded-full border border-[#E5C8C0] bg-white px-4 py-3 text-[#783C2D] hover:border-[#D54F62]">Party hall in Guntur</Link>
+            <Link href="/explore-cafe" className="min-h-11 rounded-full border border-[#E5C8C0] bg-white px-4 py-3 text-[#783C2D] hover:border-[#D54F62]">Explore the cafe</Link>
+          </nav>
+        </div>
+      </section>
       <HomepageCafeLocation />
       <nav aria-label="About, contact and legal information" className="mx-auto flex max-w-7xl flex-wrap gap-x-5 gap-y-2 px-4 pb-8 text-xs text-[#783C2D] sm:px-6 lg:px-8">
         <Link href="/about" className="underline-offset-2 hover:underline">About Cake Roven</Link>
