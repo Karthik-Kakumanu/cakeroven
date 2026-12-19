@@ -675,8 +675,11 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
         return;
       }
 
+      // Always ensure the worker exists before asking PushManager for a
+      // subscription. This also recovers from users who previously cleared
+      // site data or from a worker that was unregistered during an update.
       let registration = await navigator.serviceWorker.getRegistration("/");
-      if (!registration && process.env.NODE_ENV === "production") {
+      if (!registration) {
         registration = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
       }
       if (!registration) {

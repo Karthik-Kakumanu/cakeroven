@@ -1,4 +1,4 @@
-const CACHE_NAME = "cakeroven-public-v7";
+const CACHE_NAME = "cakeroven-public-v8";
 const APP_SHELL = ["/", "/offline", "/manifest.json", "/icons/icon.svg", "/audio/admin-order-alarm.wav"];
 const PUBLIC_PAGES = new Set(["/", "/menu", "/cakes", "/explore-cafe", "/our-story", "/party-hall", "/rewards", "/reviews"]);
 
@@ -97,6 +97,9 @@ self.addEventListener("push", (event) => {
       data: {
         url: payload.url || (payload.orderId ? `/admin?tab=orders&orderId=${encodeURIComponent(payload.orderId)}` : "/admin?tab=orders"),
         orderId: payload.orderId || null,
+        // Browsers decide whether a system notification makes sound. Keep the
+        // alert explicitly non-silent and expose the intent for diagnostics.
+        soundRequested: true,
       },
     });
   })());

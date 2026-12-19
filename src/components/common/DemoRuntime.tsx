@@ -59,15 +59,10 @@ export function DemoRuntime() {
       );
       return;
     }
-    const registerWorker = () => {
-      void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
-    };
-    if (typeof window.requestIdleCallback === "function") {
-      const idleId = window.requestIdleCallback(registerWorker, { timeout: 3000 });
-      return () => window.cancelIdleCallback(idleId);
-    }
-    const timer = globalThis.setTimeout(registerWorker, 1200);
-    return () => globalThis.clearTimeout(timer);
+    // Push delivery must not wait for an idle callback. If the admin closes the
+    // page before the callback runs, there is no worker available to receive a
+    // background order push.
+    void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
   }, []);
 
   return hasAdminToken ? <AdminGlobalOrderWatcher /> : null;
