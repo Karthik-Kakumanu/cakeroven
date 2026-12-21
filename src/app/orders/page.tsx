@@ -174,8 +174,8 @@ export default function OrdersPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl min-w-0 space-y-4 px-3 py-4 sm:space-y-6 sm:px-6 sm:py-6 lg:px-8">
-      <div className="space-y-1">
+    <div className="mx-auto w-full max-w-6xl min-w-0 space-y-4 px-3 py-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:space-y-6 sm:px-6 sm:py-6 sm:pb-8 lg:px-8">
+      <div className="min-w-0 space-y-1">
         <h1 className="font-serif text-xl font-bold leading-tight text-[#2B1D14] sm:text-3xl">
           Live Kitchen Tracking &amp; History
         </h1>
@@ -208,7 +208,7 @@ export default function OrdersPage() {
       ) : (
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12">
           {/* Active Order Live Tracker */}
-          <div className="min-w-0 lg:col-span-7">
+          <div className="order-2 min-w-0 lg:order-1 lg:col-span-7">
             {activeOrder ? (
               <OrderTracker
                 order={activeOrder}
@@ -227,12 +227,12 @@ export default function OrdersPage() {
           </div>
 
           {/* Order History Column */}
-          <div className="min-w-0 space-y-3 lg:col-span-5">
+          <div className="order-1 min-w-0 space-y-3 lg:order-2 lg:col-span-5">
             <div className="flex flex-wrap items-end justify-between gap-1.5">
               <h3 className="font-serif text-lg font-bold text-[#2B1D14]">
                 Order History ({visibleOrders.length})
               </h3>
-              <span className="text-xs text-[#9A7B4F]">Tap an order to track it</span>
+              <span className="text-xs text-[#9A7B4F]">Tap an order for full tracking</span>
             </div>
 
             <div className="space-y-2.5 lg:max-h-[750px] lg:overflow-y-auto lg:pr-1">

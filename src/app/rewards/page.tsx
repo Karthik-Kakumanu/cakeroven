@@ -15,7 +15,7 @@ import {
   UserCheck,
 } from "lucide-react";
 
-const rewardsUrl = process.env.NEXT_PUBLIC_CRM_REWARDS_URL || "https://cakeroven-crm.onrender.com";
+const rewardsUrl = "/profile";
 
 const faq = [
   {

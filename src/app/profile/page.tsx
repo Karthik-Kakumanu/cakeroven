@@ -173,8 +173,6 @@ export default function ProfilePage() {
       setOrderHistoryLoading(false);
       return;
     }
-    if (activeTab !== "orders") return;
-
     const controller = new AbortController();
     const loadOrders = async () => {
       setOrderHistoryLoading(true);
@@ -198,7 +196,7 @@ export default function ProfilePage() {
 
     void loadOrders();
     return () => controller.abort();
-  }, [activeTab, isAuthenticated]);
+  }, [isAuthenticated]);
 
   // Filter favorite menu items
   const favoriteItems = menuItems.filter((item) =>
@@ -251,8 +249,8 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-        {[{ label: "Addresses", value: savedAddresses.length, icon: MapPin }, { label: "Stamps", value: loyaltyCard?.currentStamps ?? 0, icon: Gift }, { label: "Rewards", value: loyaltyCard?.totalRewards ?? 0, icon: Star }, { label: "Liked dishes", value: favoriteItems.length, icon: Heart }].map((stat) => { const Icon = stat.icon; return <div key={stat.label} className="rounded-2xl border border-[#eadfce] bg-white p-3 shadow-[0_6px_18px_rgba(85,54,35,.05)] sm:p-4"><Icon className="h-4 w-4 text-[#c96a2b]" /><p className="mt-2 text-lg font-bold text-[#2B1D14]">{stat.value}</p><p className="text-[9px] font-semibold leading-3 text-[#8b7367] sm:text-[10px]">{stat.label}</p></div>; })}
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
+        {[{ label: "Addresses", value: savedAddresses.length, icon: MapPin }, { label: "Orders", value: customerOrders.length, icon: ShoppingBag }, { label: "Stamps", value: loyaltyCard?.currentStamps ?? 0, icon: Gift }, { label: "Rewards", value: loyaltyCard?.totalRewards ?? 0, icon: Star }, { label: "Liked dishes", value: favoriteItems.length, icon: Heart }].map((stat) => { const Icon = stat.icon; return <div key={stat.label} className="rounded-2xl border border-[#eadfce] bg-white p-3 shadow-[0_6px_18px_rgba(85,54,35,.05)] sm:p-4"><Icon className="h-4 w-4 text-[#c96a2b]" /><p className="mt-2 text-lg font-bold text-[#2B1D14]">{stat.value}</p><p className="text-[9px] font-semibold leading-3 text-[#8b7367] sm:text-[10px]">{stat.label}</p></div>; })}
       </div>
 
       {/* Account Navigation Tabs */}

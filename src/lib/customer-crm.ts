@@ -1,26 +1,35 @@
-import { getCrmServiceAuthorization } from "@/lib/admin-server";
 import { normalizeCustomerPhone } from "@/lib/customer-auth";
+import { getDbPool } from "@/lib/db";
 
-const baseUrl = () => (process.env.CRM_API_BASE_URL || "https://cakeroven-crm-backend.onrender.com").replace(/\/$/, "");
+export type CrmCard = {
+  name: string;
+  phone: string;
+  dob?: string;
+  memberCode: string;
+  currentStamps: number;
+  totalRewards: number;
+  history?: unknown;
+  raw?: unknown;
+};
 
-export type CrmCard = { name: string; phone: string; dob?: string; memberCode: string; currentStamps: number; totalRewards: number; history?: unknown; raw?: unknown };
+type CustomerRow = { id: string; name: string; phone: string; dob: string | null; crm_member_code: string | null; loyalty_stamps: number; loyalty_rewards: number };
+type LoyaltyRow = { id: string; transaction_type: string; stamp_delta: number; reward_delta: number; metadata: unknown; created_at: string | Date };
 
 const crmLookupCache = new Map<string, { expiresAt: number; card: CrmCard | null }>();
 const crmInflight = new Map<string, Promise<CrmCard | null>>();
 
-export function mapCrmCard(value: unknown, phone: string): CrmCard {
-  const data = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
-  const number = (keys: string[]) => { for (const key of keys) if (typeof data[key] === "number" || typeof data[key] === "string") return Number(data[key]) || 0; return 0; };
-  return {
-    name: String(data.name || "Cake Roven customer"), phone: `+91 ${normalizeCustomerPhone(data.phone || phone)}`, dob: typeof (data.dob || data.date_of_birth || data.birth_date) === "string" ? String(data.dob || data.date_of_birth || data.birth_date) : undefined,
-    memberCode: String(data.memberCode || data.member_code || data.code || ""),
-    currentStamps: number(["currentStamps", "current_stamps", "stamps", "stampCount"]),
-    totalRewards: number(["totalRewards", "total_rewards", "rewards", "rewardCount"]),
-    history: data.history || data.stamp_history || data.stampHistory, raw: value,
-  };
+function toHistory(rows: LoyaltyRow[]) {
+  return rows.map((row) => ({
+    id: row.id,
+    type: row.transaction_type,
+    stampDelta: Number(row.stamp_delta || 0),
+    rewardDelta: Number(row.reward_delta || 0),
+    metadata: typeof row.metadata === "string" ? (() => { try { return JSON.parse(row.metadata); } catch { return row.metadata; } })() : row.metadata,
+    createdAt: row.created_at,
+  }));
 }
 
-export async function lookupCrmCustomer(phoneValue: unknown) {
+export async function lookupCrmCustomer(phoneValue: unknown): Promise<CrmCard | null> {
   const phone = normalizeCustomerPhone(phoneValue);
   if (phone.length !== 10) return null;
   const cached = crmLookupCache.get(phone);
@@ -30,18 +39,28 @@ export async function lookupCrmCustomer(phoneValue: unknown) {
 
   const request = (async () => {
     try {
-      const response = await fetch(`${baseUrl()}/api/customer/login-by-phone`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone }), cache: "no-store", signal: AbortSignal.timeout(3500) });
-      if (response.status === 404) {
+      const pool = getDbPool();
+      const [rows] = await pool.query("SELECT id, name, phone, dob, crm_member_code, loyalty_stamps, loyalty_rewards FROM customers WHERE phone = ? LIMIT 1", [phone]);
+      const customer = (rows as CustomerRow[])[0];
+      if (!customer || !customer.crm_member_code) {
         crmLookupCache.set(phone, { expiresAt: Date.now() + 15_000, card: null });
         return null;
       }
-      if (!response.ok) throw new Error(`CRM lookup failed (${response.status})`);
-      const body = await response.json() as { card?: unknown; customer?: unknown };
-      const card = mapCrmCard(body.card || body.customer || body, phone);
+      const [historyRows] = await pool.query("SELECT id, transaction_type, stamp_delta, reward_delta, metadata, created_at FROM loyalty_transactions WHERE customer_id = ? ORDER BY created_at DESC LIMIT 200", [customer.id]);
+      const card: CrmCard = {
+        name: customer.name || "Cake Roven customer",
+        phone: `+91 ${phone}`,
+        dob: customer.dob || undefined,
+        memberCode: customer.crm_member_code,
+        currentStamps: Number(customer.loyalty_stamps || 0),
+        totalRewards: Number(customer.loyalty_rewards || 0),
+        history: toHistory(historyRows as LoyaltyRow[]),
+        raw: { ...customer, source: "hostinger_mysql" },
+      };
       crmLookupCache.set(phone, { expiresAt: Date.now() + 60_000, card });
       return card;
     } catch (error) {
-      console.warn("CRM customer lookup unavailable; using local loyalty snapshot", error);
+      console.error("Local loyalty lookup failed", error);
       crmLookupCache.set(phone, { expiresAt: Date.now() + 5_000, card: null });
       return null;
     } finally {
@@ -53,12 +72,14 @@ export async function lookupCrmCustomer(phoneValue: unknown) {
 }
 
 export async function enrollCrmCustomer(input: { name: string; phone: string; email?: string; dob?: string }) {
-  const path = process.env.CRM_CUSTOMER_CREATE_PATH;
-  if (!path) return false;
+  const phone = normalizeCustomerPhone(input.phone);
+  if (phone.length !== 10) return false;
   try {
-    const auth = await getCrmServiceAuthorization();
-    if (!auth) return false;
-    const response = await fetch(`${baseUrl()}${path.startsWith("/") ? path : `/${path}`}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: auth }, body: JSON.stringify({ ...input, phone: normalizeCustomerPhone(input.phone) }), cache: "no-store", signal: AbortSignal.timeout(7000) });
-    return response.ok || response.status === 409;
-  } catch (error) { console.error("CRM customer enrollment failed", error); return false; }
+    await getDbPool().query("INSERT INTO customers (id, name, phone, email, dob) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE name = VALUES(name), email = COALESCE(VALUES(email), email), dob = COALESCE(VALUES(dob), dob)", [crypto.randomUUID(), input.name.slice(0, 160), phone, input.email || null, input.dob || null]);
+    crmLookupCache.delete(phone);
+    return true;
+  } catch (error) {
+    console.error("Local customer enrollment failed", error);
+    return false;
+  }
 }

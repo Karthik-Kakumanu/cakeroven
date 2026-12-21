@@ -38,7 +38,10 @@ function isImageMedia(item: Media) {
 function isVideoMedia(item: Media) {
   return item.mediaType === "video" && VIDEO_EXTENSIONS.test(item.optimizedPath ?? item.sourcePath ?? "");
 }
-export const allPhotos = (mediaData.items.filter((item) => isImageMedia(item as Media) && item.active && (item as Media).publicVisible === true) as Media[])
+// Keep every active cake photograph in the public archive. `publicVisible` is
+// used for editorial curation, but the Cakes page is the complete customer
+// lookbook and should not hide the rest of the supplied cake designs.
+export const allPhotos = (mediaData.items.filter((item) => isImageMedia(item as Media) && item.active) as Media[])
   .sort((a, b) => (a.galleryDisplayOrder ?? a.displayOrder ?? 0) - (b.galleryDisplayOrder ?? b.displayOrder ?? 0));
 // The third source reel is excluded from all public cake-video surfaces until
 // its orientation/content is replaced with an approved version.

@@ -37,9 +37,6 @@ export function CinematicHero() {
             >
               Order a Cake
             </Link>
-            <Link href="/party-hall" prefetch={true} className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#e7c4ca] bg-white px-5 text-sm font-semibold text-[#783C2D] transition hover:border-[#D54F62] hover:bg-[#fff7f8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] focus-visible:ring-offset-2 sm:px-6">
-              Plan a Party
-            </Link>
           </div>
         </div>
 

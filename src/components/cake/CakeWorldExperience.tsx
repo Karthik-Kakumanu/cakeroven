@@ -151,7 +151,10 @@ export function CakeWorldExperience() {
   }, [selectedCategory, catalogSearch]);
 
   // Gallery filtering
-  const galleryPhotos = useMemo(() => productionPhotos.length ? productionPhotos : allPhotos, [productionPhotos]);
+  const galleryPhotos = useMemo(() => {
+    const merged = [...allPhotos, ...productionPhotos];
+    return Array.from(new Map(merged.map((photo) => [photo.id, photo])).values());
+  }, [productionPhotos]);
   const galleryVideos = useMemo(() => productionVideos.length ? productionVideos : allVideos, [productionVideos]);
   const filteredPhotos = useMemo(() => {
     if (collectionFilter) {

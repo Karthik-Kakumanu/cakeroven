@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { ArrowRight, ArrowUpRight, MapPin, MessageCircle, Phone } from "lucide-react";
+import { useRef, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin, MessageCircle, Phone } from "lucide-react";
 import { STORE_CONFIG, STORE_MAP_URL } from "@/store/store-config";
 import { PortraitVideoPlayer } from "@/components/common/PortraitVideoPlayer";
 import { MENU_CATEGORY_REPRESENTATIVE_IMAGES } from "@/data/cake-roven-menu";
@@ -27,17 +27,30 @@ const MotionSection = ({ children, className = "", id, labelledBy }: { children:
 };
 
 export function HomepageCategoryNavigation() {
+  const categoriesRef = useRef<HTMLElement>(null);
+  const slideCategories = (direction: number) => {
+    categoriesRef.current?.scrollBy({ left: direction * Math.max(280, categoriesRef.current.clientWidth * 0.72), behavior: "smooth" });
+  };
+
   return <MotionSection className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8" labelledBy="home-category-title">
     <div className="mb-4 flex items-end justify-between gap-4 sm:mb-5">
       <div><p className="homepage-editorial-label text-[10px] font-semibold uppercase tracking-[.2em] text-[#8f4d59]">From the kitchen</p><h2 id="home-category-title" className="mt-1 font-serif text-2xl font-semibold text-[#783C2D] sm:text-3xl">Find a favourite</h2></div>
       <Link href="/menu" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#783C2D] transition hover:bg-[#FFF3F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62]">Full menu <ArrowRight className="h-4 w-4" /></Link>
     </div>
-    <nav aria-label="Popular food categories" className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-2 sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible lg:grid-cols-8">
-      {menuCategories.map((category, index) => <Link key={category.id} href={`/menu?category=${category.id}#menu-category-navigation`} className="group w-[104px] shrink-0 snap-start rounded-[1.15rem] border border-[#f1e5df] bg-gradient-to-b from-white to-[#fffaf8] p-2 shadow-[0_10px_26px_-24px_rgba(72,43,36,.6)] transition duration-300 hover:-translate-y-1 hover:border-[#e6c4c8] hover:shadow-[0_18px_30px_-24px_rgba(120,60,45,.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] sm:w-auto sm:p-3 motion-reduce:transform-none motion-reduce:transition-none">
+    <div className="group relative">
+      <button type="button" onClick={() => slideCategories(-1)} aria-label="Previous food categories" className="absolute left-1 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[#ead3d6] bg-white/95 text-[#783C2D] shadow-lg transition hover:bg-[#FFF3F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] lg:grid">
+        <ArrowLeft className="h-4 w-4" />
+      </button>
+      <nav ref={categoriesRef} aria-label="Popular food categories" className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-2 sm:gap-4 sm:pb-3 lg:px-14">
+        {menuCategories.map((category, index) => <Link key={category.id} href={`/menu?category=${category.id}#menu-category-navigation`} className="group w-[104px] shrink-0 snap-start rounded-[1.15rem] border border-[#f1e5df] bg-gradient-to-b from-white to-[#fffaf8] p-2 shadow-[0_10px_26px_-24px_rgba(72,43,36,.6)] transition duration-300 hover:-translate-y-1 hover:border-[#e6c4c8] hover:shadow-[0_18px_30px_-24px_rgba(120,60,45,.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] sm:w-[174px] sm:p-3 motion-reduce:transform-none motion-reduce:transition-none">
         <span className={`relative mx-auto block h-20 w-20 overflow-hidden rounded-[.9rem] sm:aspect-square sm:h-auto sm:w-auto ${index % 3 === 0 ? "bg-[#fbf4e7]" : index % 3 === 1 ? "bg-[#fff1f3]" : "bg-[#f5f1df]"}`}><Image src={category.image} alt={`${category.title} from the Cake Roven menu`} fill sizes="(max-width: 639px) 80px, (max-width: 1024px) 22vw, 12vw" className="object-contain p-1.5 transition-transform duration-300 sm:p-2 sm:group-hover:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none" /></span>
         <span className="mt-2 block min-h-8 text-center text-[11px] font-medium leading-4 text-[#56382f] sm:min-h-9 sm:text-xs">{category.title}</span>
-      </Link>)}
-    </nav>
+        </Link>)}
+      </nav>
+      <button type="button" onClick={() => slideCategories(1)} aria-label="Next food categories" className="absolute right-1 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[#ead3d6] bg-white/95 text-[#783C2D] shadow-lg transition hover:bg-[#FFF3F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] lg:grid">
+        <ArrowRight className="h-4 w-4" />
+      </button>
+    </div>
     <p className="mt-1 text-center text-[10px] tracking-wide text-[#705b54] sm:hidden">Swipe to browse categories</p>
   </MotionSection>;
 }
@@ -71,8 +84,7 @@ export function HomepageCafeLocation() {
       <div className="order-2 md:order-1"><p className="homepage-editorial-label text-[10px] font-medium uppercase tracking-[.22em] text-[#e6c898]">A little closer to home</p><h2 id="home-cafe-title" className="mt-2 font-serif text-3xl font-semibold leading-tight sm:text-4xl">Your Favourite Place Awaits.</h2><h3 className="mt-2.5 font-serif text-xl italic text-[#f3dfbd] sm:mt-3">Experience Cake Roven.</h3><p className="mt-2 text-sm leading-6 text-white/75">Good food, beautiful spaces and unforgettable moments.</p><address className="mt-4 flex gap-2.5 not-italic text-xs leading-5 text-white/85 sm:mt-5"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#e6c898]" /><span>{STORE_CONFIG.address}</span></address><div className="mt-5 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2"><a href={directions} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#f1dfbd] px-4 text-xs font-semibold text-[#38231C] transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><MapPin className="h-4 w-4" />Get Directions</a><a href={`tel:${STORE_CONFIG.phone}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/20 px-4 text-xs font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><Phone className="h-4 w-4" />Call Us</a><a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/20 px-4 text-xs font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><MessageCircle className="h-4 w-4" />WhatsApp</a><a href={`mailto:${STORE_CONFIG.email}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/20 px-4 text-xs font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><ArrowUpRight className="h-4 w-4" />Email Cake Roven</a></div></div>
       <div className="order-1 md:order-2">
         <PortraitVideoPlayer
-          src="/videos/cakeroven-intro.mp4"
-          fallbackSrc="/videos/cakeroven-intro.webm"
+          src="/videos/cake-roven-cafe.mp4"
           poster="/images/cafe-experience/cake-roven-location-poster.webp"
           ariaLabel="Original Cake Roven café exterior and interior video"
           footerLabel="Cake Roven Café · Guntur"

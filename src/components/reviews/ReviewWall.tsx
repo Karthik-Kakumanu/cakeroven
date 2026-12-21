@@ -6,7 +6,7 @@ import { ArrowRight, MessageSquareQuote } from "lucide-react";
 import { FEATURED_REVIEWS, GOOGLE_MAPS_SEARCH_URL, GOOGLE_RATING_COUNT_SNAPSHOT, GOOGLE_RATING_SNAPSHOT, type CustomerReview } from "@/data/reviews";
 import { ReviewCard } from "./ReviewCard";
 
-export function ReviewWall({ reviews, showHeader = true, showActions = true }: { reviews?: CustomerReview[]; showHeader?: boolean; showActions?: boolean }) {
+export function ReviewWall({ reviews, showHeader = true, showActions = true, limit }: { reviews?: CustomerReview[]; showHeader?: boolean; showActions?: boolean; limit?: number }) {
   const [liveReviews, setLiveReviews] = useState<CustomerReview[]>([]);
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export function ReviewWall({ reviews, showHeader = true, showActions = true }: {
     return () => { cancelled = true; };
   }, [reviews]);
 
-  const displayReviews = reviews ?? [...liveReviews.slice(0, 4), ...FEATURED_REVIEWS].slice(0, 8);
+  const displayReviews = (reviews ?? [...liveReviews.slice(0, 4), ...FEATURED_REVIEWS].slice(0, 8)).slice(0, limit);
 
   return (
     <section data-review-wall className="mx-auto w-full max-w-7xl rounded-[1.75rem] bg-[#fffaf8] px-4 py-8 sm:rounded-[2rem] sm:px-6 sm:py-12 lg:px-8" aria-labelledby={showHeader ? "review-wall-title" : undefined}>

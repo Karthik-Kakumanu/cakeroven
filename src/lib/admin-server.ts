@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { fetchCrm } from "@/lib/crm-config";
 
-const CRM_API_BASE = process.env.CRM_API_BASE || process.env.CRM_API_BASE_URL || process.env.NEXT_PUBLIC_CRM_API_BASE || "https://cakeroven-crm-backend.onrender.com";
 let serviceAuthorization: { value: string; expiresAt: number } | null = null;
 const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
@@ -35,13 +35,11 @@ export async function getCrmServiceAuthorization() {
   if (!username || !password) return null;
   if (serviceAuthorization && serviceAuthorization.expiresAt > Date.now()) return serviceAuthorization.value;
 
-  const response = await fetch(`${CRM_API_BASE.replace(/\/$/, "")}/api/admin/login`, {
+  const response = await fetchCrm("/api/admin/login", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({ username, password }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(12000),
-  });
+  }, 30_000);
   const data = (await response.json().catch(() => ({}))) as { token?: string };
   if (!response.ok || !data.token) throw new Error("CRM service login failed.");
   serviceAuthorization = { value: `Bearer ${data.token}`, expiresAt: Date.now() + 45 * 60 * 1000 };
