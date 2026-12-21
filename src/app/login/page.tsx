@@ -24,12 +24,16 @@ export default function CustomerLoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [accountAction, setAccountAction] = useState<"create-account" | "sign-in" | "">("");
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("mode") === "signup") setMode("signup");
+  }, []);
 
   const changeMode = (nextMode: AuthMode) => {
-    setMode(nextMode); setStep("details"); setOtp(""); setDob(""); setError(""); setNotice("");
+    setMode(nextMode); setStep("details"); setOtp(""); setDob(""); setError(""); setNotice(""); setAccountAction("");
   };
 
   const handleSendOtp = async (event: FormEvent<HTMLFormElement>) => {
@@ -37,13 +41,13 @@ export default function CustomerLoginPage() {
     if (phone.length !== 10 || (mode === "signup" && (name.trim().length < 2 || !dob))) {
       setError(mode === "signup" ? "Enter your name, date of birth and a valid 10-digit mobile number." : "Enter a valid 10-digit mobile number."); return;
     }
-    setError(""); setNotice(""); setLoading(true);
+    setError(""); setNotice(""); setAccountAction(""); setLoading(true);
     abortRef.current?.abort();
     const controller = new AbortController(); abortRef.current = controller;
     try {
       const response = await fetch("/api/auth/request-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, name: name.trim(), purpose: mode === "signup" ? "signup" : "login" }), signal: controller.signal });
-      const data = (await response.json().catch(() => ({}))) as { message?: string };
-      if (!response.ok) throw new Error(data.message || "WhatsApp OTP is not connected yet.");
+      const data = (await response.json().catch(() => ({}))) as { message?: string; action?: "create-account" | "sign-in" };
+      if (!response.ok) { setAccountAction(data.action || ""); throw new Error(data.message || "WhatsApp OTP is not connected yet."); }
       setStep("otp"); setNotice("A 6-digit code was sent to your WhatsApp number.");
     } catch (requestError) {
       if (requestError instanceof Error && requestError.name === "AbortError") return;
@@ -91,7 +95,7 @@ export default function CustomerLoginPage() {
               {mode === "signup" && <label className="block text-xs font-bold text-[#74554f]">Full name<div className="relative mt-2"><UserRound className="absolute left-3 top-3.5 h-4 w-4 text-[#bd9da0]" /><input required value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" className={`${fieldClass} pl-10`} placeholder="Your name" /></div></label>}
               {mode === "signup" && <label className="block text-xs font-bold text-[#74554f]">Date of birth<input required type="date" value={dob} onChange={(event) => setDob(event.target.value)} autoComplete="bday" max={new Date().toISOString().slice(0, 10)} className={`${fieldClass} mt-2`} /></label>}
               <label className="block text-xs font-bold text-[#74554f]">Mobile number<div className="mt-2 flex gap-2"><span className="inline-flex h-12 items-center rounded-xl border border-[#ead9dc] bg-[#fffdfc] px-3 text-sm font-semibold">+91</span><div className="relative min-w-0 flex-1"><Smartphone className="absolute left-3 top-3.5 h-4 w-4 text-[#bd9da0]" /><input required value={phone} onChange={(event) => setPhone(cleanPhone(event.target.value))} type="tel" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} className={`${fieldClass} pl-10`} placeholder="10-digit number" /></div></div></label>
-              {error && <p role="alert" className="rounded-xl border border-[#f1c5cb] bg-[#fff3f5] p-3 text-xs font-semibold leading-5 text-[#a33f4d]">{error}</p>}
+              {error && <div role="alert" className="space-y-2 rounded-xl border border-[#f1c5cb] bg-[#fff3f5] p-3 text-xs font-semibold leading-5 text-[#a33f4d]"><p>{error}</p>{accountAction === "create-account" && mode === "signin" && <button type="button" onClick={() => changeMode("signup")} className="min-h-10 rounded-lg border border-[#d98a96] bg-white px-3 text-[#783C2D]">Create account</button>}{accountAction === "sign-in" && mode === "signup" && <button type="button" onClick={() => changeMode("signin")} className="min-h-10 rounded-lg border border-[#d98a96] bg-white px-3 text-[#783C2D]">Go to sign in</button>}</div>}
               <button type="submit" disabled={loading} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#D54F62] px-6 text-sm font-bold text-white transition hover:bg-[#c8475a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60">{loading ? "Sending code…" : "Send WhatsApp OTP"}<ArrowRight className="h-4 w-4" /></button>
             </form>
           </> : <>

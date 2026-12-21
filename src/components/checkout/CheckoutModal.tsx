@@ -71,6 +71,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
   const [phoneVerified, setPhoneVerified] = useState(Boolean(isAuthenticated && profile.phone));
   const [showAddressPicker, setShowAddressPicker] = useState(false);
   const [otpError, setOtpError] = useState("");
+  const [checkoutAccountAction, setCheckoutAccountAction] = useState<"create-account" | "">("");
   // Kept as compatibility aliases for the existing markup while the live OTP UI below is used.
   const demoOtp = "";
   const demoOtpEnabled = true;
@@ -146,11 +147,11 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
   const sendOtp = async () => {
     const normalizedPhone = phone.replace(/\D/g, "").slice(-10);
     if (normalizedPhone.length !== 10) { setOtpError("Enter a valid 10-digit mobile number."); return; }
-    setOtpSending(true); setOtpError(""); setPhoneVerified(false);
+    setOtpSending(true); setOtpError(""); setCheckoutAccountAction(""); setPhoneVerified(false);
     try {
       const response = await fetch("/api/auth/request-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone: normalizedPhone, name: name.trim(), purpose: "checkout" }) });
-      const data = (await response.json().catch(() => ({}))) as { message?: string };
-      if (!response.ok) throw new Error(data.message || "Unable to send the WhatsApp verification code.");
+      const data = (await response.json().catch(() => ({}))) as { message?: string; action?: "create-account" };
+      if (!response.ok) { setCheckoutAccountAction(data.action || ""); throw new Error(data.message || "Unable to send the WhatsApp verification code."); }
       setPhone(normalizedPhone); setEnteredOtp(""); setOtpRequested(true); setOtpExpiresAt(Date.now() + 600000);
     } catch (error) { setOtpError(error instanceof Error ? error.message : "Unable to send the WhatsApp verification code."); }
     finally { setOtpSending(false); }
@@ -161,7 +162,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
     if (enteredOtp.length !== 6) { setOtpError("Enter the 6-digit code sent to WhatsApp."); return; }
     setOtpSending(true); setOtpError("");
     try {
-      const response = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, otp: enteredOtp, name: name.trim() }) });
+      const response = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, otp: enteredOtp, name: name.trim(), purpose: "checkout" }) });
       const data = (await response.json().catch(() => ({}))) as { message?: string; card?: { name: string; phone: string; memberCode: string; currentStamps: number; totalRewards: number } };
       if (!response.ok) throw new Error(data.message || "That verification code is incorrect or expired.");
       if (data.card) {
@@ -315,9 +316,10 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
           <section className="space-y-3 rounded-2xl border border-[#f0e1e2] bg-white p-4">
             <div><label className="text-xs font-bold text-[#2B1D14]">1. Customer details</label><p className="mt-1 text-[10px] text-[#806c63]">{isAuthenticated ? "Saved account details are ready for checkout." : "We use your phone number to confirm the order."}</p></div>
             <input required value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="Your name *" className="min-h-11 w-full rounded-xl border border-[#E8DCB8] bg-[#fffdfc] px-3 text-base sm:text-xs outline-none focus:border-[#D54F62]" />
-            <div className="flex gap-2"><span className="flex min-h-11 items-center rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#563a35]">+91</span><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={(event) => { setPhone(event.target.value.replace(/\D/g, "").slice(-10)); setPhoneVerified(false); setDemoOtp(""); }} placeholder="10-digit mobile number *" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs outline-none focus:border-[#D54F62]" /><button type="button" onClick={sendOtp} disabled={!demoOtpEnabled} className="min-h-11 rounded-xl bg-[#D54F62] px-3 text-[11px] font-bold text-white disabled:opacity-45">{demoOtp ? "Send again" : "Send code"}</button></div>
+            <div className="flex gap-2"><span className="flex min-h-11 items-center rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#563a35]">+91</span><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={(event) => { setPhone(event.target.value.replace(/\D/g, "").slice(-10)); setPhoneVerified(false); setOtpRequested(false); setCheckoutAccountAction(""); setDemoOtp(""); }} placeholder="10-digit mobile number *" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs outline-none focus:border-[#D54F62]" />{!phoneVerified && <button type="button" onClick={sendOtp} disabled={otpSending} className="min-h-11 rounded-xl bg-[#D54F62] px-3 text-[11px] font-bold text-white disabled:opacity-45">{otpRequested ? "Send again" : "Send code"}</button>}</div>
             {demoOtp && !phoneVerified && <div className="flex flex-wrap items-center gap-2"><input value={enteredOtp} onChange={(event) => setEnteredOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" placeholder="6-digit code" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs tracking-[.2em]" /><button type="button" onClick={verifyOtp} className="min-h-11 rounded-xl border border-[#ead3d6] px-3 text-[11px] font-bold text-[#783C2D]">Verify</button><span className="text-[10px] text-[#806c63]">{remainingOtpSeconds}s</span><p className="w-full rounded-lg bg-[#FFF3F5] px-2.5 py-2 text-[10px] font-semibold text-[#8d4650]">Temporary demo OTP: <strong>{demoOtp}</strong> · expires in 2 minutes.</p></div>}
             {otpRequested && !phoneVerified && <div className="flex flex-wrap items-center gap-2"><input value={enteredOtp} onChange={(event) => setEnteredOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit WhatsApp code" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs tracking-[.2em]" /><button type="button" onClick={() => void verifyOtp()} disabled={otpSending} className="min-h-11 rounded-xl border border-[#ead3d6] px-3 text-[11px] font-bold text-[#783C2D] disabled:opacity-60">{otpSending ? "Checking…" : "Verify"}</button><span className="text-[10px] text-[#806c63]">{remainingOtpSeconds}s</span><p className="w-full rounded-lg bg-[#FFF3F5] px-2.5 py-2 text-[10px] font-semibold text-[#8d4650]">A WhatsApp verification code was sent. It expires in 10 minutes.</p></div>}
+            {checkoutAccountAction === "create-account" && <p className="rounded-lg bg-[#FFF3F5] px-2.5 py-2 text-[10px] font-semibold text-[#8d4650]">Create your Cake Roven account first, then return here to continue checkout. <a href="/login?mode=signup" className="underline underline-offset-2">Create account</a></p>}
             {phoneVerified && <p role="status" className="text-[10px] font-semibold text-emerald-700">Phone verified and saved to your account.</p>}
             {otpError && <p role="alert" className="text-[10px] text-rose-700">{otpError}</p>}
           </section>
