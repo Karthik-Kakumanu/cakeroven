@@ -36,6 +36,45 @@ import {
 
 type ProfileTab = "addresses" | "orders" | "stamps" | "favorites" | "support";
 
+type ProfileAvatar = { id: string; label: string; skin: string; hair: string; shirt: string; accent: string; bg: string };
+
+const PROFILE_AVATARS: ProfileAvatar[] = [
+  { id: "hero-green", label: "Green hero", skin: "#86b96b", hair: "#263d2c", shirt: "#5b3a9d", accent: "#f1c64b", bg: "#dff4d5" },
+  { id: "sunset-girl", label: "Sunset girl", skin: "#b96d4b", hair: "#35201b", shirt: "#ef7c62", accent: "#ffd166", bg: "#ffe5d5" },
+  { id: "blue-boy", label: "Blue boy", skin: "#9b5d42", hair: "#19151a", shirt: "#3674d9", accent: "#9ee7ff", bg: "#dceeff" },
+  { id: "pink-star", label: "Pink star", skin: "#f0a477", hair: "#9d315b", shirt: "#d94f8a", accent: "#ffe06b", bg: "#ffe0ef" },
+  { id: "lavender-vibe", label: "Lavender vibe", skin: "#d18f6b", hair: "#4f326d", shirt: "#8265cf", accent: "#f7b5e3", bg: "#eee4ff" },
+  { id: "cool-curls", label: "Cool curls", skin: "#75412f", hair: "#171316", shirt: "#18a999", accent: "#f5d547", bg: "#d9fff4" },
+  { id: "orange-cap", label: "Orange cap", skin: "#c77a53", hair: "#44251d", shirt: "#f08a32", accent: "#4f3b8f", bg: "#fff0d1" },
+  { id: "street-hero", label: "Street hero", skin: "#a85f43", hair: "#21151d", shirt: "#d94f55", accent: "#70d6ff", bg: "#ffe0df" },
+  { id: "mint-girl", label: "Mint girl", skin: "#e3a078", hair: "#70432b", shirt: "#49b88f", accent: "#ff8fab", bg: "#ddfff1" },
+  { id: "purple-pop", label: "Purple pop", skin: "#bc7658", hair: "#2a1e43", shirt: "#6c4cc2", accent: "#ffcf56", bg: "#e9e0ff" },
+];
+
+function ProfileAvatarArt({ avatar, className = "" }: { avatar: ProfileAvatar; className?: string }) {
+  return <svg viewBox="0 0 100 100" role="img" aria-label={avatar.label} className={className}>
+    <circle cx="50" cy="50" r="50" fill={avatar.bg} />
+    <path d="M18 100c3-22 16-34 32-34s29 12 32 34" fill={avatar.shirt} />
+    <path d="M39 67h22v14H39z" fill={avatar.skin} />
+    <ellipse cx="50" cy="45" rx="22" ry="25" fill={avatar.skin} />
+    <path d="M28 43c-2-18 8-31 23-31 16 0 24 12 21 31-4-8-9-13-16-15-7 8-16 12-28 15Z" fill={avatar.hair} />
+    <circle cx="42" cy="46" r="2.2" fill="#24181a" /><circle cx="58" cy="46" r="2.2" fill="#24181a" />
+    <path d="M44 57c4 3 8 3 12 0" fill="none" stroke="#6c332d" strokeWidth="2" strokeLinecap="round" />
+    <path d="M34 34c5-5 10-7 16-7" fill="none" stroke={avatar.accent} strokeWidth="3" strokeLinecap="round" />
+    <circle cx="79" cy="20" r="7" fill={avatar.accent} opacity=".9" />
+  </svg>;
+}
+
+function selectedProfileAvatar(id: string) {
+  return PROFILE_AVATARS.find((avatar) => avatar.id === id) || PROFILE_AVATARS[0];
+}
+
+function formatProfileDob(value: string) {
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  if (!year || !month || !day) return value;
+  return new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
 type CustomerOrderItem = {
   id: string;
   name: string;
@@ -140,6 +179,7 @@ export default function ProfilePage() {
   const [customerOrders, setCustomerOrders] = useState<CustomerOrder[]>([]);
   const [orderHistoryLoading, setOrderHistoryLoading] = useState(false);
   const [orderHistoryError, setOrderHistoryError] = useState("");
+  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated || !profile.phone || loyaltyCard) return;
@@ -229,7 +269,10 @@ export default function ProfilePage() {
         <div className="pointer-events-none absolute -right-14 -top-20 h-52 w-52 rounded-full border border-[#e5bf7e]/25" />
         <div className="pointer-events-none absolute -bottom-24 right-20 h-48 w-48 rounded-full bg-[#c96a2b]/10 blur-2xl" />
         <div className="relative flex items-start gap-3 text-left sm:gap-5">
-          <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-[#f6d898] bg-gradient-to-br from-[#ffe7ad] to-[#dcae62] text-[#783C2D] shadow-[0_8px_20px_rgba(0,0,0,.2)] sm:h-20 sm:w-20"><UserRound className="h-6 w-6 sm:h-9 sm:w-9" strokeWidth={1.6} /><span className="absolute -bottom-1.5 -right-1.5 h-4 w-4 rounded-full border-2 border-[#2B1D14] bg-[#74c69d]" /></div>
+          <button type="button" onClick={() => setShowAvatarPicker((current) => !current)} aria-label="Choose profile avatar" className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-[#f6d898] bg-gradient-to-br from-[#ffe7ad] to-[#dcae62] text-[#783C2D] shadow-[0_8px_20px_rgba(0,0,0,.2)] transition hover:scale-105 sm:h-20 sm:w-20">
+            {profile.avatar ? <ProfileAvatarArt avatar={selectedProfileAvatar(profile.avatar)} className="h-full w-full rounded-2xl" /> : <UserRound className="h-6 w-6 sm:h-9 sm:w-9" strokeWidth={1.6} />}
+            <span className="absolute -bottom-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full border-2 border-[#2B1D14] bg-[#f6c453] text-[12px] font-black text-[#4a2a20]">+</span>
+          </button>
           <div className="min-w-0 flex-1 space-y-1">
           <p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#e5bf7e]">Cake Roven member</p>
           <div className="flex min-w-0 items-center gap-2">
@@ -238,9 +281,10 @@ export default function ProfilePage() {
               </h2>
             </div>
             <p className="text-xs text-[#E8DCB8]">{profile.phone} • {profile.email}</p>
-            {isAuthenticated && (profile.dob ? <p className="mt-2 text-[10px] text-[#d8bfa3]">Date of birth saved: {profile.dob}</p> : <Link href="/login?mode=signup" className="mt-2 inline-flex min-h-9 items-center rounded-lg border border-white/20 bg-white/10 px-2 text-[10px] font-semibold text-white">Complete your account to add date of birth</Link>)}
+            {isAuthenticated && (profile.dob ? <p className="mt-2 text-[10px] text-[#d8bfa3]">Date of birth: {formatProfileDob(profile.dob)}</p> : <Link href="/login?mode=signup" className="mt-2 inline-flex min-h-9 items-center rounded-lg border border-white/20 bg-white/10 px-2 text-[10px] font-semibold text-white">Complete your account to add date of birth</Link>)}
           </div>
         </div>
+        {showAvatarPicker && <div className="absolute left-4 top-20 z-20 w-[min(330px,calc(100%-2rem))] rounded-2xl border border-[#f2d49a] bg-[#fffaf2] p-3 text-[#351c23] shadow-2xl sm:left-8 sm:top-28"><div className="flex items-center justify-between gap-2"><div><p className="text-[10px] font-black uppercase tracking-[.16em] text-[#c96a2b]">Your vibe</p><p className="mt-0.5 text-xs font-semibold text-[#76534a]">Choose your human avatar</p></div><button type="button" onClick={() => setShowAvatarPicker(false)} className="grid h-8 w-8 place-items-center rounded-full bg-[#f8ead5] text-lg" aria-label="Close avatar picker">×</button></div><div className="mt-3 grid grid-cols-5 gap-2">{PROFILE_AVATARS.map((avatar) => <button type="button" key={avatar.id} onClick={() => { updateProfile({ avatar: avatar.id }); setShowAvatarPicker(false); }} aria-label={`Choose ${avatar.label} avatar`} className={`grid h-12 w-12 place-items-center rounded-xl border transition hover:-translate-y-0.5 ${profile.avatar === avatar.id ? "border-[#c96a2b] bg-[#ffe7ad] ring-2 ring-[#f6c453]" : "border-[#f0dfc5] bg-white"}`}><ProfileAvatarArt avatar={avatar} className="h-10 w-10" /></button>)}</div></div>}
         <p className="relative mt-4 max-w-2xl text-xs leading-5 text-[#ead9c4] sm:ml-[6.25rem]">{isAuthenticated ? "Your account details, addresses, favourites and rewards are securely saved to your Cake Roven account." : "Sign in to save your details, delivery locations, favourites and rewards."}</p>
         <div className="relative mt-4 flex flex-wrap items-center gap-2 sm:ml-[6.25rem] sm:gap-3">
           {isAuthenticated ? <button type="button" onClick={signOut} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#fffaf2] px-4 text-xs font-bold text-[#783C2D] shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5bf7e]">Sign out</button> : <Link href="/login" className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#c96a2b] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#a94f20]">Sign in / Create account</Link>}

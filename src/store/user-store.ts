@@ -50,7 +50,7 @@ interface UserState {
   setPureVegOnly: (vegOnly: boolean) => void;
   addSupportMessage: (text: string, sender?: "user" | "support") => void;
   clearSupportChat: () => void;
-  hydrateAccount: (data: { name: string; phone: string; email?: string | null; dob?: string | null; addresses?: SavedAddress[]; favoriteItemIds?: string[] }) => void;
+  hydrateAccount: (data: { name: string; phone: string; email?: string | null; dob?: string | null; avatar?: string | null; addresses?: SavedAddress[]; favoriteItemIds?: string[] }) => void;
 }
 
 const DEFAULT_ADDRESSES: SavedAddress[] = [];
@@ -78,6 +78,7 @@ export const useUserStore = create<UserState>()(
 
       updateProfile: (data) => {
         set({ profile: { ...get().profile, ...data } });
+        if (get().isAuthenticated) void syncAccount(get());
       },
 
       signIn: (data) => {
@@ -220,7 +221,7 @@ export const useUserStore = create<UserState>()(
         const addresses = serverAddresses.length ? serverAddresses : localAddresses;
         set({
           isAuthenticated: true,
-          profile: { ...get().profile, name: data.name, phone: data.phone, email: data.email || "", dob: data.dob || "" },
+          profile: { ...get().profile, name: data.name, phone: data.phone, email: data.email || "", dob: data.dob || "", avatar: data.avatar || get().profile.avatar },
           savedAddresses: addresses,
           selectedAddressId: addresses.find((address) => address.isDefault)?.id || addresses[0]?.id || "",
           favoriteItemIds: data.favoriteItemIds || [],
@@ -250,6 +251,6 @@ function syncAccount(state: UserState) {
   void fetch("/api/customer/profile", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: state.profile.name, phone: state.profile.phone, email: state.profile.email, dob: state.profile.dob, addresses: state.savedAddresses }),
+    body: JSON.stringify({ name: state.profile.name, phone: state.profile.phone, email: state.profile.email, dob: state.profile.dob, avatar: state.profile.avatar, addresses: state.savedAddresses }),
   }).catch(() => undefined);
 }

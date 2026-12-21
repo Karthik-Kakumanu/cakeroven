@@ -16,6 +16,7 @@ export async function POST(request: Request) {
     const phone = session.phone;
     const email = asText(body.email) || null;
     const dob = /^\d{4}-\d{2}-\d{2}$/.test(asText(body.dob)) ? asText(body.dob) : null;
+    const avatar = asText(body.avatar).slice(0, 32) || null;
     const addresses = Array.isArray(body.addresses) ? body.addresses : [];
     if (!name || phone.length !== 10) return NextResponse.json({ message: "A name and valid 10-digit phone number are required." }, { status: 400 });
 
@@ -26,6 +27,11 @@ export async function POST(request: Request) {
        ON DUPLICATE KEY UPDATE name = ?, email = ?, dob = COALESCE(VALUES(dob), dob)`,
       [id, name, phone, email, dob, name, email],
     );
+    try {
+      await pool.query("UPDATE customers SET avatar = ? WHERE id = ?", [avatar, id]);
+    } catch (error) {
+      if (!/ER_BAD_FIELD_ERROR/i.test(String((error as { code?: string }).code || ""))) throw error;
+    }
     const customerId = session.customerId;
     if (!customerId) throw new Error("Customer could not be saved.");
 
