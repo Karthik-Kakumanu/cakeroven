@@ -25,7 +25,6 @@ import {
   ChevronRight,
   ShieldCheck,
   RotateCcw,
-  Star,
   CheckCircle2,
   Gift,
   UserRound,
@@ -247,10 +246,6 @@ export default function ProfilePage() {
           {isAuthenticated ? <button type="button" onClick={signOut} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#fffaf2] px-4 text-xs font-bold text-[#783C2D] shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5bf7e]">Sign out</button> : <Link href="/login" className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#c96a2b] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#a94f20]">Sign in / Create account</Link>}
           <span className="text-[10px] font-semibold text-[#d8bfa3]">Secure account space</span>
         </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
-        {[{ label: "Addresses", value: savedAddresses.length, icon: MapPin }, { label: "Orders", value: customerOrders.length, icon: ShoppingBag }, { label: "Stamps", value: loyaltyCard?.currentStamps ?? 0, icon: Gift }, { label: "Rewards", value: loyaltyCard?.totalRewards ?? 0, icon: Star }, { label: "Liked dishes", value: favoriteItems.length, icon: Heart }].map((stat) => { const Icon = stat.icon; return <div key={stat.label} className="rounded-2xl border border-[#eadfce] bg-white p-3 shadow-[0_6px_18px_rgba(85,54,35,.05)] sm:p-4"><Icon className="h-4 w-4 text-[#c96a2b]" /><p className="mt-2 text-lg font-bold text-[#2B1D14]">{stat.value}</p><p className="text-[9px] font-semibold leading-3 text-[#8b7367] sm:text-[10px]">{stat.label}</p></div>; })}
       </div>
 
       {/* Account Navigation Tabs */}
