@@ -224,17 +224,17 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="profile-page mx-auto max-w-5xl space-y-6 px-3 py-5 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-8 sm:pb-8 lg:px-8">
+    <div className="profile-page mx-auto w-full max-w-5xl space-y-4 overflow-x-clip px-3 py-4 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:space-y-6 sm:px-6 sm:py-8 sm:pb-8 lg:px-8">
       {/* Account status remains explicit until a production authentication service is connected. */}
-      <div className="relative overflow-hidden rounded-[2rem] border border-[#ead7c5] bg-gradient-to-br from-[#3a251b] via-[#2B1D14] to-[#1f1510] p-5 text-white shadow-[0_20px_50px_rgba(43,29,20,.22)] sm:p-8">
+      <div className="relative overflow-hidden rounded-[1.5rem] border border-[#ead7c5] bg-gradient-to-br from-[#3a251b] via-[#2B1D14] to-[#1f1510] p-4 text-white shadow-[0_16px_36px_rgba(43,29,20,.18)] sm:rounded-[2rem] sm:p-8">
         <div className="pointer-events-none absolute -right-14 -top-20 h-52 w-52 rounded-full border border-[#e5bf7e]/25" />
         <div className="pointer-events-none absolute -bottom-24 right-20 h-48 w-48 rounded-full bg-[#c96a2b]/10 blur-2xl" />
-        <div className="relative flex flex-col items-center gap-4 text-center sm:flex-row sm:items-start sm:gap-5 sm:text-left">
-          <div className="relative grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-[1.35rem] border border-[#f6d898] bg-gradient-to-br from-[#ffe7ad] to-[#dcae62] text-[#783C2D] shadow-[0_8px_20px_rgba(0,0,0,.2)] sm:h-20 sm:w-20"><UserRound className="h-8 w-8 sm:h-9 sm:w-9" strokeWidth={1.6} /><span className="absolute -bottom-1.5 -right-1.5 h-4 w-4 rounded-full border-2 border-[#2B1D14] bg-[#74c69d]" /></div>
-          <div className="space-y-1">
+        <div className="relative flex items-start gap-3 text-left sm:gap-5">
+          <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-[#f6d898] bg-gradient-to-br from-[#ffe7ad] to-[#dcae62] text-[#783C2D] shadow-[0_8px_20px_rgba(0,0,0,.2)] sm:h-20 sm:w-20"><UserRound className="h-6 w-6 sm:h-9 sm:w-9" strokeWidth={1.6} /><span className="absolute -bottom-1.5 -right-1.5 h-4 w-4 rounded-full border-2 border-[#2B1D14] bg-[#74c69d]" /></div>
+          <div className="min-w-0 flex-1 space-y-1">
           <p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#e5bf7e]">Cake Roven member</p>
-          <div className="flex items-center justify-center gap-2 sm:justify-start">
-              <h2 className="max-w-full truncate font-serif text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <div className="flex min-w-0 items-center gap-2">
+              <h2 className="min-w-0 break-words font-serif text-xl font-bold leading-tight tracking-tight text-white sm:text-3xl">
                 {isAuthenticated ? (profile.name || "Your Cake Roven account") : "Your Cake Roven account"}
               </h2>
             </div>
@@ -242,19 +242,19 @@ export default function ProfilePage() {
             {isAuthenticated && (profile.dob ? <p className="mt-2 text-[10px] text-[#d8bfa3]">Date of birth saved: {profile.dob}</p> : <Link href="/login?mode=signup" className="mt-2 inline-flex min-h-9 items-center rounded-lg border border-white/20 bg-white/10 px-2 text-[10px] font-semibold text-white">Complete your account to add date of birth</Link>)}
           </div>
         </div>
-        <p className="relative mt-5 max-w-2xl text-xs leading-5 text-[#ead9c4] sm:ml-[6.25rem]">{isAuthenticated ? "Your account details, addresses, favourites and rewards are securely saved to your Cake Roven account." : "Sign in to save your details, delivery locations, favourites and rewards."}</p>
-        <div className="relative mt-5 flex items-center justify-center gap-3 sm:ml-[6.25rem] sm:justify-start">
+        <p className="relative mt-4 max-w-2xl text-xs leading-5 text-[#ead9c4] sm:ml-[6.25rem]">{isAuthenticated ? "Your account details, addresses, favourites and rewards are securely saved to your Cake Roven account." : "Sign in to save your details, delivery locations, favourites and rewards."}</p>
+        <div className="relative mt-4 flex flex-wrap items-center gap-2 sm:ml-[6.25rem] sm:gap-3">
           {isAuthenticated ? <button type="button" onClick={signOut} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#fffaf2] px-4 text-xs font-bold text-[#783C2D] shadow-sm transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5bf7e]">Sign out</button> : <Link href="/login" className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#c96a2b] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#a94f20]">Sign in / Create account</Link>}
           <span className="text-[10px] font-semibold text-[#d8bfa3]">Secure account space</span>
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
         {[{ label: "Addresses", value: savedAddresses.length, icon: MapPin }, { label: "Orders", value: customerOrders.length, icon: ShoppingBag }, { label: "Stamps", value: loyaltyCard?.currentStamps ?? 0, icon: Gift }, { label: "Rewards", value: loyaltyCard?.totalRewards ?? 0, icon: Star }, { label: "Liked dishes", value: favoriteItems.length, icon: Heart }].map((stat) => { const Icon = stat.icon; return <div key={stat.label} className="rounded-2xl border border-[#eadfce] bg-white p-3 shadow-[0_6px_18px_rgba(85,54,35,.05)] sm:p-4"><Icon className="h-4 w-4 text-[#c96a2b]" /><p className="mt-2 text-lg font-bold text-[#2B1D14]">{stat.value}</p><p className="text-[9px] font-semibold leading-3 text-[#8b7367] sm:text-[10px]">{stat.label}</p></div>; })}
       </div>
 
       {/* Account Navigation Tabs */}
-      <div className="no-scrollbar mt-5 flex items-center gap-2 overflow-x-auto border-b border-[#eadfce] pb-2">
+      <div className="mt-3 grid grid-cols-2 gap-2 border-b border-[#eadfce] pb-3 sm:mt-5 sm:flex sm:items-center sm:gap-2 sm:overflow-x-auto sm:pb-2">
         {[
           { id: "addresses" as ProfileTab, label: "Saved Addresses", icon: MapPin },
           { id: "orders" as ProfileTab, label: customerOrders.length ? `Order History (${customerOrders.length})` : "Order History", icon: ShoppingBag },
@@ -271,7 +271,7 @@ export default function ProfilePage() {
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               aria-pressed={isActive}
-              className={`flex min-h-11 items-center gap-2 rounded-2xl border px-4 text-xs font-bold shrink-0 transition-all ${
+              className={`${tab.id === "support" ? "col-span-2 sm:col-span-1" : ""} flex min-h-11 w-full items-center justify-start gap-2 rounded-xl border px-3 text-[11px] font-bold transition-all sm:w-auto sm:shrink-0 sm:rounded-2xl sm:px-4 sm:text-xs ${
                 isActive
                   ? "bg-[#2B1D14] text-white border-[#2B1D14] shadow-xs"
                   : "bg-white text-[#5C4326] border-[#E8DCB8] hover:border-[#B89B6C]"
