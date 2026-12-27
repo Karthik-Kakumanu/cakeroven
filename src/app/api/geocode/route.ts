@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org";
+const GUNTUR_SEARCH_VIEWBOX = "80.34,16.38,80.55,16.24";
 const HEADERS = {
   Accept: "application/json",
   "User-Agent": "CakeRovenDeliveryPicker/1.0 (cakeroven@gmail.com)",
@@ -45,7 +46,7 @@ function writeCache(key: string, data: unknown) {
 
 export async function GET(request: NextRequest) {
   const action = request.nextUrl.searchParams.get("action");
-  const params = new URLSearchParams({ format: "jsonv2", addressdetails: "1", limit: "8", countrycodes: "in" });
+  const params = new URLSearchParams({ format: "jsonv2", addressdetails: "1", limit: "40", countrycodes: "in" });
   let endpoint = "";
   let cacheKey = "";
 
@@ -65,14 +66,11 @@ export async function GET(request: NextRequest) {
   } else if (action === "search") {
     const query = request.nextUrl.searchParams.get("q")?.trim();
     if (!query) return NextResponse.json({ error: "q is required" }, { status: 400 });
-    // Search the exact text globally. Guntur is validated after selection,
-    // so other cities and business names must not be forced into Guntur.
     params.set("q", query);
-    if (/guntur|andhra/i.test(query)) {
-      params.set("viewbox", "80.34,16.38,80.55,16.24");
-    }
+    params.set("viewbox", GUNTUR_SEARCH_VIEWBOX);
+    params.set("bounded", "1");
     endpoint = `${NOMINATIM_URL}/search?${params.toString()}`;
-    cacheKey = `search:${query.toLowerCase()}`;
+    cacheKey = `search:guntur-v1:${query.toLowerCase()}`;
   } else {
     return NextResponse.json({ error: "Unsupported geocode action" }, { status: 400 });
   }

@@ -282,6 +282,11 @@ export function GoogleMapLocationPicker({
       const cityName = addr.city || addr.town || addr.village || addr.county || "";
       const postCode = addr.postcode || "";
 
+      if (!streetName && !cityName && !postCode) {
+        setStatusMessage("No mapped address found at this point. Enter the street or area manually; the pin is unchanged.");
+        return;
+      }
+
       setAddressDetails((prev) => ({
         ...prev,
         street: streetName || prev.street,
@@ -289,7 +294,11 @@ export function GoogleMapLocationPicker({
         pincode: postCode || prev.pincode,
         landmark: addr.amenity || addr.shop || prev.landmark,
       }));
-      setStatusMessage((prev) => (prev.startsWith("Pin moved.") ? "" : prev));
+      setStatusMessage((prev) =>
+        prev.startsWith("Pin moved.") || prev.startsWith("Pin selected.")
+          ? "Address found. Add your house or flat number, then save."
+          : prev
+      );
     } catch {
       if (controller.signal.aborted && !timedOut) return;
       setStatusMessage(
@@ -489,10 +498,10 @@ export function GoogleMapLocationPicker({
   };
 
   const locationSuggestions = useMemo(() => {
-    const combined = [...filteredSuggestions, ...remoteSuggestions];
+    const combined = [...remoteSuggestions, ...filteredSuggestions];
     const seen = new Set<string>();
     return combined.filter((item) => {
-      const locationKey = `${Math.round(item.lat * 10000)}:${Math.round(item.lng * 10000)}`;
+      const locationKey = `${item.name.trim().toLowerCase()}:${Math.round(item.lat * 100000)}:${Math.round(item.lng * 100000)}`;
       if (seen.has(locationKey)) return false;
       seen.add(locationKey);
       return true;
@@ -523,12 +532,19 @@ export function GoogleMapLocationPicker({
   };
 
   const handleManualPinChange = useCallback((lat: number, lng: number) => {
-    setAddressDetails((prev) => ({ ...prev, street: "", city: "", pincode: "" }));
+    const sameLocation = Math.abs(coords.lat - lat) < 0.00001 && Math.abs(coords.lng - lng) < 0.00001;
+    if (!sameLocation) {
+      setAddressDetails((prev) => ({ ...prev, street: "", city: "", pincode: "" }));
+    }
     setCoords({ lat, lng });
     setPinSource("map");
-    setStatusMessage("Pin moved. The address and distance are being updated for this map location.");
+    setStatusMessage(
+      sameLocation
+        ? "Pin selected. Looking up the address for this location."
+        : "Pin moved. The address and distance are being updated for this map location."
+    );
     fetchAddressForCoords(lat, lng);
-  }, [fetchAddressForCoords]);
+  }, [coords.lat, coords.lng, fetchAddressForCoords]);
 
   const handleSubmit = () => {
     if (!hasCustomerPin) {
@@ -679,7 +695,7 @@ export function GoogleMapLocationPicker({
             {isSearchingLocations ? "Searching…" : "Search address"}
           </button>
           <p className="mt-1.5 text-[10px] leading-4 text-[#7A5E38]">
-            Address searches are sent to OpenStreetMap&apos;s Nominatim service when you submit them.
+            Search mapped places in Guntur. For an unlisted street or house, use GPS or tap the exact point on the map.
           </p>
         </div>
 
@@ -777,7 +793,7 @@ export function GoogleMapLocationPicker({
       </div>
 
       <div className="flex items-center justify-between gap-3 border-b border-[#E8DCB8] bg-white px-3 py-2 text-[10px] font-semibold text-[#7A5E38]">
-        <span>Move the orange pin to your doorstep</span>
+        <span>Tap the orange pin to look up its address, or drag it to move it</span>
         <span className="shrink-0 text-[#A88962]">Dashed ring = {STORE_CONFIG.deliveryRadiusKm} km delivery area</span>
       </div>
 

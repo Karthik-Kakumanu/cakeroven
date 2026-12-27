@@ -158,7 +158,20 @@ export function InteractiveDeliveryMap({
           })
             .setLngLat([lng, lat])
             .addTo(map);
+          let dragged = false;
+          element.addEventListener("pointerdown", () => {
+            dragged = false;
+          });
+          marker.on("dragstart", () => {
+            dragged = true;
+          });
           marker.on("dragend", () => {
+            const point = marker.getLngLat();
+            onPinChangeRef.current(point.lat, point.lng);
+          });
+          element.addEventListener("click", (event) => {
+            event.stopPropagation();
+            if (dragged) return;
             const point = marker.getLngLat();
             onPinChangeRef.current(point.lat, point.lng);
           });
