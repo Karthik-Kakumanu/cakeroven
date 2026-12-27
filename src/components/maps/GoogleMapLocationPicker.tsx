@@ -548,7 +548,6 @@ export function GoogleMapLocationPicker({
   }, [coords.lat, coords.lng, fetchAddressForCoords]);
 
   const continueToAddressDetails = () => {
-    setShowAddressDetails(true);
     window.requestAnimationFrame(() => {
       detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       window.setTimeout(() => flatInputRef.current?.focus({ preventScroll: true }), 250);
