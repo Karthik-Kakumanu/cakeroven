@@ -213,6 +213,7 @@ export function GoogleMapLocationPicker({
   const detailsRef = useRef<HTMLDivElement>(null);
   const reverseGeocodeControllerRef = useRef<AbortController | null>(null);
   const searchControllerRef = useRef<AbortController | null>(null);
+  const [showAddressDetails, setShowAddressDetails] = useState(Boolean(initialAddress));
 
   const distanceKm = useMemo(() => {
     return calculateDistanceKm(
@@ -548,6 +549,7 @@ export function GoogleMapLocationPicker({
   }, [coords.lat, coords.lng, fetchAddressForCoords]);
 
   const continueToAddressDetails = () => {
+    setShowAddressDetails(true);
     window.requestAnimationFrame(() => {
       detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       window.setTimeout(() => flatInputRef.current?.focus({ preventScroll: true }), 250);
@@ -645,7 +647,7 @@ export function GoogleMapLocationPicker({
       </div>
 
       {/* Search Input Bar for Guntur Localities */}
-      <div className="relative z-[1000] shrink-0 border-b border-[#E8DCB8] bg-white/95 p-3">
+      {!showAddressDetails && <div className="relative z-[1000] shrink-0 border-b border-[#E8DCB8] bg-white/95 p-3">
         <div className="relative">
           <div className="relative">
             <Search className="w-4 h-4 text-[#9A7B4F] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -756,10 +758,10 @@ export function GoogleMapLocationPicker({
             )}
           </div>
         )}
-      </div>
+      </div>}
 
       {/* Interactive map with a draggable customer marker */}
-      <div className="relative h-[220px] sm:h-[260px] lg:h-[280px] flex-none overflow-hidden border-y border-[#E8DCB8] bg-[#F5EFE6] shadow-[inset_0_1px_0_rgba(255,255,255,.7)]">
+      <div className={`relative flex-none overflow-hidden border-y border-[#E8DCB8] bg-[#F5EFE6] shadow-[inset_0_1px_0_rgba(255,255,255,.7)] transition-[height] duration-300 ${showAddressDetails ? "h-[120px] sm:h-[140px] lg:h-[160px]" : "h-[220px] sm:h-[260px] lg:h-[280px]"}`}>
         <InteractiveDeliveryMap
           position={coords}
           storePosition={CAKE_ROVEN_LOCATION}
@@ -802,10 +804,16 @@ export function GoogleMapLocationPicker({
 
       <div className="flex items-center justify-between gap-3 border-b border-[#E8DCB8] bg-white px-3 py-2 text-[10px] font-semibold text-[#7A5E38]">
         <span className="min-w-0">Tap the orange pin to look up its address, or drag it to move it</span>
-        <span className="hidden shrink-0 text-[#A88962] sm:inline">Dashed ring = {STORE_CONFIG.deliveryRadiusKm} km delivery area</span>
+        {showAddressDetails ? (
+          <button type="button" onClick={() => setShowAddressDetails(false)} className="min-h-8 shrink-0 rounded-lg bg-[#FEEBC8] px-2.5 font-bold text-[#9B4F21]">
+            Change pin
+          </button>
+        ) : (
+          <span className="hidden shrink-0 text-[#A88962] sm:inline">Dashed ring = {STORE_CONFIG.deliveryRadiusKm} km delivery area</span>
+        )}
       </div>
 
-      {hasCustomerPin && (
+      {hasCustomerPin && !showAddressDetails && (
         <div className="border-b border-[#E8DCB8] bg-[#fffaf3] p-3">
           <button
             type="button"
