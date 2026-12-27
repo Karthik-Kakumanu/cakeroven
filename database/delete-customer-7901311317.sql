@@ -1,4 +1,4 @@
--- Permanent deletion requested for customer phone 7901311317.
+  -- Permanent deletion requested for customer phone 7901311317.
 -- Run this in the u286904385_cakeroven_main database only.
 START TRANSACTION;
 

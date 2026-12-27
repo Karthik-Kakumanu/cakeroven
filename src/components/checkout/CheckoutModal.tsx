@@ -54,7 +54,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
 
   const { placeOrder } = useOrderStore();
   const storeOpen = useDemoSettingsStore((state) => state.storeOpen);
-  const { isAuthenticated, profile, savedAddresses, selectedAddressId, setSelectedAddress, updateProfile, addAddress } =
+  const { isAuthenticated, profile, savedAddresses, selectedAddressId, setSelectedAddress, updateProfile, addAddress, updateAddress } =
     useUserStore();
 
   const activeAddr =
@@ -249,6 +249,16 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
       });
       const data = (await response.json().catch(() => ({}))) as { message?: string; errorId?: string };
       if (!response.ok) throw new Error(`${data.message || "Unable to place your order."}${data.errorId ? ` Reference: ${data.errorId}` : ""}`);
+      if (orderType === "delivery" && activeAddr) {
+        updateAddress(activeAddr.id, {
+          flat: flat.trim(),
+          street: street.trim(),
+          landmark: landmark.trim(),
+          city: city.trim(),
+          pincode: pincode.trim(),
+          isDefault: true,
+        });
+      }
       placeOrder(newOrder);
     } catch (error) {
       setIsSubmitting(false);
@@ -410,15 +420,16 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
                         setCity(addr.city);
                         setPincode(addr.pincode);
                       }}
-                      className={`flex-1 p-2 rounded-xl border text-left text-xs transition-all ${
+                      aria-pressed={isSelected}
+                      className={`min-h-11 min-w-0 flex-1 basis-[calc(50%-0.5rem)] rounded-xl border px-3 py-2 text-left text-xs transition-all ${
                         isSelected
                           ? "bg-[#FEEBC8]/40 border-[#D54F62] font-bold"
                           : "bg-[#FAF7F2] border-[#E8DCB8] text-[#5C4326]"
                       }`}
                     >
                       <span className="block text-[11px] font-bold">{addr.tag}</span>
-                      <span className="text-[10px] text-[#7A5E38] truncate block">
-                        {addr.flat}
+                      <span className="block line-clamp-2 break-words text-[10px] text-[#7A5E38]">
+                        {[addr.flat, addr.street].filter(Boolean).join(", ")}
                       </span>
                     </button>
                   );
@@ -433,6 +444,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
                       required
                       value={flat}
                       onChange={(e) => setFlat(e.target.value)}
+                      autoComplete="address-line2"
                       placeholder="Flat / Floor *"
                       className="min-h-11 w-full text-base sm:text-xs p-2.5 rounded-xl border border-[#E8DCB8] outline-none bg-[#FAF7F2]"
                     />
@@ -443,6 +455,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
                       required
                       value={street}
                       onChange={(e) => setStreet(e.target.value)}
+                      autoComplete="address-line1"
                       placeholder="Street / Area Name *"
                       className="min-h-11 w-full text-base sm:text-xs p-2.5 rounded-xl border border-[#E8DCB8] outline-none bg-[#FAF7F2]"
                     />
@@ -461,12 +474,14 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
+                    autoComplete="address-level2"
                     className="min-h-11 w-full text-base sm:text-xs p-2.5 rounded-xl border border-[#E8DCB8] outline-none bg-[#FAF7F2]"
                   />
                   <input
                     type="text"
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value)}
+                    autoComplete="postal-code"
                     className="min-h-11 w-full text-base sm:text-xs p-2.5 rounded-xl border border-[#E8DCB8] outline-none bg-[#FAF7F2]"
                   />
                 </div>

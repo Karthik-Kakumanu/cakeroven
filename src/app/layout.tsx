@@ -8,6 +8,7 @@ import { CustomerSessionHydrator } from "@/components/common/CustomerSessionHydr
 import { CartDrawerMount } from "@/components/cart/CartDrawerMount";
 import { WebMcpRegistration } from "@/components/common/WebMcpRegistration";
 import { LOCAL_SEARCH_TERMS, SITE_URL, defaultSocialImage } from "@/lib/seo";
+import "maplibre-gl/dist/maplibre-gl.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

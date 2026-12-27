@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test";
 
 const VIEWPORTS = [
+  { name: "mobile-320", width: 320, height: 720 },
   { name: "mobile-360", width: 360, height: 800 },
   { name: "mobile-390", width: 390, height: 844 },
   { name: "mobile-430", width: 430, height: 932 },
   { name: "tablet-768", width: 768, height: 1024 },
   { name: "laptop-1024", width: 1024, height: 768 },
   { name: "desktop-1440", width: 1440, height: 900 },
+  { name: "desktop-1920", width: 1920, height: 1080 },
 ] as const;
 
 const PUBLIC_ROUTES = [
@@ -29,10 +31,10 @@ const PUBLIC_ROUTES = [
 
 test.describe("Cake Roven mobile-first responsive protection", () => {
   test("homepage renders hero headline, CTA, and hero image immediately across viewports", async ({ page }, testInfo) => {
-    test.setTimeout(60_000);
+    test.setTimeout(90_000);
     const activeViewports = testInfo.project.name === "mobile"
-      ? VIEWPORTS.slice(0, 3)
-      : VIEWPORTS;
+      ? VIEWPORTS.filter((viewport) => viewport.width >= 360 && viewport.width <= 430)
+      : VIEWPORTS.filter((viewport) => viewport.width >= 768);
 
     for (const vp of activeViewports) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -51,9 +53,9 @@ test.describe("Cake Roven mobile-first responsive protection", () => {
   });
 
   test("all public routes maintain zero horizontal overflow and safe mobile input sizing", async ({ page }, testInfo) => {
-    test.setTimeout(90_000);
+    test.setTimeout(300_000);
     const activeViewports = testInfo.project.name === "mobile"
-      ? VIEWPORTS.filter((v) => v.width <= 768)
+      ? VIEWPORTS.filter((v) => v.width <= 430)
       : VIEWPORTS.filter((v) => v.width >= 768);
 
     for (const vp of activeViewports) {

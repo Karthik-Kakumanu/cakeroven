@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import "leaflet/dist/leaflet.css";
-import type { CircleMarker as LeafletCircleMarker, Map as LeafletMap } from "leaflet";
+import type { Map as MapLibreMap, Marker as MapLibreMarker } from "maplibre-gl";
 import { ExternalLink, LocateFixed } from "lucide-react";
+import { OPENFREEMAP_STYLE_URL } from "@/lib/map-config";
 import { STORE_CONFIG } from "@/store/store-config";
 import { calculateDistanceKm } from "@/components/maps/GoogleMapLocationPicker";
 
@@ -13,29 +13,6 @@ interface LiveRiderMapProps {
   rider?: Point;
   destination?: { latitude?: number; longitude?: number };
   label?: string;
-}
-
-const SCRIPT_ID = "google-maps-js";
-
-function loadMaps(apiKey: string) {
-  return new Promise<void>((resolve, reject) => {
-    if ((window as any).google?.maps) return resolve();
-    const existing = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
-    if (existing) {
-      existing.addEventListener("load", () => resolve(), { once: true });
-      existing.addEventListener("error", () => reject(new Error("Google Maps failed to load")), { once: true });
-      return;
-    }
-    const callback = `__cakeRovenLiveMapsReady_${Date.now()}`;
-    (window as any)[callback] = () => resolve();
-    const script = document.createElement("script");
-    script.id = SCRIPT_ID;
-    script.async = true;
-    script.defer = true;
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&callback=${callback}`;
-    script.onerror = () => reject(new Error("Google Maps failed to load"));
-    document.head.appendChild(script);
-  });
 }
 
 function formatUpdatedAgo(updatedAt?: string) {
@@ -50,13 +27,25 @@ function formatUpdatedAgo(updatedAt?: string) {
   return "Live GPS";
 }
 
+function createMapMarker(className: string, label: string) {
+  const marker = document.createElement("div");
+  marker.className = className;
+  marker.setAttribute("aria-label", label);
+  marker.title = label;
+  return marker;
+}
+
 export function LiveRiderMap({ rider, destination, label = "Live delivery location" }: LiveRiderMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const googleMapRef = useRef<any>(null);
-  const googleRiderMarkerRef = useRef<any>(null);
-  const leafletMapRef = useRef<LeafletMap | null>(null);
-  const leafletRiderMarkerRef = useRef<LeafletCircleMarker | null>(null);
-  const [useLeaflet, setUseLeaflet] = useState(() => !process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY);
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const riderMarkerRef = useRef<MapLibreMarker | null>(null);
+  const currentCoordsRef = useRef<{
+    riderLatitude?: number;
+    riderLongitude?: number;
+    destinationLatitude?: number;
+    destinationLongitude?: number;
+  }>({});
+  const [mapError, setMapError] = useState("");
 
   const riderLatitude = rider && Number.isFinite(Number(rider.latitude)) ? Number(rider.latitude) : undefined;
   const riderLongitude = rider && Number.isFinite(Number(rider.longitude)) ? Number(rider.longitude) : undefined;
@@ -64,188 +53,113 @@ export function LiveRiderMap({ rider, destination, label = "Live delivery locati
   const destinationLongitude = destination && Number.isFinite(Number(destination.longitude)) ? Number(destination.longitude) : undefined;
   const hasRiderPin = riderLatitude != null && riderLongitude != null;
 
-  const initialCoordsRef = useRef({ riderLatitude, riderLongitude, destinationLatitude, destinationLongitude });
-  initialCoordsRef.current = { riderLatitude, riderLongitude, destinationLatitude, destinationLongitude };
+  currentCoordsRef.current = { riderLatitude, riderLongitude, destinationLatitude, destinationLongitude };
 
-  // Google Maps initialization (only when API key is configured and hasn't failed).
   useEffect(() => {
-    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-    if (!apiKey || useLeaflet || !containerRef.current || !hasRiderPin) return;
-
-    let disposed = false;
-    void loadMaps(apiKey)
-      .then(() => {
-        if (disposed || !containerRef.current) return;
-        const { riderLatitude: rLat, riderLongitude: rLng, destinationLatitude: dLat, destinationLongitude: dLng } = initialCoordsRef.current;
-        if (rLat == null || rLng == null) return;
-        const google = (window as any).google;
-        const riderPosition = { lat: rLat, lng: rLng };
-        const map = new google.maps.Map(containerRef.current, {
-          center: riderPosition,
-          zoom: 15,
-          mapTypeControl: false,
-          streetViewControl: false,
-          fullscreenControl: false,
-          gestureHandling: "greedy",
-        });
-        const riderMarker = new google.maps.Marker({
-          map,
-          position: riderPosition,
-          title: "Delivery partner location",
-          icon: {
-            path: google.maps.SymbolPath.CIRCLE,
-            scale: 10,
-            fillColor: "#D54F62",
-            fillOpacity: 1,
-            strokeColor: "#fff",
-            strokeWeight: 3,
-          },
-        });
-        new google.maps.Marker({
-          map,
-          position: { lat: STORE_CONFIG.latitude, lng: STORE_CONFIG.longitude },
-          title: "Cake Roven",
-          icon: {
-            path: google.maps.SymbolPath.CIRCLE,
-            scale: 7,
-            fillColor: "#2B1D14",
-            fillOpacity: 1,
-            strokeColor: "#fff",
-            strokeWeight: 2,
-          },
-        });
-        if (dLat != null && dLng != null) {
-          new google.maps.Marker({
-            map,
-            position: { lat: dLat, lng: dLng },
-            title: "Delivery destination",
-            label: "D",
-          });
-          const bounds = new google.maps.LatLngBounds();
-          bounds.extend(riderPosition);
-          bounds.extend({ lat: dLat, lng: dLng });
-          map.fitBounds(bounds, 56);
-        }
-        googleMapRef.current = map;
-        googleRiderMarkerRef.current = riderMarker;
-      })
-      .catch(() => {
-        if (!disposed) setUseLeaflet(true);
-      });
-
-    return () => {
-      disposed = true;
-      googleMapRef.current = null;
-      googleRiderMarkerRef.current = null;
-    };
-  }, [hasRiderPin, useLeaflet]);
-
-  // Smooth Google Maps marker update on coordinate changes.
-  useEffect(() => {
-    if (useLeaflet || riderLatitude == null || riderLongitude == null || !googleRiderMarkerRef.current || !googleMapRef.current) return;
-    const position = { lat: riderLatitude, lng: riderLongitude };
-    googleRiderMarkerRef.current.setPosition(position);
-    googleMapRef.current.panTo(position);
-  }, [riderLatitude, riderLongitude, useLeaflet]);
-
-  // Leaflet / OpenStreetMap fallback initialization.
-  useEffect(() => {
-    if (!useLeaflet || !containerRef.current || !hasRiderPin) return;
+    if (!hasRiderPin || !containerRef.current) return;
 
     let disposed = false;
     let resizeObserver: ResizeObserver | null = null;
+    let resizeFrame = 0;
+    let resizeTimeout = 0;
 
-    void import("leaflet").then((L) => {
-      if (disposed || !containerRef.current) return;
-      const { riderLatitude: rLat, riderLongitude: rLng, destinationLatitude: dLat, destinationLongitude: dLng } = initialCoordsRef.current;
-      if (rLat == null || rLng == null) return;
+    void import("maplibre-gl")
+      .then(({ default: maplibregl }) => {
+        if (disposed || !containerRef.current) return;
+        const current = currentCoordsRef.current;
+        if (current.riderLatitude == null || current.riderLongitude == null) return;
 
-      const map = L.map(containerRef.current, {
-        center: [rLat, rLng],
-        zoom: 15,
-        scrollWheelZoom: false,
-        zoomControl: false,
-      });
-      leafletMapRef.current = map;
-      L.control.zoom({ position: "bottomleft" }).addTo(map);
+        const map = new maplibregl.Map({
+          container: containerRef.current,
+          style: OPENFREEMAP_STYLE_URL,
+          center: [current.riderLongitude, current.riderLatitude],
+          zoom: 15,
+          scrollZoom: false,
+        });
+        mapRef.current = map;
+        map.addControl(new maplibregl.NavigationControl(), "bottom-left");
 
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap",
-      }).addTo(map);
-
-      const refreshSize = () => {
-        if (!disposed && leafletMapRef.current) {
-          leafletMapRef.current.invalidateSize({ animate: false, pan: false });
+        const refreshMapSize = () => {
+          if (!disposed) map.resize();
+        };
+        resizeFrame = window.requestAnimationFrame(refreshMapSize);
+        resizeTimeout = window.setTimeout(refreshMapSize, 180);
+        resizeObserver =
+          typeof ResizeObserver !== "undefined"
+            ? new ResizeObserver(refreshMapSize)
+            : null;
+        if (resizeObserver && containerRef.current) {
+          resizeObserver.observe(containerRef.current);
         }
-      };
-      window.requestAnimationFrame(refreshSize);
-      window.setTimeout(refreshSize, 200);
-      if (typeof ResizeObserver !== "undefined") {
-        resizeObserver = new ResizeObserver(refreshSize);
-        resizeObserver.observe(containerRef.current);
-      }
 
-      // Store pin
-      L.circleMarker([STORE_CONFIG.latitude, STORE_CONFIG.longitude], {
-        radius: 6,
-        color: "#ffffff",
-        weight: 2,
-        fillColor: "#2B1D14",
-        fillOpacity: 1,
-      })
-        .addTo(map)
-        .bindTooltip("Cake Roven");
-
-      // Destination pin
-      if (dLat != null && dLng != null) {
-        L.circleMarker([dLat, dLng], {
-          radius: 8,
-          color: "#ffffff",
-          weight: 2.5,
-          fillColor: "#DD6B20",
-          fillOpacity: 1,
+        new maplibregl.Marker({
+          element: createMapMarker("delivery-store-marker", "Cake Roven"),
         })
-          .addTo(map)
-          .bindTooltip("Delivery location");
-      }
+          .setLngLat([STORE_CONFIG.longitude, STORE_CONFIG.latitude])
+          .addTo(map);
 
-      // Live Rider pin
-      const riderMarker = L.circleMarker([rLat, rLng], {
-        radius: 10,
-        color: "#ffffff",
-        weight: 3,
-        fillColor: "#D54F62",
-        fillOpacity: 1,
+        if (
+          current.destinationLatitude != null &&
+          current.destinationLongitude != null
+        ) {
+          new maplibregl.Marker({
+            element: createMapMarker("delivery-destination-marker", "Delivery destination"),
+          })
+            .setLngLat([current.destinationLongitude, current.destinationLatitude])
+            .addTo(map);
+        }
+
+        const riderMarker = new maplibregl.Marker({
+          element: createMapMarker("delivery-rider-marker", "Delivery partner"),
+          anchor: "center",
+        })
+          .setLngLat([current.riderLongitude, current.riderLatitude])
+          .addTo(map);
+        riderMarkerRef.current = riderMarker;
+
+        if (
+          current.destinationLatitude != null &&
+          current.destinationLongitude != null
+        ) {
+          map.fitBounds(
+            [
+              [current.riderLongitude, current.riderLatitude],
+              [current.destinationLongitude, current.destinationLatitude],
+            ],
+            { padding: 36, maxZoom: 16 },
+          );
+        }
+
+        let mapErrorReported = false;
+        map.on("error", () => {
+          if (mapErrorReported) return;
+          mapErrorReported = true;
+          setMapError("The live map could not load. The latest GPS position is shown above.");
+        });
       })
-        .addTo(map)
-        .bindTooltip("Delivery partner", { permanent: true, direction: "top" });
-      leafletRiderMarkerRef.current = riderMarker;
-
-      if (dLat != null && dLng != null) {
-        const bounds = L.latLngBounds([
-          [rLat, rLng],
-          [dLat, dLng],
-        ]);
-        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 16 });
-      }
-    });
+      .catch(() => {
+        if (!disposed) {
+          setMapError("The live map could not load. The latest GPS position is shown above.");
+        }
+      });
 
     return () => {
       disposed = true;
       resizeObserver?.disconnect();
-      leafletMapRef.current?.remove();
-      leafletMapRef.current = null;
-      leafletRiderMarkerRef.current = null;
+      window.cancelAnimationFrame(resizeFrame);
+      window.clearTimeout(resizeTimeout);
+      mapRef.current?.remove();
+      mapRef.current = null;
+      riderMarkerRef.current = null;
     };
-  }, [hasRiderPin, useLeaflet]);
+  }, [hasRiderPin]);
 
-  // Smooth Leaflet marker update on coordinate changes.
   useEffect(() => {
-    if (!useLeaflet || riderLatitude == null || riderLongitude == null || !leafletRiderMarkerRef.current || !leafletMapRef.current) return;
-    leafletRiderMarkerRef.current.setLatLng([riderLatitude, riderLongitude]);
-    leafletMapRef.current.panTo([riderLatitude, riderLongitude]);
-  }, [riderLatitude, riderLongitude, useLeaflet]);
+    if (riderLatitude == null || riderLongitude == null) return;
+    const position = [riderLongitude, riderLatitude] as [number, number];
+    riderMarkerRef.current?.setLngLat(position);
+    mapRef.current?.panTo(position);
+  }, [riderLatitude, riderLongitude]);
 
   if (!hasRiderPin) {
     return (
@@ -276,15 +190,16 @@ export function LiveRiderMap({ rider, destination, label = "Live delivery locati
         </div>
       </div>
       <div ref={containerRef} className="h-56 w-full" role="application" aria-label={label} />
+      {mapError && <p className="bg-amber-50 px-3 py-2 text-[11px] text-amber-900" role="alert">{mapError}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 text-[10px] text-[#846b65]">
         <span>Live coordinates refresh automatically while the rider is on delivery.</span>
         <a
-          href={`https://www.google.com/maps?q=${riderLatitude},${riderLongitude}`}
+          href={`https://www.openstreetmap.org/?mlat=${riderLatitude}&mlon=${riderLongitude}#map=16/${riderLatitude}/${riderLongitude}`}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 font-bold text-[#D54F62] hover:underline"
         >
-          Open in Google Maps
+          Open in OpenStreetMap
           <ExternalLink className="h-3 w-3" />
         </a>
       </div>

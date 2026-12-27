@@ -144,7 +144,7 @@ export function AddressSelectorModal({ onClose, addressToEdit }: AddressSelector
               </div>
               <button
                 onClick={onClose}
-                className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20"
+                className="relative grid min-h-11 min-w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -195,13 +195,14 @@ export function AddressSelectorModal({ onClose, addressToEdit }: AddressSelector
                     Saved Addresses ({savedAddresses.length})
                   </span>
                   <button
+                    type="button"
                     onClick={() => {
                       setEditingAddress(undefined);
                       setInitialCoords(CAKE_ROVEN_LOCATION);
                       setStatusMessage("");
                       setViewMode("map");
                     }}
-                    className="text-[11px] font-bold text-[#DD6B20] hover:underline flex items-center gap-1"
+                    className="flex min-h-11 items-center gap-1 text-[11px] font-bold text-[#DD6B20] hover:underline"
                   >
                     <Compass className="w-3 h-3" />
                     <span>Open Location Map</span>
@@ -359,7 +360,7 @@ export function AddressSelectorModal({ onClose, addressToEdit }: AddressSelector
                             setStatusMessage("");
                             setViewMode("map");
                           }}
-                          className="rounded-lg border border-[#d7b37c] bg-white px-2.5 py-1.5 text-[10px] font-bold text-[#9b4f21] transition hover:bg-[#fff3df]"
+                          className="min-h-11 rounded-lg border border-[#d7b37c] bg-white px-2.5 text-[10px] font-bold text-[#9b4f21] transition hover:bg-[#fff3df]"
                         >
                           Edit
                         </button>
@@ -369,7 +370,7 @@ export function AddressSelectorModal({ onClose, addressToEdit }: AddressSelector
                               e.stopPropagation();
                               deleteAddress(addr.id);
                             }}
-                            className="text-stone-300 hover:text-rose-600 p-1 transition-colors"
+                            className="grid min-h-11 min-w-11 place-items-center text-stone-300 transition-colors hover:text-rose-600"
                             title="Delete address"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -392,13 +393,14 @@ export function AddressSelectorModal({ onClose, addressToEdit }: AddressSelector
 
               {/* Add New Delivery Address on Google Maps Button */}
               <button
+                type="button"
                 onClick={() => {
                   setEditingAddress(undefined);
                   setInitialCoords(CAKE_ROVEN_LOCATION);
                   setStatusMessage("");
                   setViewMode("map");
                 }}
-                className="w-full flex items-center justify-center gap-2 rounded-2xl border border-[#d7b37c] bg-gradient-to-r from-[#fffaf2] to-[#fff3df] p-3.5 text-xs font-bold text-[#9b4f21] shadow-[0_8px_20px_-18px_rgba(120,60,45,.8)] transition-all hover:border-[#c96a2b] hover:shadow-md active:scale-[0.99]"
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-[#d7b37c] bg-gradient-to-r from-[#fffaf2] to-[#fff3df] p-3.5 text-xs font-bold text-[#9b4f21] shadow-[0_8px_20px_-18px_rgba(120,60,45,.8)] transition-all hover:border-[#c96a2b] hover:shadow-md active:scale-[0.99]"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add a new delivery location</span>

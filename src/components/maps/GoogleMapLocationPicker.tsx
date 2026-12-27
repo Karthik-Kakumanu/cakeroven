@@ -5,7 +5,6 @@ import { SavedAddress } from "@/types/cafe";
 import { STORE_CONFIG } from "@/store/store-config";
 import { isWithinDeliveryRadius } from "@/lib/delivery-coverage";
 import { InteractiveDeliveryMap } from "@/components/maps/InteractiveDeliveryMap";
-import { GoogleDeliveryMap } from "@/components/maps/GoogleDeliveryMap";
 import {
   Navigation,
   Search,
@@ -196,6 +195,7 @@ export function GoogleMapLocationPicker({
   const [isSearching, setIsSearching] = useState(false);
   const [remoteSuggestions, setRemoteSuggestions] = useState<LocationSuggestion[]>([]);
   const [isSearchingLocations, setIsSearchingLocations] = useState(false);
+  const [hasSearchedLocations, setHasSearchedLocations] = useState(false);
   const [searchError, setSearchError] = useState("");
   const [isLocating, setIsLocating] = useState(false);
   const [reverseGeocoding, setReverseGeocoding] = useState(false);
@@ -209,8 +209,9 @@ export function GoogleMapLocationPicker({
   });
   const [statusMessage, setStatusMessage] = useState(initialStatusMessage);
   const [gpsAccuracyMeters, setGpsAccuracyMeters] = useState<number | null>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
   const flatInputRef = useRef<HTMLInputElement>(null);
+  const reverseGeocodeControllerRef = useRef<AbortController | null>(null);
+  const searchControllerRef = useRef<AbortController | null>(null);
 
   const distanceKm = useMemo(() => {
     return calculateDistanceKm(
@@ -256,15 +257,25 @@ export function GoogleMapLocationPicker({
           ? `This pin is ${distanceKm.toFixed(2)} km straight-line from Cake Roven and within the delivery radius.`
           : deliveryEligibility.reason;
 
-  // Reverse geocode whenever coords change
+  // Refresh a saved GPS address when the picker opens.
   const fetchAddressForCoords = useCallback(async (lat: number, lng: number) => {
+    reverseGeocodeControllerRef.current?.abort();
+    const controller = new AbortController();
+    reverseGeocodeControllerRef.current = controller;
+    let timedOut = false;
+    const timeout = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 12000);
     setReverseGeocoding(true);
     try {
       const res = await fetch(
-        `/api/geocode?action=reverse&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`
+        `/api/geocode?action=reverse&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`,
+        { signal: controller.signal }
       );
       if (!res.ok) throw new Error(`Reverse geocoding failed with status ${res.status}`);
       const data = await res.json();
+      if (controller.signal.aborted) return;
       const addr = data.address || {};
       const streetName =
         [addr.road, addr.suburb || addr.neighbourhood].filter(Boolean).join(", ");
@@ -278,18 +289,40 @@ export function GoogleMapLocationPicker({
         pincode: postCode || prev.pincode,
         landmark: addr.amenity || addr.shop || prev.landmark,
       }));
+      setStatusMessage((prev) => (prev.startsWith("Pin moved.") ? "" : prev));
     } catch {
-      setStatusMessage("Could not look up street details. Enter your street or area manually; the selected pin is unchanged.");
+      if (controller.signal.aborted && !timedOut) return;
+      setStatusMessage(
+        timedOut
+          ? "Address lookup took too long. Enter your street or area manually; the selected pin is unchanged."
+          : "Could not look up street details. Enter your street or area manually; the selected pin is unchanged."
+      );
     } finally {
-      setReverseGeocoding(false);
+      window.clearTimeout(timeout);
+      if (reverseGeocodeControllerRef.current === controller) {
+        reverseGeocodeControllerRef.current = null;
+        setReverseGeocoding(false);
+      }
     }
+  }, []);
+
+  const cancelAddressLookup = useCallback(() => {
+    reverseGeocodeControllerRef.current?.abort();
+    reverseGeocodeControllerRef.current = null;
+    setReverseGeocoding(false);
+    setStatusMessage("");
+  }, []);
+
+  useEffect(() => () => {
+    reverseGeocodeControllerRef.current?.abort();
+    searchControllerRef.current?.abort();
   }, []);
 
   useEffect(() => {
     if (initialPinSource === "gps") {
-      fetchAddressForCoords(coords.lat, coords.lng);
+      fetchAddressForCoords(initialLocation.lat, initialLocation.lng);
     }
-  }, [coords.lat, coords.lng, fetchAddressForCoords, initialPinSource]);
+  }, [fetchAddressForCoords, initialLocation.lat, initialLocation.lng, initialPinSource]);
 
   // Detect exact GPS location using browser Geolocation API
   const handleDetectGPS = useCallback(() => {
@@ -303,6 +336,7 @@ export function GoogleMapLocationPicker({
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
+        setAddressDetails((prev) => ({ ...prev, street: "", city: "", pincode: "" }));
         setCoords({ lat: latitude, lng: longitude });
         setGpsAccuracyMeters(Number.isFinite(position.coords.accuracy) ? Math.round(position.coords.accuracy) : null);
         setPinSource("gps");
@@ -332,8 +366,13 @@ export function GoogleMapLocationPicker({
   // Filter Guntur suggestions based on search
   const filteredSuggestions = useMemo<LocationSuggestion[]>(() => {
     const q = searchQuery.trim().toLowerCase();
+    const queryTerms = q.split(/[^a-z0-9]+/).filter(Boolean);
+    const matchesQuery = (item: { name: string; area: string; city?: string; pincode: string }) => {
+      const searchable = `${item.name} ${item.area} ${item.city ?? ""} ${item.pincode}`.toLowerCase();
+      return queryTerms.every((term) => searchable.includes(term));
+    };
     const gunturSuggestions = GUNTUR_LANDMARKS.filter(
-      (l) => !q || l.name.toLowerCase().includes(q) || l.area.toLowerCase().includes(q)
+      (item) => !q || matchesQuery({ ...item, city: "Guntur" })
     ).map((item) => ({
       ...item,
       id: `area:${item.name}`,
@@ -342,7 +381,7 @@ export function GoogleMapLocationPicker({
       source: "area" as const,
     }));
     const indiaSuggestions = INDIA_LOCATION_PRESETS.filter(
-      (l) => !q || l.name.toLowerCase().includes(q) || l.area.toLowerCase().includes(q)
+      (item) => !q || matchesQuery({ ...item, pincode: item.pincode })
     ).map((item) => ({
       ...item,
       id: `preset:${item.name}`,
@@ -357,92 +396,97 @@ export function GoogleMapLocationPicker({
     return [...gunturSuggestions, ...localGuntur, ...indiaSuggestions];
   }, [searchQuery]);
 
-  useEffect(() => {
+  const handleSearchLocations = async () => {
     const query = searchQuery.trim();
-    if (query.length > 0) setIsSearching(true);
-    setRemoteSuggestions([]);
-    setSearchError("");
-    setIsSearchingLocations(false);
-
     if (query.length < 3) return;
 
-    setIsSearchingLocations(true);
+    searchControllerRef.current?.abort();
     const controller = new AbortController();
-    const debounceId = window.setTimeout(async () => {
-      try {
-        const response = await fetch(
-          `/api/geocode?action=search&q=${encodeURIComponent(query)}`,
-          { signal: controller.signal }
-        );
-        if (!response.ok) {
-          throw new Error(`Location search failed with status ${response.status}`);
-        }
-
-        const results = (await response.json()) as NominatimSearchResult[];
-        const suggestions = results.flatMap((result): LocationSuggestion[] => {
-          const lat = Number(result.lat);
-          const lng = Number(result.lon);
-          if (!Number.isFinite(lat) || !Number.isFinite(lng)) return [];
-
-          const address = result.address ?? {};
-          const city =
-            address.city ||
-            address.town ||
-            address.village ||
-            address.municipality ||
-            address.county ||
-            "";
-          const area =
-            address.suburb ||
-            address.neighbourhood ||
-            address.quarter ||
-            address.city_district ||
-            city ||
-            "";
-          const street =
-            [
-              address.road ||
-                address.pedestrian ||
-                address.residential ||
-                address.footway,
-              area,
-            ]
-              .filter(Boolean)
-              .join(", ") ||
-            result.name ||
-            result.display_name.split(",").slice(0, 2).join(", ");
-
-          return [{
-            id: `search:${result.place_id}`,
-            name: result.name || result.display_name.split(",")[0] || query,
-            displayName: result.display_name,
-            area: [area, city, address.postcode].filter(Boolean).join(", "),
-            street,
-            city,
-            pincode: address.postcode || "",
-            lat,
-            lng,
-            source: "search",
-          }];
-        });
-        setRemoteSuggestions(suggestions);
-      } catch (error) {
-        if (controller.signal.aborted) return;
-        setSearchError(
-          error instanceof Error
-            ? "Location search is temporarily unavailable. Try again or use Current GPS."
-            : "Location search failed. Try again or use Current GPS."
-        );
-      } finally {
-        if (!controller.signal.aborted) setIsSearchingLocations(false);
-      }
-    }, 400);
-
-    return () => {
-      window.clearTimeout(debounceId);
+    searchControllerRef.current = controller;
+    let timedOut = false;
+    const timeout = window.setTimeout(() => {
+      timedOut = true;
       controller.abort();
-    };
-  }, [searchQuery]);
+    }, 12000);
+    setIsSearching(true);
+    setIsSearchingLocations(true);
+    setHasSearchedLocations(false);
+    setRemoteSuggestions([]);
+    setSearchError("");
+    try {
+      const response = await fetch(
+        `/api/geocode?action=search&q=${encodeURIComponent(query)}`,
+        { signal: controller.signal }
+      );
+      if (!response.ok) {
+        throw new Error(`Location search failed with status ${response.status}`);
+      }
+
+      const results = (await response.json()) as NominatimSearchResult[];
+      if (controller.signal.aborted) return;
+      const suggestions = results.flatMap((result): LocationSuggestion[] => {
+        const lat = Number(result.lat);
+        const lng = Number(result.lon);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return [];
+
+        const address = result.address ?? {};
+        const city =
+          address.city ||
+          address.town ||
+          address.village ||
+          address.municipality ||
+          address.county ||
+          "";
+        const area =
+          address.suburb ||
+          address.neighbourhood ||
+          address.quarter ||
+          address.city_district ||
+          city ||
+          "";
+        const street =
+          [
+            address.road ||
+              address.pedestrian ||
+              address.residential ||
+              address.footway,
+            area,
+          ]
+            .filter(Boolean)
+            .join(", ") ||
+          result.name ||
+          result.display_name.split(",").slice(0, 2).join(", ");
+
+        return [{
+          id: `search:${result.place_id}`,
+          name: result.name || result.display_name.split(",")[0] || query,
+          displayName: result.display_name,
+          area: [area, city, address.postcode].filter(Boolean).join(", "),
+          street,
+          city,
+          pincode: address.postcode || "",
+          lat,
+          lng,
+          source: "search",
+        }];
+      });
+      setRemoteSuggestions(suggestions);
+      setHasSearchedLocations(true);
+    } catch {
+      if (controller.signal.aborted && !timedOut) return;
+      setSearchError(
+        timedOut
+          ? "Address search took too long. Choose a nearby result, use GPS, or tap the map and enter the address manually."
+          : "Location search is temporarily unavailable. Choose a nearby result, use GPS, or tap the map."
+      );
+    } finally {
+      window.clearTimeout(timeout);
+      if (searchControllerRef.current === controller) {
+        searchControllerRef.current = null;
+        setIsSearchingLocations(false);
+      }
+    }
+  };
 
   const locationSuggestions = useMemo(() => {
     const combined = [...filteredSuggestions, ...remoteSuggestions];
@@ -456,6 +500,10 @@ export function GoogleMapLocationPicker({
   }, [filteredSuggestions, remoteSuggestions]);
 
   const handleSelectLocation = (item: LocationSuggestion) => {
+    cancelAddressLookup();
+    searchControllerRef.current?.abort();
+    searchControllerRef.current = null;
+    setIsSearchingLocations(false);
     setCoords({ lat: item.lat, lng: item.lng });
     setPinSource(item.source);
     setAddressDetails((prev) => ({
@@ -470,45 +518,17 @@ export function GoogleMapLocationPicker({
     setStatusMessage(item.source === "area"
       ? "Area selected. Add your flat or door number below, then confirm the pin."
       : "Address selected. Add your flat or door number below; the saved pin will be used for delivery.");
-    window.setTimeout(() => flatInputRef.current?.focus(), 120);
+    flatInputRef.current?.scrollIntoView({ block: "nearest" });
+    flatInputRef.current?.focus({ preventScroll: true });
   };
 
   const handleManualPinChange = useCallback((lat: number, lng: number) => {
+    setAddressDetails((prev) => ({ ...prev, street: "", city: "", pincode: "" }));
     setCoords({ lat, lng });
     setPinSource("map");
     setStatusMessage("Pin moved. The address and distance are being updated for this map location.");
     fetchAddressForCoords(lat, lng);
   }, [fetchAddressForCoords]);
-
-  const handleGoogleAddressChange = useCallback((address: { street?: string; city?: string; pincode?: string }) => {
-    setAddressDetails((prev) => ({ ...prev, street: address.street || prev.street, city: address.city || prev.city, pincode: address.pincode || prev.pincode }));
-  }, []);
-
-  useEffect(() => {
-    if (!process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || !searchInputRef.current) return;
-    let attempts = 0;
-    let autocomplete: any;
-    const timer = window.setInterval(() => {
-      const google = (window as any).google;
-      if (!google?.maps?.places?.Autocomplete || !searchInputRef.current || attempts++ > 50) return;
-      window.clearInterval(timer);
-      autocomplete = new google.maps.places.Autocomplete(searchInputRef.current, { componentRestrictions: { country: "in" }, fields: ["geometry", "address_components", "formatted_address", "place_id"] });
-      autocomplete.addListener("place_changed", () => {
-        const place = autocomplete.getPlace();
-        const location = place.geometry?.location;
-        if (!location) { setStatusMessage("Choose a suggested Google address with a map location."); return; }
-        const components = place.address_components ?? [];
-        const find = (type: string) => components.find((component: any) => component.types?.includes(type))?.long_name ?? "";
-        setCoords({ lat: location.lat(), lng: location.lng() });
-        setPinSource("search");
-        setAddressDetails((prev) => ({ ...prev, street: [find("route"), find("sublocality_level_1") || find("neighborhood")].filter(Boolean).join(", ") || prev.street, city: find("locality") || find("administrative_area_level_2") || prev.city, pincode: find("postal_code") || prev.pincode }));
-        setSearchQuery("");
-        setIsSearching(false);
-        setStatusMessage("Google address selected. Confirm the pin and add your house or flat number.");
-      });
-    }, 200);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const handleSubmit = () => {
     if (!hasCustomerPin) {
@@ -565,7 +585,7 @@ export function GoogleMapLocationPicker({
         <button
           type="button"
           onClick={onCancel}
-          className="p-1.5 rounded-xl text-[#7A5E38] hover:bg-[#FAF7F2] transition-colors"
+          className="grid min-h-11 min-w-11 place-items-center rounded-xl text-[#7A5E38] hover:bg-[#FAF7F2] transition-colors"
           title="Back to saved addresses"
         >
           <ArrowLeft className="w-5 h-5" />
@@ -591,7 +611,8 @@ export function GoogleMapLocationPicker({
           type="button"
           onClick={handleDetectGPS}
           disabled={isLocating}
-          className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEEBC8] hover:bg-[#FBD38D] text-[#DD6B20] text-xs font-bold transition-all active:scale-95 shrink-0"
+          aria-label="Use current GPS location"
+          className="flex min-h-11 items-center gap-1 rounded-xl bg-[#FEEBC8] px-3 text-xs font-bold text-[#DD6B20] transition-all active:scale-95 shrink-0"
           title="Use current GPS location"
         >
           <Navigation className={`w-3.5 h-3.5 ${isLocating ? "animate-spin text-[#DD6B20]" : ""}`} />
@@ -602,45 +623,75 @@ export function GoogleMapLocationPicker({
       {/* Search Input Bar for Guntur Localities */}
       <div className="relative z-[1000] shrink-0 border-b border-[#E8DCB8] bg-white/95 p-3">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#9A7B4F] absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setIsSearching(true);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && locationSuggestions[0]) {
-                e.preventDefault();
-                handleSelectLocation(locationSuggestions[0]);
-              }
-            }}
-            onFocus={() => setIsSearching(true)}
-            aria-autocomplete="list"
-            aria-controls="delivery-location-suggestions"
-            placeholder="Search any address or area; results prioritize Guntur..."
-            className="w-full pl-9 pr-8 py-2 rounded-xl bg-[#FAF7F2] border border-[#E8DCB8] text-xs text-[#2B1D14] placeholder:text-[#9A7B4F] outline-none focus:border-[#DD6B20]"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery("");
-                setIsSearching(false);
+          <div className="relative">
+            <Search className="w-4 h-4 text-[#9A7B4F] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                searchControllerRef.current?.abort();
+                searchControllerRef.current = null;
+                setSearchQuery(e.target.value);
+                setRemoteSuggestions([]);
+                setSearchError("");
+                setIsSearchingLocations(false);
+                setHasSearchedLocations(false);
+                setIsSearching(e.target.value.length > 0);
               }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-stone-400 font-bold"
-            >
-              ✕
-            </button>
-          )}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void handleSearchLocations();
+                }
+              }}
+              onFocus={() => setIsSearching(true)}
+              aria-autocomplete="list"
+              aria-controls="delivery-location-suggestions"
+              placeholder="Enter an address or area to search..."
+              className="min-h-11 w-full pl-9 pr-8 py-2 rounded-xl bg-[#FAF7F2] border border-[#E8DCB8] text-base sm:text-xs text-[#2B1D14] placeholder:text-[#9A7B4F] outline-none focus:border-[#DD6B20]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  searchControllerRef.current?.abort();
+                  searchControllerRef.current = null;
+                  setSearchQuery("");
+                  setRemoteSuggestions([]);
+                  setSearchError("");
+                  setIsSearchingLocations(false);
+                  setHasSearchedLocations(false);
+                  setIsSearching(false);
+                }}
+                className="absolute right-1 top-1/2 grid min-h-11 min-w-11 -translate-y-1/2 place-items-center text-xs font-bold text-stone-400"
+                aria-label="Clear address search"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleSearchLocations()}
+            disabled={searchQuery.trim().length < 3 || isSearchingLocations}
+            className="mt-2 min-h-11 w-full rounded-xl bg-[#2B1D14] px-3 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isSearchingLocations ? "Searching…" : "Search address"}
+          </button>
+          <p className="mt-1.5 text-[10px] leading-4 text-[#7A5E38]">
+            Address searches are sent to OpenStreetMap&apos;s Nominatim service when you submit them.
+          </p>
         </div>
 
         {/* Live Search Suggestions Dropdown */}
         {isSearching && (
           <div id="delivery-location-suggestions" role="listbox" className="absolute left-0 right-0 top-full z-[1100] mt-1 max-h-64 overflow-y-auto divide-y divide-[#F5EFE6] rounded-2xl border border-[#E8DCB8] bg-white shadow-[0_18px_40px_rgba(43,29,20,.22)]">
             {!searchQuery.trim() && <p className="px-3.5 pb-1 pt-2.5 text-[10px] font-bold uppercase tracking-[.12em] text-[#9A7B4F]">Popular locations across India</p>}
+            {searchQuery.trim().length >= 3 && !isSearchingLocations && !searchError && !hasSearchedLocations && (
+              <p className="px-3.5 py-2.5 text-[11px] text-[#7A5E38]">
+                Choose a nearby suggestion or search the map for this address.
+              </p>
+            )}
             {locationSuggestions.map((item) => (
               <button
                 key={item.id}
@@ -648,7 +699,7 @@ export function GoogleMapLocationPicker({
                 role="option"
                 aria-selected="false"
                 onClick={() => handleSelectLocation(item)}
-                className="w-full text-left px-3.5 py-2.5 hover:bg-[#FAF7F2] transition-colors flex items-center justify-between"
+                className="min-h-11 w-full text-left px-3.5 py-2.5 hover:bg-[#FAF7F2] transition-colors flex items-center justify-between"
               >
                 <div className="min-w-0 pr-2">
                   <div className="text-xs font-bold text-[#2B1D14]">{item.name}</div>
@@ -664,7 +715,9 @@ export function GoogleMapLocationPicker({
             ))}
             {isSearchingLocations && (
               <p className="px-3.5 py-2.5 text-[11px] text-[#7A5E38]" role="status">
-                Searching map locations near Guntur…
+                {locationSuggestions.length
+                  ? "Searching for exact matches. You can choose a nearby pin now."
+                  : "Searching map locations near Guntur…"}
               </p>
             )}
             {searchError && (
@@ -672,7 +725,7 @@ export function GoogleMapLocationPicker({
                 {searchError}
               </p>
             )}
-            {!isSearchingLocations && !searchError && searchQuery.trim().length >= 3 && locationSuggestions.length === 0 && (
+            {hasSearchedLocations && !isSearchingLocations && !searchError && searchQuery.trim().length >= 3 && locationSuggestions.length === 0 && (
               <p className="px-3.5 py-2.5 text-[11px] text-[#7A5E38]">
                 No matching places found. Try a street, landmark, or nearby area.
               </p>
@@ -683,20 +736,13 @@ export function GoogleMapLocationPicker({
 
       {/* Interactive map with a draggable customer marker */}
       <div className="relative h-[300px] sm:h-[380px] flex-none overflow-hidden border-y border-[#E8DCB8] bg-[#F5EFE6] shadow-[inset_0_1px_0_rgba(255,255,255,.7)]">
-        {process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY ? <GoogleDeliveryMap
-          position={coords}
-          storePosition={CAKE_ROVEN_LOCATION}
-          hasCustomerPin={hasCustomerPin}
-          onPinChange={handleManualPinChange}
-          onAddressChange={handleGoogleAddressChange}
-          onMapError={setStatusMessage}
-        /> : <InteractiveDeliveryMap
+        <InteractiveDeliveryMap
           position={coords}
           storePosition={CAKE_ROVEN_LOCATION}
           hasCustomerPin={hasCustomerPin}
           onPinChange={handleManualPinChange}
           onMapError={setStatusMessage}
-        />}
+        />
         <div className="absolute top-2 left-2 right-2 z-[500] flex items-center justify-between gap-2 pointer-events-none">
           <div className={`px-3 py-1.5 rounded-xl border shadow-md flex items-center gap-2 backdrop-blur-md ${
             isOutsideRadius ? "bg-rose-50 border-rose-300" : "bg-white/95 border-[#E8DCB8]"
@@ -800,13 +846,13 @@ export function GoogleMapLocationPicker({
           </div>
 
           {/* Tag Selector */}
-          <div className="flex gap-1 shrink-0">
+          <div className="grid grid-cols-4 gap-1 shrink-0">
             {(["Home", "Work", "Friends", "Other"] as const).map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setAddressDetails((prev) => ({ ...prev, tag: t }))}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all border ${
+                className={`min-h-11 rounded-lg px-2 text-[10px] font-bold transition-all border ${
                   addressDetails.tag === t
                     ? "bg-[#2B1D14] text-white border-[#2B1D14]"
                     : "bg-[#FAF7F2] text-[#7A5E38] border-[#E8DCB8]"
@@ -829,36 +875,39 @@ export function GoogleMapLocationPicker({
             onChange={(e) =>
               setAddressDetails((prev) => ({ ...prev, flat: e.target.value }))
             }
-            className="text-xs p-2.5 rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] text-[#2B1D14] outline-none focus:border-[#DD6B20]"
+            className="min-h-11 text-base sm:text-xs p-2.5 rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] text-[#2B1D14] outline-none focus:border-[#DD6B20]"
           />
           <input
             type="text"
             required
             placeholder="Street / Area *"
             value={addressDetails.street}
-            onChange={(e) =>
-              setAddressDetails((prev) => ({ ...prev, street: e.target.value }))
-            }
-            className="text-xs p-2.5 rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] text-[#2B1D14] outline-none focus:border-[#DD6B20]"
+            onChange={(e) => {
+              cancelAddressLookup();
+              setAddressDetails((prev) => ({ ...prev, street: e.target.value }));
+            }}
+            className="min-h-11 text-base sm:text-xs p-2.5 rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] text-[#2B1D14] outline-none focus:border-[#DD6B20]"
           />
           <input
             type="text"
             placeholder="Landmark (e.g. Opp. City Hospital / Near Post Office)"
             value={addressDetails.landmark}
-            onChange={(e) =>
-              setAddressDetails((prev) => ({ ...prev, landmark: e.target.value }))
-            }
-            className="text-xs p-2.5 rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] text-[#2B1D14] outline-none focus:border-[#DD6B20]"
+            onChange={(e) => {
+              cancelAddressLookup();
+              setAddressDetails((prev) => ({ ...prev, landmark: e.target.value }));
+            }}
+            className="min-h-11 text-base sm:text-xs p-2.5 rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] text-[#2B1D14] outline-none focus:border-[#DD6B20]"
           />
           <input
             type="text"
             required
             placeholder="City *"
             value={addressDetails.city}
-            onChange={(e) =>
-              setAddressDetails((prev) => ({ ...prev, city: e.target.value }))
-            }
-            className="text-xs p-2.5 rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] text-[#2B1D14] outline-none focus:border-[#DD6B20]"
+            onChange={(e) => {
+              cancelAddressLookup();
+              setAddressDetails((prev) => ({ ...prev, city: e.target.value }));
+            }}
+            className="min-h-11 text-base sm:text-xs p-2.5 rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] text-[#2B1D14] outline-none focus:border-[#DD6B20]"
           />
           <input
             type="text"
@@ -868,13 +917,14 @@ export function GoogleMapLocationPicker({
             maxLength={6}
             placeholder="6-digit PIN code *"
             value={addressDetails.pincode}
-            onChange={(e) =>
+            onChange={(e) => {
+              cancelAddressLookup();
               setAddressDetails((prev) => ({
                 ...prev,
                 pincode: e.target.value.replace(/\D/g, "").slice(0, 6),
-              }))
-            }
-            className="text-xs p-2.5 rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] text-[#2B1D14] outline-none focus:border-[#DD6B20]"
+              }));
+            }}
+            className="min-h-11 text-base sm:text-xs p-2.5 rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] text-[#2B1D14] outline-none focus:border-[#DD6B20]"
           />
         </div>
 
@@ -884,7 +934,7 @@ export function GoogleMapLocationPicker({
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2.5 rounded-xl border border-[#E8DCB8] text-xs font-bold text-[#7A5E38] hover:bg-[#FAF7F2] transition-colors"
+          className="min-h-11 px-4 py-2.5 rounded-xl border border-[#E8DCB8] text-xs font-bold text-[#7A5E38] hover:bg-[#FAF7F2] transition-colors"
         >
           Cancel
         </button>
@@ -892,7 +942,7 @@ export function GoogleMapLocationPicker({
           type="button"
           onClick={handleSubmit}
           disabled={!canSaveAddress}
-          className={`flex-1 py-2.5 rounded-xl text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-warm transition-all ${
+          className={`min-h-11 flex-1 py-2.5 rounded-xl text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-warm transition-all ${
             canSaveAddress
               ? "bg-[#DD6B20] hover:bg-[#C05621] active:scale-95"
               : "bg-stone-300 cursor-not-allowed opacity-80"

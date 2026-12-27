@@ -107,23 +107,45 @@ export const useUserStore = create<UserState>()(
       setLoyaltyCard: (loyaltyCard) => set({ loyaltyCard }),
 
       addAddress: (newAddr) => {
-        const existing = get().savedAddresses.find((address) => isSameCustomerAddress(address, newAddr));
+        const addresses = get().savedAddresses;
+        const existing = addresses.find((address) => isSameCustomerAddress(address, newAddr));
         if (existing) {
-          set({ selectedAddressId: existing.id });
+          set({
+            savedAddresses: addresses.map((address) => {
+              if (address.id === existing.id) {
+                return {
+                  ...address,
+                  ...newAddr,
+                  id: existing.id,
+                  isDefault: newAddr.isDefault ?? address.isDefault,
+                };
+              }
+              return newAddr.isDefault ? { ...address, isDefault: false } : address;
+            }),
+            selectedAddressId: existing.id,
+          });
+          void syncAccount(get());
           return;
         }
         const id = globalThis.crypto?.randomUUID?.() || `addr-${Date.now()}`;
         const address: SavedAddress = { ...newAddr, id };
-        const updated = [...get().savedAddresses, address];
+        const updated = [
+          ...addresses.map((savedAddress) =>
+            newAddr.isDefault ? { ...savedAddress, isDefault: false } : savedAddress
+          ),
+          address,
+        ];
         set({ savedAddresses: updated, selectedAddressId: id });
         void syncAccount(get());
       },
 
       updateAddress: (id, partial) => {
+        if (!get().savedAddresses.some((address) => address.id === id)) return;
         set({
-          savedAddresses: get().savedAddresses.map((a) =>
-            a.id === id ? { ...a, ...partial } : a
-          ),
+          savedAddresses: get().savedAddresses.map((address) => {
+            if (address.id === id) return { ...address, ...partial };
+            return partial.isDefault ? { ...address, isDefault: false } : address;
+          }),
         });
         void syncAccount(get());
       },
@@ -217,13 +239,17 @@ export const useUserStore = create<UserState>()(
 
       hydrateAccount: (data) => {
         const localAddresses = get().savedAddresses;
+        const previousSelectedAddressId = get().selectedAddressId;
         const serverAddresses = Array.isArray(data.addresses) ? data.addresses : [];
         const addresses = serverAddresses.length ? serverAddresses : localAddresses;
+        const selectedAddressId = addresses.some((address) => address.id === previousSelectedAddressId)
+          ? previousSelectedAddressId
+          : addresses.find((address) => address.isDefault)?.id || addresses[0]?.id || "";
         set({
           isAuthenticated: true,
           profile: { ...get().profile, name: data.name, phone: data.phone, email: data.email || "", dob: data.dob || "", avatar: data.avatar || get().profile.avatar },
           savedAddresses: addresses,
-          selectedAddressId: addresses.find((address) => address.isDefault)?.id || addresses[0]?.id || "",
+          selectedAddressId,
           favoriteItemIds: data.favoriteItemIds || [],
         });
       },

@@ -8,7 +8,7 @@ The platform provides a consumer ordering experience on par with Swiggy and Zoma
 
 ## ☕ Key Highlights
 
-- **Mobile-First PWA**: Installable on iOS and Android devices, standalone app manifest, responsive across 360px, 390px, 430px, tablet, and desktop viewports.
+- **Mobile-First PWA**: Installable on iOS and Android devices, standalone app manifest, responsive from 320px phones through 1920px desktops.
 - **Strictly Food Ordering**: Built purely for online takeaway and doorstep delivery (no table reservations, no QR code table ordering, and no restaurant marketplace).
 - **Zustand Reactive State**: Cart persistence with item customization hashing (sizes, milk types, sweetness, signature add-ons, chef instructions) and instant bill calculation with GST and coupons.
 - **Interactive Kitchen Tracker**: 5-stage live status workflow (`Order Placed` ➔ `Order Accepted` ➔ `Preparing in Kitchen` ➔ `Ready / Out for Delivery` ➔ `Delivered / Completed`) with integrated simulation fast-forwarding.
@@ -51,4 +51,4 @@ npm run start
 
 ## Location configuration
 
-Set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` to a browser-restricted Google Maps key with Maps JavaScript API and Places API enabled. The picker loads Google Maps only when opened; without the key it intentionally falls back to the existing Leaflet map and manual/GPS flow.
+Delivery-location and live-rider maps use MapLibre GL JS with OpenFreeMap's Liberty style and do not require a Google Maps API key. OpenFreeMap displays map tiles; the existing server-side Nominatim integration provides address search and reverse geocoding. Guntur locality suggestions work immediately while explicit address searches run, and address fields remain available when geocoding is slow. Saved pins and the selected address persist for reuse at checkout. Keep map attribution visible and use address search deliberately rather than as autocomplete. Nominatim requests are cached and spaced at least one second apart per server process; deployments with multiple instances need a shared rate limiter or an approved/self-hosted geocoder.

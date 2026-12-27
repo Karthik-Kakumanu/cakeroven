@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { Map as LeafletMap, Marker as LeafletMarker } from "leaflet";
+import type { Map as MapLibreMap, Marker as MapLibreMarker } from "maplibre-gl";
+import { OPENFREEMAP_STYLE_URL } from "@/lib/map-config";
 
 interface InteractiveDeliveryMapProps {
   position: { lat: number; lng: number };
@@ -9,6 +10,56 @@ interface InteractiveDeliveryMapProps {
   hasCustomerPin: boolean;
   onPinChange: (lat: number, lng: number) => void;
   onMapError: (message: string) => void;
+}
+
+const COVERAGE_SOURCE_ID = "cake-roven-delivery-coverage";
+const COVERAGE_RADIUS_METERS = 7000;
+
+function createCoverageCircle(center: { lat: number; lng: number }) {
+  const earthRadiusMeters = 6_371_000;
+  const angularDistance = COVERAGE_RADIUS_METERS / earthRadiusMeters;
+  const latitude = (center.lat * Math.PI) / 180;
+  const longitude = (center.lng * Math.PI) / 180;
+  const coordinates: [number, number][] = [];
+
+  for (let step = 0; step <= 64; step += 1) {
+    const bearing = (step / 64) * 2 * Math.PI;
+    const circleLatitude = Math.asin(
+      Math.sin(latitude) * Math.cos(angularDistance) +
+        Math.cos(latitude) * Math.sin(angularDistance) * Math.cos(bearing),
+    );
+    const circleLongitude =
+      longitude +
+      Math.atan2(
+        Math.sin(bearing) * Math.sin(angularDistance) * Math.cos(latitude),
+        Math.cos(angularDistance) - Math.sin(latitude) * Math.sin(circleLatitude),
+      );
+
+    coordinates.push([
+      (circleLongitude * 180) / Math.PI,
+      (circleLatitude * 180) / Math.PI,
+    ]);
+  }
+
+  return {
+    type: "Feature" as const,
+    properties: {},
+    geometry: { type: "Polygon" as const, coordinates: [coordinates] },
+  };
+}
+
+function createMapMarker(className: string, label: string) {
+  const marker = document.createElement("div");
+  marker.className = className;
+  marker.setAttribute("aria-label", label);
+  marker.title = label;
+  if (className === "delivery-map-marker-anchor") {
+    const pin = document.createElement("span");
+    pin.className = "delivery-map-marker";
+    pin.innerHTML = "<span></span>";
+    marker.appendChild(pin);
+  }
+  return marker;
 }
 
 export function InteractiveDeliveryMap({
@@ -19,9 +70,11 @@ export function InteractiveDeliveryMap({
   onMapError,
 }: InteractiveDeliveryMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<LeafletMap | null>(null);
-  const markerRef = useRef<LeafletMarker | null>(null);
-  const coverageCircleRef = useRef<any>(null);
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const markerRef = useRef<MapLibreMarker | null>(null);
+  const addCustomerMarkerRef = useRef<
+    ((lat: number, lng: number) => MapLibreMarker) | null
+  >(null);
   const onPinChangeRef = useRef(onPinChange);
   const onMapErrorRef = useRef(onMapError);
   const currentStateRef = useRef({ position, storePosition, hasCustomerPin });
@@ -32,118 +85,112 @@ export function InteractiveDeliveryMap({
 
   useEffect(() => {
     let disposed = false;
-    let map: LeafletMap | null = null;
-    let marker: LeafletMarker | null = null;
     let resizeObserver: ResizeObserver | null = null;
+    let resizeFrame = 0;
+    let resizeTimeout = 0;
 
-    void import("leaflet")
-      .then((L) => {
+    void import("maplibre-gl")
+      .then(({ default: maplibregl }) => {
         if (disposed || !containerRef.current) return;
 
         const current = currentStateRef.current;
-        map = L.map(containerRef.current, {
-          center: [current.position.lat, current.position.lng],
+        const map = new maplibregl.Map({
+          container: containerRef.current,
+          style: OPENFREEMAP_STYLE_URL,
+          center: [current.position.lng, current.position.lat],
           zoom: 16,
-          scrollWheelZoom: false,
-          zoomControl: false,
+          scrollZoom: false,
         });
         mapRef.current = map;
-        L.control.zoom({ position: "bottomleft" }).addTo(map);
+        map.addControl(new maplibregl.NavigationControl(), "bottom-left");
 
-        // The picker opens inside an animated modal. Leaflet can measure the
-        // container before the modal settles, leaving tiles in a narrow strip.
         const refreshMapSize = () => {
-          if (!disposed && mapRef.current) {
-            mapRef.current.invalidateSize({ animate: false, pan: false });
-          }
+          if (!disposed) map.resize();
         };
-        window.requestAnimationFrame(refreshMapSize);
-        window.setTimeout(refreshMapSize, 180);
-        resizeObserver = typeof ResizeObserver !== "undefined"
-          ? new ResizeObserver(refreshMapSize)
-          : null;
-        if (resizeObserver && containerRef.current) resizeObserver.observe(containerRef.current);
+        resizeFrame = window.requestAnimationFrame(refreshMapSize);
+        resizeTimeout = window.setTimeout(refreshMapSize, 180);
+        resizeObserver =
+          typeof ResizeObserver !== "undefined"
+            ? new ResizeObserver(refreshMapSize)
+            : null;
+        if (resizeObserver && containerRef.current) {
+          resizeObserver.observe(containerRef.current);
+        }
 
-        let tileErrorReported = false;
-        const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        });
-        tiles.on("tileerror", () => {
-          if (tileErrorReported) return;
-          tileErrorReported = true;
-          onMapErrorRef.current(
-            "Map tiles could not load. Check your connection, or use Current GPS or area search."
-          );
-        });
-        tiles.addTo(map);
-
-        L.circleMarker(
-          [current.storePosition.lat, current.storePosition.lng],
-          {
-            radius: 7,
-            color: "#ffffff",
-            weight: 3,
-            fillColor: "#2B1D14",
-            fillOpacity: 1,
-          }
-        )
-          .addTo(map)
-          .bindTooltip("Cake Roven");
-
-        coverageCircleRef.current = L.circle(
-          [current.storePosition.lat, current.storePosition.lng],
-          {
-            radius: 7000,
-            color: "#783C2D",
-            weight: 2,
-            opacity: 0.72,
-            dashArray: "7 7",
-            fillColor: "#DD6B20",
-            fillOpacity: 0.08,
-            interactive: false,
-          }
-        ).addTo(map);
-
-        const makeMarker = (lat: number, lng: number) => {
-          const nextMarker = L.marker([lat, lng], {
-            draggable: true,
-            bubblingMouseEvents: false,
-            icon: L.divIcon({
-              className: "delivery-map-div-icon",
-              html: '<span class="delivery-map-marker"><span></span></span>',
-              iconSize: [32, 40],
-              iconAnchor: [16, 40],
-            }),
-          }).addTo(map!);
-          nextMarker.bindTooltip("Drag this pin or tap the map to move it.");
-          nextMarker.on("dragend", () => {
-            const nextPosition = nextMarker.getLatLng();
-            onPinChangeRef.current(nextPosition.lat, nextPosition.lng);
+        map.on("load", () => {
+          map.addSource(COVERAGE_SOURCE_ID, {
+            type: "geojson",
+            data: createCoverageCircle(current.storePosition),
           });
-          return nextMarker;
+          map.addLayer({
+            id: "cake-roven-delivery-coverage-fill",
+            type: "fill",
+            source: COVERAGE_SOURCE_ID,
+            paint: { "fill-color": "#DD6B20", "fill-opacity": 0.08 },
+          });
+          map.addLayer({
+            id: "cake-roven-delivery-coverage-outline",
+            type: "line",
+            source: COVERAGE_SOURCE_ID,
+            paint: {
+              "line-color": "#783C2D",
+              "line-width": 2,
+              "line-opacity": 0.72,
+              "line-dasharray": [3, 3],
+            },
+          });
+        });
+
+        const storeMarker = createMapMarker("delivery-store-marker", "Cake Roven");
+        new maplibregl.Marker({ element: storeMarker })
+          .setLngLat([current.storePosition.lng, current.storePosition.lat])
+          .addTo(map);
+
+        const addCustomerMarker = (lat: number, lng: number) => {
+          const element = createMapMarker(
+            "delivery-map-marker-anchor",
+            "Delivery location. Drag the pin or tap the map to move it.",
+          );
+          const marker = new maplibregl.Marker({
+            element,
+            draggable: true,
+            anchor: "bottom",
+          })
+            .setLngLat([lng, lat])
+            .addTo(map);
+          marker.on("dragend", () => {
+            const point = marker.getLngLat();
+            onPinChangeRef.current(point.lat, point.lng);
+          });
+          markerRef.current = marker;
+          return marker;
         };
+        addCustomerMarkerRef.current = addCustomerMarker;
 
         if (current.hasCustomerPin) {
-          marker = makeMarker(current.position.lat, current.position.lng);
-          markerRef.current = marker;
+          addCustomerMarker(current.position.lat, current.position.lng);
         }
 
         map.on("click", (event) => {
-          if (!marker) {
-            marker = makeMarker(event.latlng.lat, event.latlng.lng);
-            markerRef.current = marker;
-          } else {
-            marker.setLatLng(event.latlng);
-          }
-          onPinChangeRef.current(event.latlng.lat, event.latlng.lng);
+          const { lat, lng } = event.lngLat;
+          if (!markerRef.current) addCustomerMarker(lat, lng);
+          else markerRef.current.setLngLat([lng, lat]);
+          onPinChangeRef.current(lat, lng);
+        });
+
+        let mapErrorReported = false;
+        map.on("error", () => {
+          if (mapErrorReported) return;
+          mapErrorReported = true;
+          onMapErrorRef.current(
+            "Map tiles could not load. Check your connection, or use Current GPS or area search.",
+          );
         });
       })
       .catch(() => {
         if (!disposed) {
           onMapErrorRef.current(
-            "The interactive map could not load. You can still use Current GPS or search for an area."
+            "The interactive map could not load. You can still use Current GPS or search for an area.",
           );
         }
       });
@@ -151,10 +198,12 @@ export function InteractiveDeliveryMap({
     return () => {
       disposed = true;
       resizeObserver?.disconnect();
-      map?.remove();
+      window.cancelAnimationFrame(resizeFrame);
+      window.clearTimeout(resizeTimeout);
+      mapRef.current?.remove();
       mapRef.current = null;
       markerRef.current = null;
-      coverageCircleRef.current = null;
+      addCustomerMarkerRef.current = null;
     };
   }, []);
 
@@ -169,31 +218,13 @@ export function InteractiveDeliveryMap({
     }
 
     if (!markerRef.current) {
-      void import("leaflet").then((L) => {
-        if (!mapRef.current || markerRef.current) return;
-        const marker = L.marker([position.lat, position.lng], {
-          draggable: true,
-          bubblingMouseEvents: false,
-          icon: L.divIcon({
-            className: "delivery-map-div-icon",
-            html: '<span class="delivery-map-marker"><span></span></span>',
-            iconSize: [32, 40],
-            iconAnchor: [16, 40],
-          }),
-        }).addTo(mapRef.current);
-        marker.bindTooltip("Drag this pin or tap the map to move it.");
-        marker.on("dragend", () => {
-          const nextPosition = marker.getLatLng();
-          onPinChangeRef.current(nextPosition.lat, nextPosition.lng);
-        });
-        markerRef.current = marker;
-        mapRef.current.setView([position.lat, position.lng], mapRef.current.getZoom());
-      });
+      addCustomerMarkerRef.current?.(position.lat, position.lng);
+      map.setCenter([position.lng, position.lat]);
       return;
     }
 
-    markerRef.current.setLatLng([position.lat, position.lng]);
-    map.panTo([position.lat, position.lng]);
+    markerRef.current.setLngLat([position.lng, position.lat]);
+    map.panTo([position.lng, position.lat]);
   }, [hasCustomerPin, position.lat, position.lng]);
 
   return (

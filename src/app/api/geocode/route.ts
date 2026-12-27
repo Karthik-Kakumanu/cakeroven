@@ -12,6 +12,18 @@ const CACHE_TTL_MS = 15 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 250;
 const geocodeCache = new Map<string, { data: unknown; expiresAt: number }>();
 const inflightRequests = new Map<string, Promise<unknown>>();
+let nominatimRequestQueue: Promise<void> = Promise.resolve();
+let lastNominatimRequestAt = 0;
+
+function scheduleNominatimRequest() {
+  const request = nominatimRequestQueue.then(async () => {
+    const waitMs = Math.max(0, 1000 - (Date.now() - lastNominatimRequestAt));
+    if (waitMs > 0) await new Promise((resolve) => setTimeout(resolve, waitMs));
+    lastNominatimRequestAt = Date.now();
+  });
+  nominatimRequestQueue = request.catch(() => {});
+  return request;
+}
 
 function readCache(key: string): unknown | null {
   const entry = geocodeCache.get(key);
@@ -76,6 +88,7 @@ export async function GET(request: NextRequest) {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 8000);
       try {
+        await scheduleNominatimRequest();
         const response = await fetch(endpoint, { headers: HEADERS, signal: controller.signal, next: { revalidate: 3600 } });
         if (!response.ok) return null;
         const json = await response.json();

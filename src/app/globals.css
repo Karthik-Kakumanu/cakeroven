@@ -37,19 +37,29 @@
   font-family: var(--font-hero-editorial), Georgia, serif;
 }
 
-.leaflet-container {
+.maplibregl-map {
   font: inherit;
   width: 100%;
   height: 100%;
   z-index: 0;
 }
 
-.leaflet-div-icon.delivery-map-div-icon {
-  background: transparent;
-  border: 0;
+.maplibregl-ctrl-group > button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.delivery-map-marker-anchor {
+  position: relative;
+  display: block;
+  width: 32px;
+  height: 40px;
 }
 
 .delivery-map-marker {
+  position: absolute;
+  left: 1px;
+  bottom: 0;
   display: grid;
   width: 30px;
   height: 30px;
@@ -59,6 +69,33 @@
   border-radius: 50% 50% 50% 0;
   box-shadow: 0 2px 8px rgb(43 29 20 / 35%);
   transform: rotate(-45deg);
+}
+
+.delivery-store-marker {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #2b1d14;
+  box-shadow: 0 2px 8px rgb(43 29 20 / 35%);
+}
+
+.delivery-rider-marker {
+  width: 20px;
+  height: 20px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #d54f62;
+  box-shadow: 0 2px 8px rgb(43 29 20 / 35%);
+}
+
+.delivery-destination-marker {
+  width: 18px;
+  height: 18px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #dd6b20;
+  box-shadow: 0 2px 8px rgb(43 29 20 / 35%);
 }
 
 .delivery-map-marker > span {
