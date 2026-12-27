@@ -995,6 +995,7 @@ export function GoogleMapLocationPicker({
           />
         </div>
 
+      </div>
         </>
         )}
       </div>
