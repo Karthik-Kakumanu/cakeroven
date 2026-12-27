@@ -761,7 +761,7 @@ export function GoogleMapLocationPicker({
       </div>}
 
       {/* Interactive map with a draggable customer marker */}
-      <div className={`relative flex-none overflow-hidden border-y border-[#E8DCB8] bg-[#F5EFE6] shadow-[inset_0_1px_0_rgba(255,255,255,.7)] transition-[height] duration-300 ${showAddressDetails ? "h-[120px] sm:h-[140px] lg:h-[160px]" : "h-[220px] sm:h-[260px] lg:h-[280px]"}`}>
+      {!showAddressDetails && <div className="relative h-[220px] sm:h-[260px] lg:h-[280px] flex-none overflow-hidden border-y border-[#E8DCB8] bg-[#F5EFE6] shadow-[inset_0_1px_0_rgba(255,255,255,.7)]">
         <InteractiveDeliveryMap
           position={coords}
           storePosition={CAKE_ROVEN_LOCATION}
@@ -800,9 +800,9 @@ export function GoogleMapLocationPicker({
             </span>
           </div>
         </div>
-      </div>
+      </div>}
 
-      <div className="flex items-center justify-between gap-3 border-b border-[#E8DCB8] bg-white px-3 py-2 text-[10px] font-semibold text-[#7A5E38]">
+      {!showAddressDetails && <div className="flex items-center justify-between gap-3 border-b border-[#E8DCB8] bg-white px-3 py-2 text-[10px] font-semibold text-[#7A5E38]">
         <span className="min-w-0">{hasCustomerPin ? "Tap the orange pin to look up its address, or drag it to move it" : "Click anywhere on the map to place your delivery pin"}</span>
         {showAddressDetails ? (
           <button type="button" onClick={() => setShowAddressDetails(false)} className="min-h-8 shrink-0 rounded-lg bg-[#FEEBC8] px-2.5 font-bold text-[#9B4F21]">
@@ -811,9 +811,9 @@ export function GoogleMapLocationPicker({
         ) : (
           <span className="hidden shrink-0 text-[#A88962] sm:inline">Dashed ring = {STORE_CONFIG.deliveryRadiusKm} km delivery area</span>
         )}
-      </div>
+      </div>}
 
-      {!hasCustomerPin && (
+      {!showAddressDetails && !hasCustomerPin && (
         <div className="flex items-center justify-between gap-3 border-b border-[#E8DCB8] bg-[#fffaf3] px-3 py-2.5 text-[11px] text-[#783C2D]">
           <span className="min-w-0">The black marker is Cake Roven. Choose your doorstep location to continue.</span>
           <button type="button" onClick={handleDetectGPS} disabled={isLocating} className="min-h-10 shrink-0 rounded-xl bg-[#DD6B20] px-3 text-[10px] font-bold text-white disabled:opacity-60">
@@ -822,7 +822,7 @@ export function GoogleMapLocationPicker({
         </div>
       )}
 
-      {hasCustomerPin && !showAddressDetails && (
+      {!showAddressDetails && hasCustomerPin && (
         <div className="border-b border-[#E8DCB8] bg-[#fffaf3] p-3">
           <button
             type="button"
@@ -834,7 +834,21 @@ export function GoogleMapLocationPicker({
         </div>
       )}
 
+      {showAddressDetails && (
+        <div className="flex items-center justify-between gap-3 border-b border-[#E8DCB8] bg-white px-3 py-3">
+          <div>
+            <p className="text-xs font-bold text-[#2B1D14]">Step 2 of 2 · Enter address details</p>
+            <p className="mt-0.5 text-[10px] text-[#7A5E38]">Add your house, street, landmark and PIN code.</p>
+          </div>
+          <button type="button" onClick={() => setShowAddressDetails(false)} className="min-h-10 shrink-0 rounded-xl border border-[#D7B37C] bg-[#FFF8ED] px-3 text-[10px] font-bold text-[#9B4F21]">
+            Change pin
+          </button>
+        </div>
+      )}
+
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+        {showAddressDetails && (
+        <>
         <div className="mx-3 my-2 flex items-center gap-3 rounded-xl border border-[#E8DCB8] bg-white p-3" aria-label="Distance from Cake Roven and delivery radius">
           <svg viewBox="0 0 64 64" className="h-12 w-12 shrink-0" role="img" aria-label="7 kilometre delivery-radius illustration">
             <circle cx="32" cy="32" r="28" fill="#DD6B20" fillOpacity=".13" stroke="#DD6B20" strokeOpacity=".65" strokeWidth="1.5" />
@@ -981,6 +995,8 @@ export function GoogleMapLocationPicker({
           />
         </div>
 
+        </>
+        )}
       </div>
       </div>
       <div className="flex items-center gap-2 border-t border-[#E8DCB8] bg-white p-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] shrink-0">
