@@ -210,6 +210,7 @@ export function GoogleMapLocationPicker({
   const [statusMessage, setStatusMessage] = useState(initialStatusMessage);
   const [gpsAccuracyMeters, setGpsAccuracyMeters] = useState<number | null>(null);
   const flatInputRef = useRef<HTMLInputElement>(null);
+  const detailsRef = useRef<HTMLDivElement>(null);
   const reverseGeocodeControllerRef = useRef<AbortController | null>(null);
   const searchControllerRef = useRef<AbortController | null>(null);
 
@@ -546,6 +547,14 @@ export function GoogleMapLocationPicker({
     fetchAddressForCoords(lat, lng);
   }, [coords.lat, coords.lng, fetchAddressForCoords]);
 
+  const continueToAddressDetails = () => {
+    setShowAddressDetails(true);
+    window.requestAnimationFrame(() => {
+      detailsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.setTimeout(() => flatInputRef.current?.focus({ preventScroll: true }), 250);
+    });
+  };
+
   const handleSubmit = () => {
     if (!hasCustomerPin) {
       setStatusMessage("Set the customer pin with Current GPS, address search, or the interactive map before saving.");
@@ -751,7 +760,7 @@ export function GoogleMapLocationPicker({
       </div>
 
       {/* Interactive map with a draggable customer marker */}
-      <div className="relative h-[220px] sm:h-[300px] lg:h-[320px] flex-none overflow-hidden border-y border-[#E8DCB8] bg-[#F5EFE6] shadow-[inset_0_1px_0_rgba(255,255,255,.7)]">
+      <div className="relative h-[220px] sm:h-[260px] lg:h-[280px] flex-none overflow-hidden border-y border-[#E8DCB8] bg-[#F5EFE6] shadow-[inset_0_1px_0_rgba(255,255,255,.7)]">
         <InteractiveDeliveryMap
           position={coords}
           storePosition={CAKE_ROVEN_LOCATION}
@@ -793,9 +802,21 @@ export function GoogleMapLocationPicker({
       </div>
 
       <div className="flex items-center justify-between gap-3 border-b border-[#E8DCB8] bg-white px-3 py-2 text-[10px] font-semibold text-[#7A5E38]">
-        <span>Tap the orange pin to look up its address, or drag it to move it</span>
-        <span className="shrink-0 text-[#A88962]">Dashed ring = {STORE_CONFIG.deliveryRadiusKm} km delivery area</span>
+        <span className="min-w-0">Tap the orange pin to look up its address, or drag it to move it</span>
+        <span className="hidden shrink-0 text-[#A88962] sm:inline">Dashed ring = {STORE_CONFIG.deliveryRadiusKm} km delivery area</span>
       </div>
+
+      {hasCustomerPin && (
+        <div className="border-b border-[#E8DCB8] bg-[#fffaf3] p-3">
+          <button
+            type="button"
+            onClick={continueToAddressDetails}
+            className="min-h-11 w-full rounded-xl bg-[#DD6B20] px-4 text-xs font-extrabold text-white shadow-warm transition hover:bg-[#C05621]"
+          >
+            Continue to enter address details
+          </button>
+        </div>
+      )}
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <div className="mx-3 my-2 flex items-center gap-3 rounded-xl border border-[#E8DCB8] bg-white p-3" aria-label="Distance from Cake Roven and delivery radius">
@@ -846,7 +867,7 @@ export function GoogleMapLocationPicker({
           </div>
         )}
 
-      <div className="p-3 sm:p-4 space-y-3">
+      <div ref={detailsRef} className="p-3 sm:p-4 space-y-3 scroll-mt-2">
         <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <h4 className="text-xs font-serif font-bold text-[#2B1D14]">
