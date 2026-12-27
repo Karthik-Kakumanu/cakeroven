@@ -999,7 +999,6 @@ export function GoogleMapLocationPicker({
         </>
         )}
       </div>
-      </div>
       <div className="flex items-center gap-2 border-t border-[#E8DCB8] bg-white p-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] shrink-0">
         <button
           type="button"
