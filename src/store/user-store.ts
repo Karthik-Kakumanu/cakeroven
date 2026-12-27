@@ -24,6 +24,22 @@ export interface LoyaltyCard {
   history?: Array<{ stamp_index?: number; stampIndex?: number; amount?: number; created_at?: string; createdAt?: string }>;
 }
 
+/** Keep coordinates usable after MySQL JSON serialization and old local storage data. */
+export function normalizeSavedAddress(address: SavedAddress): SavedAddress {
+  const latitudeValue = address.latitude as unknown;
+  const longitudeValue = address.longitude as unknown;
+  const accuracyValue = address.accuracyMeters as unknown;
+  const latitude = latitudeValue == null || latitudeValue === "" ? NaN : Number(latitudeValue);
+  const longitude = longitudeValue == null || longitudeValue === "" ? NaN : Number(longitudeValue);
+  const accuracyMeters = accuracyValue == null || accuracyValue === "" ? NaN : Number(accuracyValue);
+  return {
+    ...address,
+    latitude: Number.isFinite(latitude) && Math.abs(latitude) <= 90 ? latitude : undefined,
+    longitude: Number.isFinite(longitude) && Math.abs(longitude) <= 180 ? longitude : undefined,
+    accuracyMeters: Number.isFinite(accuracyMeters) ? accuracyMeters : undefined,
+  };
+}
+
 interface UserState {
   isAuthenticated: boolean;
   profile: UserProfile;
@@ -238,9 +254,9 @@ export const useUserStore = create<UserState>()(
       },
 
       hydrateAccount: (data) => {
-        const localAddresses = get().savedAddresses;
+        const localAddresses = get().savedAddresses.map(normalizeSavedAddress);
         const previousSelectedAddressId = get().selectedAddressId;
-        const serverAddresses = Array.isArray(data.addresses) ? data.addresses : [];
+        const serverAddresses = Array.isArray(data.addresses) ? data.addresses.map(normalizeSavedAddress) : [];
         const addresses = serverAddresses.length ? serverAddresses : localAddresses;
         const selectedAddressId = addresses.some((address) => address.id === previousSelectedAddressId)
           ? previousSelectedAddressId
@@ -267,6 +283,16 @@ export const useUserStore = create<UserState>()(
       }),
       migrate: (persisted) => {
         return persisted as UserState;
+      },
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<UserState>;
+        return {
+          ...current,
+          ...saved,
+          savedAddresses: Array.isArray(saved.savedAddresses)
+            ? saved.savedAddresses.map(normalizeSavedAddress)
+            : current.savedAddresses,
+        };
       },
     }
   )

@@ -98,7 +98,7 @@ export function InteractiveDeliveryMap({
           container: containerRef.current,
           style: OPENFREEMAP_STYLE_URL,
           center: [current.position.lng, current.position.lat],
-          zoom: 16,
+          zoom: current.hasCustomerPin ? 15 : 14,
           scrollZoom: false,
         });
         mapRef.current = map;
@@ -139,6 +139,20 @@ export function InteractiveDeliveryMap({
               "line-dasharray": [3, 3],
             },
           });
+
+          // Keep both reference points visible. This prevents a selected GPS/search
+          // pin from appearing off-screen while still keeping the store context clear.
+          const points = [
+            [current.storePosition.lng, current.storePosition.lat] as [number, number],
+            ...(current.hasCustomerPin
+              ? [[current.position.lng, current.position.lat] as [number, number]]
+              : []),
+          ];
+          if (points.length > 1) {
+            const bounds = new maplibregl.LngLatBounds(points[0], points[0]);
+            points.slice(1).forEach((point) => bounds.extend(point));
+            map.fitBounds(bounds, { padding: 48, maxZoom: 15.5, duration: 0 });
+          }
         });
 
         const storeMarker = createMapMarker("delivery-store-marker", "Cake Roven");
@@ -232,12 +246,12 @@ export function InteractiveDeliveryMap({
 
     if (!markerRef.current) {
       addCustomerMarkerRef.current?.(position.lat, position.lng);
-      map.setCenter([position.lng, position.lat]);
+      map.flyTo({ center: [position.lng, position.lat], zoom: Math.min(map.getZoom(), 15.5), duration: 250 });
       return;
     }
 
     markerRef.current.setLngLat([position.lng, position.lat]);
-    map.panTo([position.lng, position.lat]);
+    map.panTo([position.lng, position.lat], { duration: 250 });
   }, [hasCustomerPin, position.lat, position.lng]);
 
   return (

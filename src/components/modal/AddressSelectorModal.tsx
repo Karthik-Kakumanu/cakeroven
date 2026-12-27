@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useUserStore } from "@/store/user-store";
+import { normalizeSavedAddress, useUserStore } from "@/store/user-store";
 import { SavedAddress } from "@/types/cafe";
 import {
   GoogleMapLocationPicker,
@@ -76,16 +76,15 @@ export function AddressSelectorModal({ onClose, addressToEdit }: AddressSelector
   };
 
   const handleSelect = (addr: SavedAddress) => {
+    const normalized = normalizeSavedAddress(addr);
     if (
-      addr.latitude == null ||
-      addr.longitude == null ||
-      !Number.isFinite(addr.latitude) ||
-      !Number.isFinite(addr.longitude)
+      normalized.latitude == null ||
+      normalized.longitude == null
     ) {
       alert("Please edit this address and set its customer pin before selecting it.");
       return;
     }
-    setSelectedAddress(addr.id);
+    setSelectedAddress(normalized.id);
     onClose();
   };
 
@@ -101,7 +100,7 @@ export function AddressSelectorModal({ onClose, addressToEdit }: AddressSelector
       <div className="fixed inset-0" onClick={onClose} />
 
       <div className={`relative z-10 bg-[#FAF7F2] w-full max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col shadow-floating border border-[#E8DCB8] ${
-        viewMode === "map" ? "h-[88dvh] sm:h-[88vh] sm:max-h-[760px]" : ""
+        viewMode === "map" ? "h-[88dvh] sm:h-[88vh] sm:max-h-[760px] sm:max-w-3xl" : ""
       }`}>
         {/* If in Map Mode: render GoogleMapLocationPicker */}
         {viewMode === "map" ? (

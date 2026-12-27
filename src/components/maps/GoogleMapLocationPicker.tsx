@@ -751,7 +751,7 @@ export function GoogleMapLocationPicker({
       </div>
 
       {/* Interactive map with a draggable customer marker */}
-      <div className="relative h-[300px] sm:h-[380px] flex-none overflow-hidden border-y border-[#E8DCB8] bg-[#F5EFE6] shadow-[inset_0_1px_0_rgba(255,255,255,.7)]">
+      <div className="relative h-[220px] sm:h-[300px] lg:h-[320px] flex-none overflow-hidden border-y border-[#E8DCB8] bg-[#F5EFE6] shadow-[inset_0_1px_0_rgba(255,255,255,.7)]">
         <InteractiveDeliveryMap
           position={coords}
           storePosition={CAKE_ROVEN_LOCATION}
@@ -847,8 +847,8 @@ export function GoogleMapLocationPicker({
         )}
 
       <div className="p-3 sm:p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div>
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
             <h4 className="text-xs font-serif font-bold text-[#2B1D14]">
               Confirm Door &amp; Building Details
             </h4>
@@ -862,13 +862,13 @@ export function GoogleMapLocationPicker({
           </div>
 
           {/* Tag Selector */}
-          <div className="grid grid-cols-4 gap-1 shrink-0">
+          <div className="grid w-full grid-cols-4 gap-1 sm:w-auto sm:min-w-[248px] sm:shrink-0">
             {(["Home", "Work", "Friends", "Other"] as const).map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setAddressDetails((prev) => ({ ...prev, tag: t }))}
-                className={`min-h-11 rounded-lg px-2 text-[10px] font-bold transition-all border ${
+                className={`min-h-11 min-w-0 rounded-lg px-1.5 text-[10px] font-bold transition-all border sm:px-2 ${
                   addressDetails.tag === t
                     ? "bg-[#2B1D14] text-white border-[#2B1D14]"
                     : "bg-[#FAF7F2] text-[#7A5E38] border-[#E8DCB8]"
