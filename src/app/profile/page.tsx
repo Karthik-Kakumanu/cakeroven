@@ -36,32 +36,35 @@ import {
 
 type ProfileTab = "addresses" | "orders" | "stamps" | "favorites" | "support";
 
-type ProfileAvatar = { id: string; label: string; skin: string; hair: string; shirt: string; accent: string; bg: string };
+type ProfileAvatar = { id: string; label: string; image?: string; skin?: string; hair?: string; shirt?: string; accent?: string; bg?: string };
 
 const PROFILE_AVATARS: ProfileAvatar[] = [
-  { id: "hero-green", label: "Green hero", skin: "#86b96b", hair: "#263d2c", shirt: "#5b3a9d", accent: "#f1c64b", bg: "#dff4d5" },
-  { id: "sunset-girl", label: "Sunset girl", skin: "#b96d4b", hair: "#35201b", shirt: "#ef7c62", accent: "#ffd166", bg: "#ffe5d5" },
-  { id: "blue-boy", label: "Blue boy", skin: "#9b5d42", hair: "#19151a", shirt: "#3674d9", accent: "#9ee7ff", bg: "#dceeff" },
-  { id: "pink-star", label: "Pink star", skin: "#f0a477", hair: "#9d315b", shirt: "#d94f8a", accent: "#ffe06b", bg: "#ffe0ef" },
-  { id: "lavender-vibe", label: "Lavender vibe", skin: "#d18f6b", hair: "#4f326d", shirt: "#8265cf", accent: "#f7b5e3", bg: "#eee4ff" },
-  { id: "cool-curls", label: "Cool curls", skin: "#75412f", hair: "#171316", shirt: "#18a999", accent: "#f5d547", bg: "#d9fff4" },
-  { id: "orange-cap", label: "Orange cap", skin: "#c77a53", hair: "#44251d", shirt: "#f08a32", accent: "#4f3b8f", bg: "#fff0d1" },
-  { id: "street-hero", label: "Street hero", skin: "#a85f43", hair: "#21151d", shirt: "#d94f55", accent: "#70d6ff", bg: "#ffe0df" },
-  { id: "mint-girl", label: "Mint girl", skin: "#e3a078", hair: "#70432b", shirt: "#49b88f", accent: "#ff8fab", bg: "#ddfff1" },
-  { id: "purple-pop", label: "Purple pop", skin: "#bc7658", hair: "#2a1e43", shirt: "#6c4cc2", accent: "#ffcf56", bg: "#e9e0ff" },
+  { id: "solar-queen", label: "Solar Queen", image: "/images/avatars/01_solar_queen.webp" },
+  { id: "cosmic-nova", label: "Cosmic Nova", image: "/images/avatars/02_cosmic_nova.webp" },
+  { id: "emerald-guardian", label: "Emerald Guardian", image: "/images/avatars/03_emerald_guardian.webp" },
+  { id: "frost-angel", label: "Frost Angel", image: "/images/avatars/04_frost_angel.webp" },
+  { id: "scarlet-star", label: "Scarlet Star", image: "/images/avatars/05_scarlet_star.webp" },
+  { id: "iron-forge", label: "Iron Forge", image: "/images/avatars/06_iron_forge.webp" },
+  { id: "thunder-guardian", label: "Thunder Guardian", image: "/images/avatars/07_thunder_guardian.webp" },
+  { id: "night-shadow", label: "Night Shadow", image: "/images/avatars/08_night_shadow.webp" },
+  { id: "blaze", label: "Blaze", image: "/images/avatars/09_blaze.webp" },
+  { id: "star-sentinel", label: "Star Sentinel", image: "/images/avatars/10_star_sentinel.webp" },
 ];
 
 function ProfileAvatarArt({ avatar, className = "" }: { avatar: ProfileAvatar; className?: string }) {
+  if (avatar.image) {
+    return <span className={`relative block overflow-hidden ${className}`}><Image src={avatar.image} alt={avatar.label} fill sizes="80px" className="object-cover" /></span>;
+  }
   return <svg viewBox="0 0 100 100" role="img" aria-label={avatar.label} className={className}>
-    <circle cx="50" cy="50" r="50" fill={avatar.bg} />
-    <path d="M18 100c3-22 16-34 32-34s29 12 32 34" fill={avatar.shirt} />
-    <path d="M39 67h22v14H39z" fill={avatar.skin} />
-    <ellipse cx="50" cy="45" rx="22" ry="25" fill={avatar.skin} />
-    <path d="M28 43c-2-18 8-31 23-31 16 0 24 12 21 31-4-8-9-13-16-15-7 8-16 12-28 15Z" fill={avatar.hair} />
+    <circle cx="50" cy="50" r="50" fill={avatar.bg || "#eee"} />
+    <path d="M18 100c3-22 16-34 32-34s29 12 32 34" fill={avatar.shirt || "#999"} />
+    <path d="M39 67h22v14H39z" fill={avatar.skin || "#c88"} />
+    <ellipse cx="50" cy="45" rx="22" ry="25" fill={avatar.skin || "#c88"} />
+    <path d="M28 43c-2-18 8-31 23-31 16 0 24 12 21 31-4-8-9-13-16-15-7 8-16 12-28 15Z" fill={avatar.hair || "#333"} />
     <circle cx="42" cy="46" r="2.2" fill="#24181a" /><circle cx="58" cy="46" r="2.2" fill="#24181a" />
     <path d="M44 57c4 3 8 3 12 0" fill="none" stroke="#6c332d" strokeWidth="2" strokeLinecap="round" />
-    <path d="M34 34c5-5 10-7 16-7" fill="none" stroke={avatar.accent} strokeWidth="3" strokeLinecap="round" />
-    <circle cx="79" cy="20" r="7" fill={avatar.accent} opacity=".9" />
+    <path d="M34 34c5-5 10-7 16-7" fill="none" stroke={avatar.accent || "#fc6"} strokeWidth="3" strokeLinecap="round" />
+    <circle cx="79" cy="20" r="7" fill={avatar.accent || "#fc6"} opacity=".9" />
   </svg>;
 }
 

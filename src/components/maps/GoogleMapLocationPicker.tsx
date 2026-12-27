@@ -803,7 +803,7 @@ export function GoogleMapLocationPicker({
       </div>
 
       <div className="flex items-center justify-between gap-3 border-b border-[#E8DCB8] bg-white px-3 py-2 text-[10px] font-semibold text-[#7A5E38]">
-        <span className="min-w-0">Tap the orange pin to look up its address, or drag it to move it</span>
+        <span className="min-w-0">{hasCustomerPin ? "Tap the orange pin to look up its address, or drag it to move it" : "Click anywhere on the map to place your delivery pin"}</span>
         {showAddressDetails ? (
           <button type="button" onClick={() => setShowAddressDetails(false)} className="min-h-8 shrink-0 rounded-lg bg-[#FEEBC8] px-2.5 font-bold text-[#9B4F21]">
             Change pin
@@ -812,6 +812,15 @@ export function GoogleMapLocationPicker({
           <span className="hidden shrink-0 text-[#A88962] sm:inline">Dashed ring = {STORE_CONFIG.deliveryRadiusKm} km delivery area</span>
         )}
       </div>
+
+      {!hasCustomerPin && (
+        <div className="flex items-center justify-between gap-3 border-b border-[#E8DCB8] bg-[#fffaf3] px-3 py-2.5 text-[11px] text-[#783C2D]">
+          <span className="min-w-0">The black marker is Cake Roven. Choose your doorstep location to continue.</span>
+          <button type="button" onClick={handleDetectGPS} disabled={isLocating} className="min-h-10 shrink-0 rounded-xl bg-[#DD6B20] px-3 text-[10px] font-bold text-white disabled:opacity-60">
+            {isLocating ? "Locating…" : "Use GPS"}
+          </button>
+        </div>
+      )}
 
       {hasCustomerPin && !showAddressDetails && (
         <div className="border-b border-[#E8DCB8] bg-[#fffaf3] p-3">
