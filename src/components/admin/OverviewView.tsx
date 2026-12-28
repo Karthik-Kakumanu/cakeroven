@@ -37,8 +37,8 @@ function MetricCard({ label, value, hint, icon: Icon, accent = "pink", onClick }
     <strong className="mt-3 block font-serif text-[1.7rem] font-semibold leading-none tracking-tight text-[#492a25]">{value}</strong>
     <span className="mt-2 block text-[10px] leading-4 text-[#927a73]">{hint}</span>
   </>;
-  return onClick ? <button type="button" onClick={onClick} className="min-h-[134px] rounded-[1.35rem] border border-[#eadfd9] bg-[#fffdfb] p-4 text-left shadow-[0_16px_35px_-28px_rgba(83,42,42,.6)] transition hover:-translate-y-1 hover:border-[#e7bec4] hover:shadow-[0_20px_38px_-25px_rgba(83,42,42,.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62]">{Content}</button>
-    : <article className="min-h-[134px] rounded-[1.35rem] border border-[#eadfd9] bg-[#fffdfb] p-4 shadow-[0_16px_35px_-28px_rgba(83,42,42,.6)]">{Content}</article>;
+  return onClick ? <button type="button" onClick={onClick} className="min-h-[134px] w-full min-w-0 rounded-[1.35rem] border border-[#eadfd9] bg-[#fffdfb] p-4 text-left shadow-[0_16px_35px_-28px_rgba(83,42,42,.6)] transition hover:-translate-y-1 hover:border-[#e7bec4] hover:shadow-[0_20px_38px_-25px_rgba(83,42,42,.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62]">{Content}</button>
+    : <article className="min-h-[134px] w-full min-w-0 rounded-[1.35rem] border border-[#eadfd9] bg-[#fffdfb] p-4 shadow-[0_16px_35px_-28px_rgba(83,42,42,.6)]">{Content}</article>;
 }
 
 function statusStyle(status: Order["status"]) {
@@ -138,9 +138,12 @@ export function OverviewView({ selectedDate, onQuickAction, onTabChange, onSimul
 
       {liveError && <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[10px] font-semibold leading-5 text-amber-900">{liveError}</div>}
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {metrics.map((metric) => <div key={metric.label}><MetricCard {...metric} onClick={metric.tab ? () => onTabChange(metric.tab!) : undefined} /></div>)}
-      </div>
+      <section aria-labelledby="snapshot-title" className="space-y-3">
+        <div className="flex items-end justify-between gap-3"><div><h3 id="snapshot-title" className="font-serif text-xl font-semibold text-[#492a25]">Today at a glance</h3><p className="mt-1 text-[10px] text-[#927a73]">Financial position, order flow and customer demand for the selected date.</p></div><span className="hidden rounded-full bg-[#fff4e8] px-3 py-1.5 text-[10px] font-semibold text-[#9b641e] sm:inline-flex">Updates every 15 seconds</span></div>
+        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {metrics.map((metric) => <div className="min-w-0" key={metric.label}><MetricCard {...metric} onClick={metric.tab ? () => onTabChange(metric.tab!) : undefined} /></div>)}
+        </div>
+      </section>
 
       <section aria-labelledby="quick-actions-title" className="rounded-2xl border border-[#f0e1e2] bg-white p-4 shadow-[0_10px_28px_-25px_rgba(83,42,42,.5)] sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 id="quick-actions-title" className="font-semibold text-[#492a25]">Live operations</h3><p className="mt-1 text-[10px] text-[#927a73]">Open a module to manage production data and customer requests.</p></div><button type="button" onClick={() => onTabChange("orders")} className="min-h-9 rounded-full bg-[#783C2D] px-3.5 text-[10px] font-bold text-white transition hover:bg-[#603126] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62]">Open live orders <ArrowRight className="ml-1 inline h-3 w-3" /></button></div>
