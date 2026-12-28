@@ -105,7 +105,7 @@ export function CafeSettingsView() {
                 className="w-full text-xs p-2.5 rounded-xl border border-[#E8DCB8] outline-none bg-[#FAF7F2]"
               />
               <span className="text-[10px] text-[#9A7B4F] mt-1 block">
-                Fixed at 7 km · delivery activation awaits Google Places verification
+                Fixed at {STORE_CONFIG.deliveryRadiusKm} km · verified Guntur store pin ({STORE_CONFIG.latitude.toFixed(4)}, {STORE_CONFIG.longitude.toFixed(4)})
               </span>
             </div>
           </div>

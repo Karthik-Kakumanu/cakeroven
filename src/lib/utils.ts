@@ -6,11 +6,14 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatINR(amount: number): string {
+  const roundedPaise = Math.round(amount * 100);
+  const hasFraction = Math.abs(roundedPaise % 100) !== 0;
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(amount);
+    minimumFractionDigits: hasFraction ? 2 : 0,
+    maximumFractionDigits: hasFraction ? 2 : 0,
+  }).format(roundedPaise / 100);
 }
 
 export function formatDate(timestamp: string | number | Date): string {

@@ -33,7 +33,7 @@ export function FloatingCartBar() {
         <div className="max-w-md md:max-w-xl mx-auto pointer-events-auto">
         <button
           onClick={() => setCartDrawerOpen(true)}
-          aria-label={`Review basket: ${itemCount} items, ${formatINR(total)} total`}
+          aria-label={`Review basket: ${itemCount} ${itemCount === 1 ? "item" : "items"}, ${formatINR(total)} total`}
           className="group flex min-h-[72px] w-full items-center justify-between rounded-2xl border border-[#e8d7c5] bg-[#fffaf7] p-3.5 text-[#783C2D] shadow-[0_16px_38px_-24px_rgba(83,47,41,.38)] transition-colors hover:border-[#783C2D] sm:p-4"
         >
           {/* Left: Items Count & Total Price */}

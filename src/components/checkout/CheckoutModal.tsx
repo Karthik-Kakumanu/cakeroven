@@ -23,8 +23,6 @@ import {
   X,
   Bike,
   Store,
-  CreditCard,
-  QrCode,
   AlertTriangle,
   Lock,
   Sparkles,
@@ -61,7 +59,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
   const activeAddr =
     savedAddresses.find((a) => a.id === selectedAddressId) || savedAddresses[0];
 
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(STORE_CONFIG.cashOnDelivery ? "cod" : "upi");
   const [orderNotes, setOrderNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [otpRequested, setOtpRequested] = useState(false);
@@ -74,10 +72,6 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
   const [otpError, setOtpError] = useState("");
   const [checkoutAccountAction, setCheckoutAccountAction] = useState<"create-account" | "">("");
   const [policyAccepted, setPolicyAccepted] = useState(false);
-  // Kept as compatibility aliases for the existing markup while the live OTP UI below is used.
-  const demoOtp = "";
-  const demoOtpEnabled = true;
-  const setDemoOtp = (_value: string) => setOtpRequested(false);
 
   // Form states
   const [name, setName] = useState(profile.name);
@@ -198,7 +192,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
     }
 
     if (orderType === "delivery" && !deliveryEligibility.isDeliverable) {
-      alert(`Delivery eligibility is unavailable for this address: ${deliveryEligibility.reason}\n\nReview the Guntur delivery address. Store pickup has not been confirmed.`);
+      alert(`Delivery eligibility is unavailable for this address: ${deliveryEligibility.reason}\n\nPlease select a Guntur delivery pin within ${STORE_CONFIG.deliveryRadiusKm} km.`);
       return;
     }
 
@@ -329,8 +323,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
           <section className="space-y-3 rounded-2xl border border-[#f0e1e2] bg-white p-4">
             <div><label className="text-xs font-bold text-[#2B1D14]">1. Customer details</label><p className="mt-1 text-[10px] text-[#806c63]">{isAuthenticated ? "Saved account details are ready for checkout." : "We use your phone number to confirm the order."}</p></div>
             <input required value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="Your name *" className="min-h-11 w-full rounded-xl border border-[#E8DCB8] bg-[#fffdfc] px-3 text-base sm:text-xs outline-none focus:border-[#D54F62]" />
-            <div className="flex gap-2"><span className="flex min-h-11 items-center rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#563a35]">+91</span><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={(event) => { setPhone(event.target.value.replace(/\D/g, "").slice(-10)); setPhoneVerified(false); setOtpRequested(false); setCheckoutAccountAction(""); setDemoOtp(""); }} placeholder="10-digit mobile number *" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs outline-none focus:border-[#D54F62]" />{!phoneVerified && <button type="button" onClick={sendOtp} disabled={otpSending} className="min-h-11 rounded-xl bg-[#D54F62] px-3 text-[11px] font-bold text-white disabled:opacity-45">{otpRequested ? "Send again" : "Send code"}</button>}</div>
-            {demoOtp && !phoneVerified && <div className="flex flex-wrap items-center gap-2"><input value={enteredOtp} onChange={(event) => setEnteredOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" placeholder="6-digit code" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs tracking-[.2em]" /><button type="button" onClick={verifyOtp} className="min-h-11 rounded-xl border border-[#ead3d6] px-3 text-[11px] font-bold text-[#783C2D]">Verify</button><span className="text-[10px] text-[#806c63]">{remainingOtpSeconds}s</span><p className="w-full rounded-lg bg-[#FFF3F5] px-2.5 py-2 text-[10px] font-semibold text-[#8d4650]">Temporary demo OTP: <strong>{demoOtp}</strong> · expires in 2 minutes.</p></div>}
+            <div className="flex gap-2"><span className="flex min-h-11 items-center rounded-xl border border-[#E8DCB8] bg-[#FAF7F2] px-3 text-xs font-semibold text-[#563a35]">+91</span><input required type="tel" inputMode="numeric" autoComplete="tel-national" value={phone} onChange={(event) => { setPhone(event.target.value.replace(/\D/g, "").slice(-10)); setPhoneVerified(false); setOtpRequested(false); setCheckoutAccountAction(""); }} placeholder="10-digit mobile number *" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs outline-none focus:border-[#D54F62]" />{!phoneVerified && <button type="button" onClick={sendOtp} disabled={otpSending} className="min-h-11 rounded-xl bg-[#D54F62] px-3 text-[11px] font-bold text-white disabled:opacity-45">{otpRequested ? "Send again" : "Send code"}</button>}</div>
             {otpRequested && !phoneVerified && <div className="flex flex-wrap items-center gap-2"><input value={enteredOtp} onChange={(event) => setEnteredOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit WhatsApp code" className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#E8DCB8] px-3 text-base sm:text-xs tracking-[.2em]" /><button type="button" onClick={() => void verifyOtp()} disabled={otpSending} className="min-h-11 rounded-xl border border-[#ead3d6] px-3 text-[11px] font-bold text-[#783C2D] disabled:opacity-60">{otpSending ? "Checking…" : "Verify"}</button><span className="text-[10px] text-[#806c63]">{remainingOtpSeconds}s</span><p className="w-full rounded-lg bg-[#FFF3F5] px-2.5 py-2 text-[10px] font-semibold text-[#8d4650]">A WhatsApp verification code was sent. It expires in 10 minutes.</p></div>}
             {checkoutAccountAction === "create-account" && <p className="rounded-lg bg-[#FFF3F5] px-2.5 py-2 text-[10px] font-semibold text-[#8d4650]">Create your Cake Roven account first, then return here to continue checkout. <a href="/login?mode=signup" className="underline underline-offset-2">Create account</a></p>}
             {phoneVerified && <p role="status" className="text-[10px] font-semibold text-emerald-700">Phone verified and saved to your account.</p>}
@@ -385,7 +378,9 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
                     <span>
                       {isOutsideDeliveryRadius
                         ? "Sorry, we don't deliver to this location"
-                        : "Store location verification is pending"}
+                        : STORE_CONFIG.googlePlaceVerified
+                          ? "Select your delivery map pin to confirm 7 km coverage"
+                          : "Store location verification is pending"}
                     </span>
                   </div>
                   <p className="text-[11px] text-rose-700 leading-relaxed">
@@ -505,77 +500,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
             </div>
 
             <div className="space-y-2">
-              <label
-                aria-disabled="true"
-                className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
-                  paymentMethod === "upi"
-                    ? "border-[#D54F62] bg-[#FEEBC8]/30 shadow-xs"
-                  : "border-[#E8DCB8] bg-[#FAF7F2]/50"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-[#2B1D14] text-amber-300 flex items-center justify-center">
-                    <QrCode className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-xs font-bold text-[#2B1D14] block">
-                      Instant UPI (Google Pay / PhonePe / Paytm)
-                    </span>
-                    <span className="text-[10px] text-[#7A5E38]">
-                      Online UPI is temporarily unavailable
-                    </span>
-                  </div>
-                </div>
-                <span
-                  className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                    paymentMethod === "upi"
-                      ? "border-[#D54F62] bg-[#D54F62]"
-                      : "border-[#B89B6C]"
-                  }`}
-                >
-                  {paymentMethod === "upi" && (
-                    <span className="w-2 h-2 rounded-full bg-white" />
-                  )}
-                </span>
-              </label>
-
-              
-
-              <label
-                aria-disabled="true"
-                className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
-                  paymentMethod === "card"
-                    ? "border-[#D54F62] bg-[#FEEBC8]/30 shadow-xs"
-                  : "border-[#E8DCB8] bg-[#FAF7F2]/50"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-[#2B1D14] text-amber-300 flex items-center justify-center">
-                    <CreditCard className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <span className="text-xs font-bold text-[#2B1D14] block">
-                      Credit / Debit Card (Visa, Mastercard, RuPay)
-                    </span>
-                    <span className="text-[10px] text-[#7A5E38]">
-                      Online card payment is temporarily unavailable
-                    </span>
-                  </div>
-                </div>
-                <span
-                  className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                    paymentMethod === "card"
-                      ? "border-[#D54F62] bg-[#D54F62]"
-                      : "border-[#B89B6C]"
-                  }`}
-                >
-                  {paymentMethod === "card" && (
-                    <span className="w-2 h-2 rounded-full bg-white" />
-                  )}
-                </span>
-              </label>
-
-              <label
+              {STORE_CONFIG.cashOnDelivery && <label
                 onClick={() => setPaymentMethod("cod")}
                 className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-all ${
                   paymentMethod === "cod"
@@ -593,16 +518,16 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
                 <span className={`flex h-4 w-4 items-center justify-center rounded-full border ${paymentMethod === "cod" ? "border-[#D54F62] bg-[#D54F62]" : "border-[#B89B6C]"}`}>
                   {paymentMethod === "cod" && <span className="h-2 w-2 rounded-full bg-white" />}
                 </span>
-              </label>
+              </label>}
 
 
             </div>
           </div>
 
           {/* Delivery Note */}
-          <p className="rounded-xl border border-[#f2c5cc] bg-[#FFF3F5] px-3 py-2 text-[11px] font-semibold text-[#783C2D]">
-            Cash on Delivery is currently the only available payment method. Please keep the exact amount ready for delivery.
-          </p>
+          {paymentMethod === "cod" && <p className="rounded-xl border border-[#f2c5cc] bg-[#FFF3F5] px-3 py-2 text-[11px] font-semibold text-[#783C2D]">
+            Cash on Delivery is available for this store. Please keep the exact amount ready for delivery.
+          </p>}
           <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[#eadbdd] bg-[#fffdfc] px-3 py-2.5 text-[11px] leading-5 text-[#705950]">
             <input type="checkbox" checked={policyAccepted} onChange={(event) => setPolicyAccepted(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#D54F62]" />
             <span>I agree to the <Link href="/terms" className="font-bold text-[#B34353] underline underline-offset-2">Terms &amp; Conditions</Link>, <Link href="/privacy-policy" className="font-bold text-[#B34353] underline underline-offset-2">Privacy Policy</Link>, and confirm that this order has <Link href="/refund-policy" className="font-bold text-[#B34353] underline underline-offset-2">no refunds or cancellations</Link>.</span>
@@ -658,7 +583,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
             ) : !canPlaceOrder ? (
               <div className="flex items-center gap-1.5 text-xs text-center">
                 <AlertTriangle className="w-4 h-4 text-rose-600" />
-                <span>{!storeOpen ? "Store paused" : !phoneVerified ? "Verify phone to continue" : !policyAccepted ? "Accept policies to continue" : STORE_CONFIG.googlePlaceVerified ? `Outside ${STORE_CONFIG.deliveryRadiusKm} km · Switch to Pickup` : "Delivery unavailable · Choose Pickup"}</span>
+                <span>{!storeOpen ? "Store paused" : !phoneVerified ? "Verify phone to continue" : !policyAccepted ? "Accept policies to continue" : isOutsideDeliveryRadius ? (STORE_CONFIG.pickupEnabled ? `Outside ${STORE_CONFIG.deliveryRadiusKm} km · Switch to Pickup` : `Outside ${STORE_CONFIG.deliveryRadiusKm} km delivery zone`) : STORE_CONFIG.googlePlaceVerified ? "Select delivery pin to continue" : "Delivery unavailable"}</span>
               </div>
             ) : (
               <div className="flex items-center gap-2">

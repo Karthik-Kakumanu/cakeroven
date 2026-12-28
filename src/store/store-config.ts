@@ -18,8 +18,8 @@ export const STORE_CONFIG = {
   standardDeliveryCharge: 100,
   // Pickup is not listed in verified business configuration; keep disabled until the owner confirms it.
   pickupEnabled: false,
-  prepaidOnly: true,
-  cashOnDelivery: false,
+  prepaidOnly: false,
+  cashOnDelivery: true,
 } as const;
 
 /** GST is charged as CGST 2.5% + SGST 2.5% on the item subtotal. */

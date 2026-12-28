@@ -3,15 +3,17 @@
 import { Sparkles } from "lucide-react";
 import { formatINR } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
-import { TAX_POLICY } from "@/store/store-config";
 
 export function BillSummary() {
   const { getSubtotal, getDeliveryFee, getTax, getDiscount, getTotal, orderType, appliedCoupon, couponNotice } = useCartStore();
   const subtotal = getSubtotal();
   const deliveryFee = getDeliveryFee();
   const tax = getTax();
-  const cgst = Math.round(subtotal * TAX_POLICY.cgstRateBasisPoints) / 10000;
-  const sgst = Math.round(subtotal * TAX_POLICY.sgstRateBasisPoints) / 10000;
+  const taxPaise = Math.round(tax * 100);
+  const cgstPaise = Math.ceil(taxPaise / 2);
+  const sgstPaise = taxPaise - cgstPaise;
+  const cgst = cgstPaise / 100;
+  const sgst = sgstPaise / 100;
   const discount = getDiscount();
   const total = getTotal();
 

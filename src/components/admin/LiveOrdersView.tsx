@@ -284,7 +284,7 @@ export function LiveOrdersView() {
               <div className="pt-3 border-t border-[#E8DCB8] space-y-3">
                 <div className="flex items-baseline justify-between text-xs">
                   <span className="text-[#7A5E38]">
-                    {order.paymentMethod.toUpperCase()} • {order.items.length} items
+                    {order.paymentMethod.toUpperCase()} • {order.items.length} {order.items.length === 1 ? "item" : "items"}
                   </span>
                   <span className="font-serif text-base font-bold text-[#2B1D14]">
                     {formatINR(order.total)}

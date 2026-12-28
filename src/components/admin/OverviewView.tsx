@@ -105,13 +105,16 @@ export function OverviewView({ selectedDate, onQuickAction, onTabChange, onSimul
   const maxRevenue = Math.max(...weekBars.map((bar) => bar.revenue), 1);
 
   const metrics = [
-    { label: "Today's revenue", value: formatINR((liveStats?.revenuePaise ?? totalRevenue * 100) / 100), hint: liveStats ? "Live Hostinger database" : "Connecting to database", icon: IndianRupee, accent: "pink" as const },
+    { label: "Actual revenue", value: formatINR((liveStats?.actualRevenuePaise ?? liveStats?.revenuePaise ?? totalRevenue * 100) / 100), hint: "Paid orders only", icon: IndianRupee, accent: "pink" as const },
+    { label: "COD to collect", value: formatINR((liveStats?.codPendingPaise ?? 0) / 100), hint: "Pending cash collection", icon: IndianRupee, accent: "cream" as const, tab: "orders" as AdminTab },
+    { label: "Refunds", value: formatINR((liveStats?.refundsPaise ?? 0) / 100), hint: "Refunded orders", icon: IndianRupee, accent: "brown" as const },
     { label: "Total orders", value: String(liveStats?.totalOrders ?? dateOrders.length), hint: "Selected date · live orders", icon: ShoppingBag, accent: "brown" as const, tab: "orders" as AdminTab },
     { label: "Pending orders", value: String(liveStats?.pendingOrders ?? pendingOrders.length), hint: "Needs kitchen action", icon: Clock3, accent: "cream" as const, tab: "orders" as AdminTab },
     { label: "Completed orders", value: String(liveStats?.completedOrders ?? completedOrders.length), hint: "Completed or delivered", icon: CheckCircle2, accent: "green" as const, tab: "orders" as AdminTab },
     { label: "Custom cake enquiries", value: String(liveStats?.enquiryCount ?? 0), hint: `${liveStats?.newEnquiries ?? 0} new enquiries`, icon: Cake, accent: "pink" as const, tab: "cake-enquiries" as AdminTab },
     { label: "Party hall bookings", value: String(liveStats?.bookingCount ?? 0), hint: `${liveStats?.newBookings ?? 0} new bookings`, icon: PartyPopper, accent: "brown" as const, tab: "party-bookings" as AdminTab },
     { label: "Average order value", value: formatINR((liveStats?.averageOrderPaise ?? averageOrderValue * 100) / 100), hint: "Live selected-date average", icon: TrendingUp, accent: "cream" as const },
+    { label: "Cancellations", value: String(liveStats?.cancellations ?? 0), hint: "Rejected or cancelled", icon: CircleAlert, accent: "brown" as const, tab: "orders" as AdminTab },
     { label: "Unavailable products", value: String(liveStats?.unavailableProducts ?? outOfStockItemIds.length), hint: `${liveStats?.productCount ?? 0} products in live catalog`, icon: PackageSearch, accent: "green" as const, tab: "menu" as AdminTab },
   ];
 

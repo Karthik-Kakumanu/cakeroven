@@ -3,6 +3,7 @@ import { getDbPool } from "@/lib/db";
 import { isSameCustomerAddress } from "@/lib/customer-address";
 import { sendAdminPushAlert, startPendingOrderPushReminder } from "@/lib/web-push";
 import { ensureOrderReviewsTable } from "@/lib/reviews-server";
+import { STORE_CONFIG } from "@/store/store-config";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,8 +44,10 @@ export async function POST(request: Request) {
   const name = text(customer.name);
   const phone = text(customer.phone).replace(/\D/g, "").slice(-10);
   const orderType = body.orderType === "pickup" ? "pickup" : "delivery";
-  const paymentMethod = ["upi", "card", "wallet", "cod"].includes(text(body.paymentMethod)) ? text(body.paymentMethod) : "upi";
+  const requestedPaymentMethod = text(body.paymentMethod);
+  const paymentMethod = requestedPaymentMethod || (STORE_CONFIG.cashOnDelivery ? "cod" : "");
   if (!name || phone.length !== 10 || items.length === 0) return NextResponse.json({ message: "Customer name, valid phone number, and at least one item are required." }, { status: 400 });
+  if (paymentMethod !== "cod" || !STORE_CONFIG.cashOnDelivery) return NextResponse.json({ message: "The selected payment method is not available. Please choose Cash on Delivery." }, { status: 400 });
   if (orderType === "delivery" && (!address || !text(address.flat) || !text(address.street) || !text(address.city) || !text(address.pincode))) return NextResponse.json({ message: "Complete delivery address is required." }, { status: 400 });
 
   const pool = getDbPool();

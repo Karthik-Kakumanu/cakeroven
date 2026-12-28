@@ -276,7 +276,7 @@ export function Navbar() {
                   type="button"
                   data-cart-target="true"
                   onClick={() => setCartDrawerOpen(true)}
-                  aria-label={`Open shopping bag, ${itemCount} items${itemCount > 0 ? `, ${formatINR(cartTotal)}` : ""}`}
+                  aria-label={`Open shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}${itemCount > 0 ? `, ${formatINR(cartTotal)}` : ""}`}
                   title="Shopping bag"
                   className={`relative ml-1 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#D54F62] px-3.5 text-white shadow-[0_8px_18px_-12px_rgba(213,79,98,.75)] transition-all hover:scale-[1.03] hover:bg-[#c5485a] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] focus-visible:ring-offset-2 ${bagBumped ? "animate-roven-bag-bump" : ""}`}
                 >
@@ -297,7 +297,7 @@ export function Navbar() {
                     <Image src="/cake-roven-logo.jpeg" alt="Cake Roven" fill sizes="38px" loading="eager" className="object-contain" />
                   </span>
                 </Link>
-                <button type="button" data-cart-target="true" onClick={() => setCartDrawerOpen(true)} aria-label={`Open shopping bag, ${itemCount} items`} className={`relative flex h-11 w-11 items-center justify-center justify-self-end rounded-full bg-[#D54F62] text-white shadow-[0_7px_16px_-12px_rgba(213,79,98,.85)] transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] focus-visible:ring-offset-2 ${bagBumped ? "animate-roven-bag-bump" : ""}`}>
+                <button type="button" data-cart-target="true" onClick={() => setCartDrawerOpen(true)} aria-label={`Open shopping bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}`} className={`relative flex h-11 w-11 items-center justify-center justify-self-end rounded-full bg-[#D54F62] text-white shadow-[0_7px_16px_-12px_rgba(213,79,98,.85)] transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62] focus-visible:ring-offset-2 ${bagBumped ? "animate-roven-bag-bump" : ""}`}>
                   <ShoppingBag className="h-[18px] w-[18px]" />
                   {itemCount > 0 && <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#F0F1CA] px-1 text-[9px] font-extrabold text-[#783C2D]">{itemCount}</span>}
                 </button>

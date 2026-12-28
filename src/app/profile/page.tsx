@@ -272,10 +272,16 @@ export default function ProfilePage() {
         <div className="pointer-events-none absolute -right-14 -top-20 h-52 w-52 rounded-full border border-[#e5bf7e]/25" />
         <div className="pointer-events-none absolute -bottom-24 right-20 h-48 w-48 rounded-full bg-[#c96a2b]/10 blur-2xl" />
         <div className="relative flex items-start gap-3 text-left sm:gap-5">
-          <button type="button" onClick={() => setShowAvatarPicker((current) => !current)} aria-label="Choose profile avatar" className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-[#f6d898] bg-gradient-to-br from-[#ffe7ad] to-[#dcae62] text-[#783C2D] shadow-[0_8px_20px_rgba(0,0,0,.2)] transition hover:scale-105 sm:h-20 sm:w-20">
-            {profile.avatar ? <ProfileAvatarArt avatar={selectedProfileAvatar(profile.avatar)} className="h-full w-full rounded-2xl" /> : <UserRound className="h-6 w-6 sm:h-9 sm:w-9" strokeWidth={1.6} />}
-            <span className="absolute -bottom-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full border-2 border-[#2B1D14] bg-[#f6c453] text-[12px] font-black text-[#4a2a20]">+</span>
-          </button>
+          {isAuthenticated ? (
+            <button type="button" onClick={() => setShowAvatarPicker((current) => !current)} aria-label="Choose profile avatar" className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-[#f6d898] bg-gradient-to-br from-[#ffe7ad] to-[#dcae62] text-[#783C2D] shadow-[0_8px_20px_rgba(0,0,0,.2)] transition hover:scale-105 sm:h-20 sm:w-20">
+              {profile.avatar ? <ProfileAvatarArt avatar={selectedProfileAvatar(profile.avatar)} className="h-full w-full rounded-2xl" /> : <UserRound className="h-6 w-6 sm:h-9 sm:w-9" strokeWidth={1.6} />}
+              <span className="absolute -bottom-1.5 -right-1.5 grid h-5 w-5 place-items-center rounded-full border-2 border-[#2B1D14] bg-[#f6c453] text-[12px] font-black text-[#4a2a20]">+</span>
+            </button>
+          ) : (
+            <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-[#f6d898] bg-gradient-to-br from-[#ffe7ad] to-[#dcae62] text-[#783C2D] shadow-[0_8px_20px_rgba(0,0,0,.2)] sm:h-20 sm:w-20">
+              <UserRound className="h-6 w-6 sm:h-9 sm:w-9" strokeWidth={1.6} />
+            </span>
+          )}
           <div className="min-w-0 flex-1 space-y-1">
           <p className="text-[9px] font-bold uppercase tracking-[.22em] text-[#e5bf7e]">Cake Roven member</p>
           <div className="flex min-w-0 items-center gap-2">
@@ -283,7 +289,7 @@ export default function ProfilePage() {
                 {isAuthenticated ? (profile.name || "Your Cake Roven account") : "Your Cake Roven account"}
               </h2>
             </div>
-            <p className="text-xs text-[#E8DCB8]">{profile.phone} • {profile.email}</p>
+            {isAuthenticated && <p className="text-xs text-[#E8DCB8]">{profile.phone}{profile.email ? ` • ${profile.email}` : ""}</p>}
             {isAuthenticated && (profile.dob ? <p className="mt-2 text-[10px] text-[#d8bfa3]">Date of birth: {formatProfileDob(profile.dob)}</p> : <Link href="/login?mode=signup" className="mt-2 inline-flex min-h-9 items-center rounded-lg border border-white/20 bg-white/10 px-2 text-[10px] font-semibold text-white">Complete your account to add date of birth</Link>)}
           </div>
         </div>
@@ -295,6 +301,36 @@ export default function ProfilePage() {
         </div>
       </div>
 
+      {/* Signed-out account gate or authenticated dashboard */}
+      {!isAuthenticated ? (
+        <section className="rounded-3xl border border-[#eadfce] bg-white p-6 text-center shadow-[0_8px_24px_rgba(85,54,35,.06)] sm:p-10">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#FFF3F5] text-[#D54F62]">
+            <ShieldCheck className="h-7 w-7" />
+          </span>
+          <h3 className="mt-4 font-serif text-2xl font-bold text-[#2B1D14]">
+            Sign in to access your account
+          </h3>
+          <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-[#806c63] sm:text-sm sm:leading-6">
+            Saved delivery addresses, order history, Sweet Club loyalty stamps, and favourites are protected by WhatsApp OTP verification and only loaded for signed-in customers.
+          </p>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/login"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#D54F62] px-6 text-sm font-bold text-white shadow-sm transition hover:bg-[#bf3e51]"
+            >
+              Sign in with WhatsApp OTP
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/menu"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#ead3d6] bg-white px-5 text-sm font-semibold text-[#783C2D] transition hover:bg-[#FFF3F5]"
+            >
+              Browse Food Menu
+            </Link>
+          </div>
+        </section>
+      ) : (
+      <>
       {/* Account Navigation Tabs */}
       <div className="mt-3 grid grid-cols-2 gap-2 border-b border-[#eadfce] pb-3 sm:mt-5 sm:flex sm:items-center sm:gap-2 sm:overflow-x-auto sm:pb-2">
         {[
@@ -615,7 +651,7 @@ export default function ProfilePage() {
                   </h4>
                   <span className="text-[10px] text-emerald-400 flex items-center gap-1 font-semibold">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Browser demo - automated replies
+                    Support Assistant · Call +91 99858 95175 for live orders
                   </span>
                 </div>
               </div>
@@ -672,6 +708,8 @@ export default function ProfilePage() {
             </form>
           </div>
         </div>
+      )}
+      </>
       )}
 
       {/* Modals */}

@@ -113,7 +113,7 @@ export default function DeliveryInformationPage() {
             <ShieldCheck className="h-7 w-7 text-[#9A622B]" />
             <h2 id="delivery-notes" className="mt-4 font-serif text-2xl font-semibold text-[#4A2B26]">Good to know</h2>
             <ul className="mt-5 space-y-3.5 text-sm leading-6 text-[#765E56]">
-              {["The 7 km radius is measured from the Cake Roven store pin.", "The free-delivery threshold is calculated before discounts and coupons.", "Delivery is currently prepaid; cash on delivery is not enabled.", "For urgent custom-cake questions, call us before placing the order."].map((note) => (
+              {["The 7 km radius is measured from the Cake Roven store pin.", "The free-delivery threshold is calculated before discounts and coupons.", "Cash on Delivery is enabled at checkout; please keep the exact order amount ready when your order arrives.", "For urgent custom-cake questions, call us before placing the order."].map((note) => (
                 <li key={note} className="flex gap-2.5"><Check className="mt-1 h-4 w-4 shrink-0 text-[#9A622B]" /><span>{note}</span></li>
               ))}
             </ul>

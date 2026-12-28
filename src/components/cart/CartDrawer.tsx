@@ -195,7 +195,7 @@ export function CartDrawer() {
           {/* Action Footer */}
           {items.length > 0 && (
             <div className="p-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] bg-white border-t border-[#E8DCB8] shadow-lg space-y-2">
-              {!storeOpen && <p role="status" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-800">Cake Roven is paused in this browser demo. Checkout is unavailable until the store reopens.</p>}
+              {!storeOpen && <p role="status" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-800">Cake Roven is currently paused. Ordering is temporarily unavailable until the store reopens.</p>}
               <div className="flex items-center justify-between text-xs text-[#7A5E38]">
                 <span className="truncate max-w-[260px]">
                   Delivering to: <strong className="text-[#2B1D14]">{selectedAddress ? `${selectedAddress.tag} (${selectedAddress.street})` : "Brindavan Gardens, Guntur"}</strong>
@@ -222,8 +222,8 @@ export function CartDrawer() {
               </button>
 
               <div className="flex items-center justify-center gap-1 text-[10px] text-[#9A7B4F] pt-1">
-                <ShieldAlert className="w-3 h-3 text-amber-600" />
-                <span>Interactive client demo • No real charges applied</span>
+                <ShieldAlert className="w-3 h-3 text-emerald-700" />
+                <span>Live website ordering • Pay via Cash on Delivery on arrival</span>
               </div>
             </div>
           )}
