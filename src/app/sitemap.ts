@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const publicRoutes = ["", "/menu", "/cakes", "/explore-cafe", "/our-story", "/about", "/party-hall", "/reviews", "/rewards", "/contact", "/delivery-info", "/privacy-policy", "/cancellation-policy", "/terms"];
+const publicRoutes = ["", "/menu", "/cakes", "/explore-cafe", "/our-story", "/about", "/party-hall", "/reviews", "/rewards", "/contact", "/delivery-info", "/privacy-policy", "/refund-policy", "/cancellation-policy", "/terms"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://www.cakeroven.com";

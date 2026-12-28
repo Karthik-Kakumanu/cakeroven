@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { triggerCelebrationConfetti } from "@/lib/confetti";
 import { useCartStore } from "@/store/cart-store";
 import { useOrderStore } from "@/store/order-store";
@@ -72,6 +73,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
   const [showAddressPicker, setShowAddressPicker] = useState(false);
   const [otpError, setOtpError] = useState("");
   const [checkoutAccountAction, setCheckoutAccountAction] = useState<"create-account" | "">("");
+  const [policyAccepted, setPolicyAccepted] = useState(false);
   // Kept as compatibility aliases for the existing markup while the live OTP UI below is used.
   const demoOtp = "";
   const demoOtpEnabled = true;
@@ -134,7 +136,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
   const isOutsideDeliveryRadius =
     deliveryDistanceKm != null &&
     !isWithinDeliveryRadius(deliveryDistanceKm, MAX_GUNTUR_DELIVERY_RADIUS_KM);
-  const canPlaceOrder = storeOpen && phoneVerified && (orderType === "delivery" ? deliveryEligibility.isDeliverable : STORE_CONFIG.pickupEnabled);
+  const canPlaceOrder = storeOpen && phoneVerified && policyAccepted && (orderType === "delivery" ? deliveryEligibility.isDeliverable : STORE_CONFIG.pickupEnabled);
 
   useEffect(() => {
     if (!otpExpiresAt) return;
@@ -186,6 +188,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
       return;
     }
     if (!phoneVerified) { alert("Verify your phone number before continuing."); return; }
+    if (!policyAccepted) { alert("Please accept the Terms & Conditions and confirm the no-refund, no-cancellation policy before placing your order."); return; }
 
     updateProfile({ name: name.trim(), phone: `+91 ${phone.replace(/\D/g, "").slice(-10)}` });
     if (orderType === "delivery" && flat.trim() && street.trim()) {
@@ -600,6 +603,10 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
           <p className="rounded-xl border border-[#f2c5cc] bg-[#FFF3F5] px-3 py-2 text-[11px] font-semibold text-[#783C2D]">
             Cash on Delivery is currently the only available payment method. Please keep the exact amount ready for delivery.
           </p>
+          <label className="flex min-h-11 items-start gap-3 rounded-xl border border-[#eadbdd] bg-[#fffdfc] px-3 py-2.5 text-[11px] leading-5 text-[#705950]">
+            <input type="checkbox" checked={policyAccepted} onChange={(event) => setPolicyAccepted(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#D54F62]" />
+            <span>I agree to the <Link href="/terms" className="font-bold text-[#B34353] underline underline-offset-2">Terms &amp; Conditions</Link>, <Link href="/privacy-policy" className="font-bold text-[#B34353] underline underline-offset-2">Privacy Policy</Link>, and confirm that this order has <Link href="/refund-policy" className="font-bold text-[#B34353] underline underline-offset-2">no refunds or cancellations</Link>.</span>
+          </label>
           <div className="space-y-1">
             <label className="text-[11px] font-semibold text-[#7A5E38] block">
               Driver / Drop-off Note (Optional)
@@ -651,7 +658,7 @@ export function CheckoutModal({ onClose, fullPage = false }: CheckoutModalProps)
             ) : !canPlaceOrder ? (
               <div className="flex items-center gap-1.5 text-xs text-center">
                 <AlertTriangle className="w-4 h-4 text-rose-600" />
-                <span>{!storeOpen ? "Store paused" : !phoneVerified ? "Verify phone to continue" : STORE_CONFIG.googlePlaceVerified ? `Outside ${STORE_CONFIG.deliveryRadiusKm} km · Switch to Pickup` : "Delivery unavailable · Choose Pickup"}</span>
+                <span>{!storeOpen ? "Store paused" : !phoneVerified ? "Verify phone to continue" : !policyAccepted ? "Accept policies to continue" : STORE_CONFIG.googlePlaceVerified ? `Outside ${STORE_CONFIG.deliveryRadiusKm} km · Switch to Pickup` : "Delivery unavailable · Choose Pickup"}</span>
               </div>
             ) : (
               <div className="flex items-center gap-2">

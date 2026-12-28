@@ -14,6 +14,7 @@ export function GET() {
 - [Contact](https://www.cakeroven.com/contact)
 - [Delivery information](https://www.cakeroven.com/delivery-info)
 - [Privacy policy](https://www.cakeroven.com/privacy-policy)
+- [Refund policy](https://www.cakeroven.com/refund-policy)
 - [Cancellation policy](https://www.cakeroven.com/cancellation-policy)
 - [Terms](https://www.cakeroven.com/terms)
 
