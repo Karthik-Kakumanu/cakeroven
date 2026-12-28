@@ -23,11 +23,9 @@ export const metadata: Metadata = buildPageMetadata({
     "7 km cake delivery Guntur",
     "Brindavan Gardens food delivery",
     "free delivery cafe Guntur",
+    "food delivery in Guntur",
   ],
 });
-import { pageMetadata } from "@/lib/seo";
-
-export const metadata = pageMetadata({ title: "Food & Cake Delivery in Guntur | Cake Roven", description: "Check Cake Roven's delivery radius, hours and pricing for cakes, cafe food and restaurant orders across Guntur.", path: "/delivery-info", keywords: ["food delivery in Guntur", "cake delivery Guntur", "restaurant delivery Guntur", "Cake Roven delivery"] });
 
 const policyRows = [
   {
