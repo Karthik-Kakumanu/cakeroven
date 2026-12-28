@@ -17,7 +17,8 @@ export function PwaInstallButton() {
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
     if (standalone) { setInstalled(true); return; }
     const agent = navigator.userAgent;
-    setIosSafari(/iPhone|iPad|iPod/i.test(agent) && /Safari/i.test(agent) && !/(CriOS|FxiOS|EdgiOS)/i.test(agent));
+    const isIos = /iPhone|iPad|iPod/i.test(agent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    setIosSafari(isIos);
     const capture = (event: Event) => {
       event.preventDefault();
       setInstallPrompt(event as InstallPromptEvent);

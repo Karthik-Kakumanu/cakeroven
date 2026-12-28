@@ -1,6 +1,28 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
+import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata({ title: "Contact the Best Bakery & Cafe in Guntur | Cake Roven", description: "Contact Cake Roven in Brindavan Gardens, Guntur for custom cakes, cafe tables, food delivery, party hall bookings and celebration enquiries.", path: "/contact", keywords: ["best bakery contact Guntur", "Cake Roven phone number", "custom cake enquiry Guntur", "cafe booking Guntur"] });
+export const metadata: Metadata = buildPageMetadata({
+  title: "Contact Us, Directions & Hours — Brindavan Gardens, Guntur",
+  description:
+    "Visit or contact Cake Roven at 3, Lakshmipuram Main Rd, Brindavan Gardens, Guntur. Call or WhatsApp +91 99858 95175 for custom cakes, café tables, party hall bookings and 7 km delivery.",
+  path: "/contact",
+  keywords: [
+    "Cake Roven Guntur contact",
+    "Cake Roven phone number",
+    "Brindavan Gardens bakery address",
+    "Lakshmipuram Main Road cafe",
+  ],
+});
 
-export default function ContactLayout({ children }: Readonly<{ children: React.ReactNode }>) { return children; }
+export default function ContactLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const breadcrumb = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Contact", path: "/contact" },
+  ]);
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
+      {children}
+    </>
+  );
+}

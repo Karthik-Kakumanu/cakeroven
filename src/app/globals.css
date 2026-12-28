@@ -123,13 +123,16 @@
     font-family: var(--font-outfit);
     overflow-x: clip;
     min-height: 100vh;
+    min-height: 100dvh;
     touch-action: manipulation;
+    -webkit-overflow-scrolling: touch;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   html {
     text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
   }
 
   :focus-visible {

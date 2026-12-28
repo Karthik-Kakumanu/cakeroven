@@ -73,9 +73,9 @@ export function CartDrawer() {
         />
 
         {/* Drawer Panel */}
-        <div className="relative z-10 w-full max-w-md bg-[#FAF7F2] h-full flex flex-col shadow-floating border-l border-[#E8DCB8] animate-in slide-in-from-right duration-300">
+        <div className="relative z-10 flex h-full max-h-[100dvh] w-full max-w-md flex-col border-l border-[#E8DCB8] bg-[#FAF7F2] shadow-floating animate-in slide-in-from-right duration-300">
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-[#E8DCB8] bg-white flex items-center justify-between">
+          <div className="flex items-center justify-between border-b border-[#E8DCB8] bg-white p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:p-5">
             <div className="flex items-center gap-2">
               <div className="w-9 h-9 rounded-xl bg-[#FEEBC8] text-[#D54F62] flex items-center justify-center font-bold">
                 <ShoppingBag className="w-5 h-5" />
@@ -142,7 +142,7 @@ export function CartDrawer() {
           )}
 
           {/* Body Content */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4">
             {items.length === 0 ? (
               /* Empty State */
               <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-4">

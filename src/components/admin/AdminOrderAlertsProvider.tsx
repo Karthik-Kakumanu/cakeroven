@@ -40,6 +40,7 @@ type AlertContextValue = {
   pushStatus: PushStatus;
   pushSubscriptionCount: number;
   missingVapidVars: string[];
+  iosNeedsHomeScreenInstall: boolean;
   customAudioName: string | null;
   enableAlarm: () => Promise<void>;
   disableAlarm: () => Promise<void>;
@@ -138,7 +139,7 @@ function OrderAlertPopup({
         role="dialog"
         aria-modal="true"
         aria-labelledby="incoming-order-title"
-        className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[1.5rem] border-2 border-[#D54F62] bg-white shadow-[0_30px_90px_-30px_rgba(213,79,98,0.65)]"
+        className="max-h-[92dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-[1.5rem] border-2 border-[#D54F62] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_30px_90px_-30px_rgba(213,79,98,0.65)]"
       >
         <header className="flex items-start justify-between gap-3 border-b border-[#f3e7e8] bg-[#FFF3F5] px-5 py-4 sm:px-6">
           <div>
@@ -334,6 +335,7 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
   const [pushStatus, setPushStatus] = useState<PushStatus>("unknown");
   const [pushSubscriptionCount, setPushSubscriptionCount] = useState(0);
   const [missingVapidVars, setMissingVapidVars] = useState<string[]>([]);
+  const [iosNeedsHomeScreenInstall, setIosNeedsHomeScreenInstall] = useState(false);
   const [customAudioSrc, setCustomAudioSrc] = useState<string | null>(null);
   const [customAudioName, setCustomAudioName] = useState<string | null>(null);
   const [noticeOrderId, setNoticeOrderId] = useState<string | null>(null);
@@ -375,6 +377,8 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
       audio.loop = true;
       audio.preload = "auto";
       audio.volume = 1;
+      audio.setAttribute("playsinline", "true");
+      audio.setAttribute("webkit-playsinline", "true");
       audioRef.current = audio;
     } else if (!audioRef.current.src.endsWith(activeAudioUrl) && audioRef.current.src !== activeAudioUrl) {
       const wasPlaying = !audioRef.current.paused;
@@ -535,7 +539,7 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
           title: "New Cake Roven Order!",
           artist: "Tap Admin to Accept or Reject",
           album: "Cake Roven Business Studio",
-          artwork: [{ src: "/logo.png", sizes: "512x512", type: "image/png" }],
+          artwork: [{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }],
         });
         navigator.mediaSession.playbackState = "playing";
       } catch {
@@ -611,8 +615,8 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
         if (reg) {
           await reg.showNotification(title, {
             body,
-            icon: "/logo.png",
-            badge: "/logo.png",
+            icon: "/icons/icon-192.png",
+            badge: "/icons/icon-192.png",
             tag: "cakeroven-pending-order",
             silent: false,
             renotify: true,
@@ -630,7 +634,7 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
       notificationRef.current?.close();
       const notification = new Notification(title, {
         body,
-        icon: "/logo.png",
+        icon: "/icons/icon-192.png",
         tag: `cakeroven-order-${order.id}`,
         requireInteraction: true,
       });
@@ -751,6 +755,12 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
   // Load saved preferences and auto-arm if previously enabled on this admin device.
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const ua = navigator.userAgent || "";
+    const isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    setIosNeedsHomeScreenInstall(isIos && !isStandalone);
     setNotificationPermission("Notification" in window ? Notification.permission : "unsupported");
     try {
       const requestedOrderId = new URLSearchParams(window.location.search).get("orderId");
@@ -803,9 +813,11 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
       }
     };
     window.addEventListener("pointerdown", unlock, { passive: true });
+    window.addEventListener("touchend", unlock, { passive: true });
     window.addEventListener("keydown", unlock, { passive: true });
     return () => {
       window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("touchend", unlock);
       window.removeEventListener("keydown", unlock);
     };
   }, [activeAudioUrl, alarmEnabled, audioUnlocked, ensureAudioElement, ensureAudioKeepalive, loadDecodedBuffer, pendingOrders.length, startContinuousAlarm]);
@@ -1151,6 +1163,7 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
       pushStatus,
       pushSubscriptionCount,
       missingVapidVars,
+      iosNeedsHomeScreenInstall,
       customAudioName,
       enableAlarm,
       disableAlarm,
@@ -1178,6 +1191,7 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
       pushStatus,
       pushSubscriptionCount,
       refreshOrders,
+      iosNeedsHomeScreenInstall,
       resetCustomAudio,
       sendTestPush,
       serverError,
@@ -1216,7 +1230,7 @@ export function AdminOrderAlertsProvider({ children }: { children: ReactNode }) 
 }
 
 export function OrderAlertBanner() {
-  const { alarmEnabled, audioUnlocked, ringing, pendingCount, enableAlarm, openPendingPopup } = useAdminOrderAlerts();
+  const { alarmEnabled, audioUnlocked, ringing, pendingCount, iosNeedsHomeScreenInstall, enableAlarm, openPendingPopup } = useAdminOrderAlerts();
 
   if (ringing) {
     return (
@@ -1265,6 +1279,11 @@ export function OrderAlertBanner() {
             <p className="text-[11px] text-[#7c5d56]">
               Only logged-in admin devices ring continuously when a customer places an order. Customers never receive admin alerts.
             </p>
+            {iosNeedsHomeScreenInstall && (
+              <p className="mt-1 text-[11px] font-semibold text-amber-800">
+                iPhone/iPad: Tap Share → Add to Home Screen, then open Cake Roven from your Home Screen icon to unlock iOS background Push alerts.
+              </p>
+            )}
           </div>
         </div>
         <button
@@ -1291,6 +1310,7 @@ export function OrderAlertSettings() {
     pushStatus,
     pushSubscriptionCount,
     missingVapidVars,
+    iosNeedsHomeScreenInstall,
     customAudioName,
     enableAlarm,
     disableAlarm,
@@ -1350,10 +1370,14 @@ export function OrderAlertSettings() {
           <strong className={pushStatus === "subscribed" ? "text-emerald-700" : "text-[#783C2D]"}>
             {pushStatus === "subscribed"
               ? `Active (${pushSubscriptionCount} device${pushSubscriptionCount === 1 ? "" : "s"})`
+              : iosNeedsHomeScreenInstall
+              ? "Add to iPhone Home Screen first"
               : pushStatus === "not-configured"
               ? `Missing: ${missingVapidVars.join(", ") || "VAPID keys"}`
               : pushStatus === "permission-denied"
               ? "Permission denied"
+              : pushStatus === "unsupported"
+              ? "Not supported in this browser"
               : "Tap Enable to register"}
           </strong>
         </div>
@@ -1368,6 +1392,12 @@ export function OrderAlertSettings() {
             <li>Return here, reload the page, then tap Enable Loud Alarm &amp; Push.</li>
           </ol>
           <p className="mt-1">If you installed Cake Roven as an app, also allow notifications in Android Settings → Apps → Cake Roven → Notifications.</p>
+        </div>
+      )}
+
+      {iosNeedsHomeScreenInstall && (
+        <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11px] leading-5 text-amber-950">
+          <strong>iPhone / iPad setup:</strong> Safari browser tabs do not support Web Push on iOS. Tap <strong>Share → Add to Home Screen</strong>, then open Cake Roven from your Home Screen icon and tap <strong>Enable Loud Alarm &amp; Push</strong>.
         </div>
       )}
 

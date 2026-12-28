@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -11,6 +12,19 @@ import {
   Truck,
 } from "lucide-react";
 import { STORE_CONFIG, STORE_DIRECTIONS_URL } from "@/store/store-config";
+import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Delivery Zone (7 km), Hours & Free Delivery in Guntur",
+  description: `Cake Roven delivers fresh food, desserts and celebration cakes within ${STORE_CONFIG.deliveryRadiusKm} km of Brindavan Gardens, Guntur (${STORE_CONFIG.deliveryHours}). Free delivery on orders ₹${STORE_CONFIG.freeDeliveryThreshold}+.`,
+  path: "/delivery-info",
+  keywords: [
+    "Cake Roven Guntur delivery",
+    "7 km cake delivery Guntur",
+    "Brindavan Gardens food delivery",
+    "free delivery cafe Guntur",
+  ],
+});
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({ title: "Food & Cake Delivery in Guntur | Cake Roven", description: "Check Cake Roven's delivery radius, hours and pricing for cakes, cafe food and restaurant orders across Guntur.", path: "/delivery-info", keywords: ["food delivery in Guntur", "cake delivery Guntur", "restaurant delivery Guntur", "Cake Roven delivery"] });
@@ -34,8 +48,13 @@ const policyRows = [
 ] as const;
 
 export default function DeliveryInformationPage() {
+  const breadcrumb = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Delivery Information", path: "/delivery-info" },
+  ]);
   return (
     <main className="bg-[#FFF9F4] pb-16 text-[#2B1B17] sm:pb-20">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
       <section className="mx-auto max-w-6xl px-4 pb-8 pt-6 sm:px-6 sm:pb-12 sm:pt-10 lg:px-8">
         <div className="overflow-hidden rounded-[2rem] bg-[#241614] px-5 py-8 text-[#FFF9F4] shadow-[0_24px_70px_-38px_rgba(43,27,23,0.7)] sm:px-10 sm:py-12 lg:px-14 lg:py-16">
           <div className="max-w-3xl">

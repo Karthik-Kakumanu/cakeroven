@@ -3,12 +3,11 @@
 /* eslint-disable @next/next/no-img-element */
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import { CATEGORIES, MENU_CATEGORY_REPRESENTATIVE_IMAGES } from "@/data/cake-roven-menu";
+import { CATEGORIES, MENU_CATEGORY_REPRESENTATIVE_IMAGES, MENU_ITEMS } from "@/data/cake-roven-menu";
 import { formatINR } from "@/lib/utils";
 import { VegBadge } from "@/components/common/VegBadge";
-import { PremiumIcon, PremiumIconName } from "@/components/common/PremiumIcon";
 import { sortMenuItemsByCategory } from "@/lib/menu-order";
-import { Search, Power, ChevronLeft, ChevronRight, X, Pencil, Plus, Upload, ImagePlus, Download, FileUp } from "lucide-react";
+import { Search, Power, ChevronLeft, ChevronRight, X, Pencil, Plus, Upload, ImagePlus, Download, FileUp, Star, ArrowUp, ArrowDown, RotateCcw, Sparkles } from "lucide-react";
 import type { CategoryId, MenuItem } from "@/types/cafe";
 
 const ADMIN_FALLBACK_IMAGE = "/images/products/temporary-placeholder.svg";
@@ -43,6 +42,13 @@ export function MenuManagerView() {
   const [seedingCatalog, setSeedingCatalog] = useState(false);
   const [draft, setDraft] = useState({ name: "", description: "", price: "", image: "", categoryId: CATEGORIES[0].id as CategoryId, dietary: null as MenuItem["dietary"], prepTimeMinutes: "" });
   const [importingMenu, setImportingMenu] = useState(false);
+  const [popularIds, setPopularIds] = useState<string[]>([]);
+  const [popularConfigured, setPopularConfigured] = useState(false);
+  const [popularLoaded, setPopularLoaded] = useState(false);
+  const [popularSaving, setPopularSaving] = useState(false);
+  const [popularStatus, setPopularStatus] = useState("");
+  const [popularError, setPopularError] = useState("");
+  const [popularSearch, setPopularSearch] = useState("");
   const pageSize = 15;
 
   const filteredItems = menuItems.filter((item) => {
@@ -72,7 +78,109 @@ export function MenuManagerView() {
         setServerItems(items); setServerLoaded(true);
       })
       .catch((error) => setSaveError(error instanceof Error ? error.message : "Unable to load the main website catalog."));
+
+    fetch("/api/admin/popular-dishes", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const data = (await response.json()) as { configured?: boolean; selectedIds?: string[] };
+        setPopularConfigured(Boolean(data.configured));
+        setPopularIds(Array.isArray(data.selectedIds) ? data.selectedIds : []);
+        setPopularLoaded(true);
+      })
+      .catch(() => undefined);
   }, []);
+
+  const catalogForPopular = useMemo(
+    () => (menuItems.length > 0 ? menuItems : MENU_ITEMS),
+    [menuItems],
+  );
+
+  const popularDishesList = useMemo(
+    () =>
+      popularIds
+        .map((id) => catalogForPopular.find((item) => item.id === id || item.slug === id))
+        .filter((item): item is MenuItem => Boolean(item)),
+    [catalogForPopular, popularIds],
+  );
+
+  const popularQuickMatches = useMemo(() => {
+    const q = popularSearch.trim().toLowerCase();
+    if (!q) return [];
+    const selectedSet = new Set(popularIds);
+    return catalogForPopular
+      .filter((item) => !selectedSet.has(item.id) && (item.name.toLowerCase().includes(q) || item.categoryId.toLowerCase().includes(q)))
+      .slice(0, 8);
+  }, [catalogForPopular, popularIds, popularSearch]);
+
+  const persistPopularIds = async (nextIds: string[]) => {
+    const token = window.localStorage.getItem("cr_adminToken");
+    if (!token) { setPopularError("Admin session expired. Please sign in again."); return; }
+    const previousIds = popularIds;
+    const previousConfigured = popularConfigured;
+    setPopularIds(nextIds);
+    setPopularConfigured(true);
+    setPopularSaving(true);
+    setPopularError("");
+    setPopularStatus("");
+    try {
+      const response = await fetch("/api/admin/popular-dishes", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ itemIds: nextIds }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { selectedIds?: string[]; count?: number; message?: string };
+      if (!response.ok) throw new Error(data.message || "Unable to save popular dishes.");
+      const savedIds = Array.isArray(data.selectedIds) ? data.selectedIds : nextIds;
+      setPopularIds(savedIds);
+      setPopularStatus(`Saved ${savedIds.length} popular ${savedIds.length === 1 ? "dish" : "dishes"} live on homepage.`);
+    } catch (error) {
+      setPopularIds(previousIds);
+      setPopularConfigured(previousConfigured);
+      setPopularError(error instanceof Error ? error.message : "Unable to save popular dishes.");
+    } finally {
+      setPopularSaving(false);
+    }
+  };
+
+  const resetPopularDefaults = async () => {
+    const token = window.localStorage.getItem("cr_adminToken");
+    if (!token) { setPopularError("Admin session expired. Please sign in again."); return; }
+    setPopularSaving(true);
+    setPopularError("");
+    setPopularStatus("");
+    try {
+      const response = await fetch("/api/admin/popular-dishes", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reset: true }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { selectedIds?: string[]; message?: string };
+      if (!response.ok) throw new Error(data.message || "Unable to reset popular dishes.");
+      const defaults = Array.isArray(data.selectedIds) ? data.selectedIds : [];
+      setPopularIds(defaults);
+      setPopularConfigured(false);
+      setPopularStatus(`Reset to ${defaults.length} default popular dishes on homepage.`);
+    } catch (error) {
+      setPopularError(error instanceof Error ? error.message : "Unable to reset popular dishes.");
+    } finally {
+      setPopularSaving(false);
+    }
+  };
+
+  const togglePopularItem = (itemId: string) => {
+    const exists = popularIds.includes(itemId);
+    const nextIds = exists ? popularIds.filter((id) => id !== itemId) : [...popularIds, itemId];
+    void persistPopularIds(nextIds);
+  };
+
+  const movePopularItem = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= popularIds.length) return;
+    const next = [...popularIds];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
+    void persistPopularIds(next);
+  };
 
   const importApprovedCatalog = async () => {
     const token = window.localStorage.getItem("cr_adminToken");
@@ -197,6 +305,145 @@ export function MenuManagerView() {
         <button type="button" onClick={() => void importApprovedCatalog()} disabled={seedingCatalog} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-[#783C2D] px-4 text-xs font-bold text-white disabled:opacity-60">{seedingCatalog ? "Importing…" : "Import 236 products"}</button>
       </div>}
 
+      {/* Homepage Popular Dishes Manager */}
+      <section aria-labelledby="admin-popular-manager-title" className="rounded-2xl border border-[#E8DCB8] bg-white p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#D54F62]">
+              <Sparkles className="h-3.5 w-3.5" /> Homepage Popular Dishes
+            </p>
+            <h3 id="admin-popular-manager-title" className="mt-1 font-serif text-lg font-bold text-[#2B1D14]">
+              Curate Popular Dishes ({popularLoaded ? popularDishesList.length : "…"} shown on Home)
+            </h3>
+            <p className="mt-0.5 text-xs text-[#7A5E38]">
+              Keep as many or as few dishes as you want — the exact items and count kept here appear in <strong>Popular Dishes</strong> on the homepage.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {popularConfigured && (
+              <button
+                type="button"
+                disabled={popularSaving}
+                onClick={() => void resetPopularDefaults()}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#eadbdd] px-3 text-[11px] font-semibold text-[#783C2D] hover:bg-[#FFF3F5] disabled:opacity-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset defaults
+              </button>
+            )}
+            {popularIds.length > 0 && (
+              <button
+                type="button"
+                disabled={popularSaving}
+                onClick={() => void persistPopularIds([])}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 text-[11px] font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-50"
+              >
+                Clear all
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Quick Search & Add Dish */}
+        <div className="relative">
+          <div className="relative">
+            <Search className="w-4 h-4 text-[#9A7B4F] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={popularSearch}
+              onChange={(e) => setPopularSearch(e.target.value)}
+              placeholder="Search any dish or category to add to Popular Dishes (or click Popular button in table below)..."
+              className="w-full pl-9 pr-3 py-2.5 text-xs rounded-xl border border-[#E8DCB8] outline-none bg-[#FAF7F2] focus:border-[#D54F62]"
+            />
+          </div>
+          {popularQuickMatches.length > 0 && (
+            <div className="mt-2 grid gap-1.5 rounded-xl border border-[#E8DCB8] bg-[#fffdf9] p-2 sm:grid-cols-2 lg:grid-cols-4">
+              {popularQuickMatches.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={popularSaving}
+                  onClick={() => {
+                    void persistPopularIds([...popularIds, item.id]);
+                    setPopularSearch("");
+                  }}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[#EFE1D9] bg-white px-2.5 py-2 text-left text-xs hover:border-[#D54F62] hover:bg-[#FFF3F5]"
+                >
+                  <span className="min-w-0 truncate font-semibold text-[#2B1D14]">{item.name}</span>
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#D54F62] px-2 py-0.5 text-[10px] font-bold text-white">
+                    <Plus className="h-3 w-3" /> Add
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Selected Popular Dishes List */}
+        {popularDishesList.length > 0 ? (
+          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {popularDishesList.map((item, idx) => (
+              <div
+                key={item.id}
+                className="flex items-center gap-2.5 rounded-xl border border-[#EFE1D9] bg-[#FAF7F2] px-3 py-2"
+              >
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#2B1D14] text-[10px] font-bold text-[#F5D6A0]">
+                  {idx + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-bold text-[#2B1D14]">{item.name}</p>
+                  <p className="text-[10px] text-[#7A5E38]">{formatINR(item.price)} · {item.categoryId}</p>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    disabled={popularSaving || idx === 0}
+                    onClick={() => movePopularItem(idx, -1)}
+                    aria-label={`Move ${item.name} earlier`}
+                    className="grid h-7 w-7 place-items-center rounded-lg border border-[#E8DCB8] bg-white text-[#5C4326] hover:bg-[#FFF3F5] disabled:opacity-35"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={popularSaving || idx === popularDishesList.length - 1}
+                    onClick={() => movePopularItem(idx, 1)}
+                    aria-label={`Move ${item.name} later`}
+                    className="grid h-7 w-7 place-items-center rounded-lg border border-[#E8DCB8] bg-white text-[#5C4326] hover:bg-[#FFF3F5] disabled:opacity-35"
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={popularSaving}
+                    onClick={() => togglePopularItem(item.id)}
+                    aria-label={`Remove ${item.name} from popular dishes`}
+                    className="grid h-7 w-7 place-items-center rounded-lg border border-rose-200 bg-white text-rose-700 hover:bg-rose-50 disabled:opacity-40"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-xl border border-dashed border-[#E8DCB8] bg-[#FAF7F2] px-4 py-4 text-center text-xs text-[#7A5E38]">
+            {popularLoaded
+              ? "No popular dishes selected right now (0 items will show on Homepage). Add any dishes using search above or the Star toggle in the menu table."
+              : "Loading popular dishes configuration…"}
+          </p>
+        )}
+
+        {(popularStatus || popularError || popularSaving) && (
+          <p
+            role={popularError ? "alert" : "status"}
+            className={`text-xs font-semibold ${popularError ? "text-rose-700" : "text-emerald-700"}`}
+          >
+            {popularSaving ? "Updating homepage Popular Dishes…" : popularError || popularStatus}
+          </p>
+        )}
+      </section>
+
       {/* Category Pills */}
       <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-2">
         <button
@@ -235,6 +482,7 @@ export function MenuManagerView() {
                 <th className="py-3 px-4">Category</th>
                 <th className="py-3 px-4">Price</th>
                 <th className="py-3 px-4">Prep Time</th>
+                <th className="py-3 px-4 text-center">Homepage Popular</th>
                 <th className="py-3 px-4 text-right">Availability</th>
                 <th className="py-3 px-4 text-right">Edit</th>
               </tr>
@@ -242,6 +490,8 @@ export function MenuManagerView() {
             <tbody className="divide-y divide-[#F5EFE6]">
               {pageItems.map((item) => {
                 const inStock = item.isAvailable !== false;
+                const popularIndex = popularIds.indexOf(item.id);
+                const isPopular = popularIndex !== -1;
 
                 return (
                   <tr
@@ -282,6 +532,24 @@ export function MenuManagerView() {
 
                     <td className="py-3 px-4 text-[#7A5E38]">
                       {item.prepTimeMinutes ? `~${item.prepTimeMinutes} mins` : "Not specified"}
+                    </td>
+
+                    <td className="py-3 px-4 text-center">
+                      <button
+                        type="button"
+                        disabled={popularSaving}
+                        onClick={() => togglePopularItem(item.id)}
+                        aria-pressed={isPopular}
+                        aria-label={`${isPopular ? "Remove" : "Add"} ${item.name} ${isPopular ? "from" : "to"} homepage popular dishes`}
+                        className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition-all disabled:opacity-50 ${
+                          isPopular
+                            ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
+                            : "border-[#E8DCB8] bg-white text-[#7A5E38] hover:border-[#D54F62] hover:text-[#D54F62]"
+                        }`}
+                      >
+                        <Star className={`h-3.5 w-3.5 ${isPopular ? "fill-amber-500 text-amber-600" : ""}`} />
+                        <span>{isPopular ? `Popular #${popularIndex + 1}` : "Add Popular"}</span>
+                      </button>
                     </td>
 
                     <td className="py-3 px-4 text-right">

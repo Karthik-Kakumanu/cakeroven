@@ -1,5 +1,5 @@
-const CACHE_NAME = "cakeroven-public-v8";
-const APP_SHELL = ["/", "/offline", "/manifest.json", "/icons/icon.svg", "/audio/admin-order-alarm.wav"];
+const CACHE_NAME = "cakeroven-public-v9";
+const APP_SHELL = ["/", "/offline", "/manifest.json", "/icons/icon.svg", "/icons/icon-192.png", "/apple-touch-icon.png", "/audio/admin-order-alarm.wav"];
 const PUBLIC_PAGES = new Set(["/", "/menu", "/cakes", "/explore-cafe", "/our-story", "/party-hall", "/rewards", "/reviews"]);
 
 self.addEventListener("install", (event) => {
@@ -84,8 +84,8 @@ self.addEventListener("push", (event) => {
 
     await self.registration.showNotification(payload.title || "New Cake Roven Order", {
       body: payload.body || "Tap to accept or reject this order.",
-      icon: "/logo.png",
-      badge: "/logo.png",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
       tag: "cakeroven-pending-order",
       silent: false,
       renotify: true,

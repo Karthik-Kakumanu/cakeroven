@@ -42,7 +42,7 @@ export function AdminSidebar({ activeTab, onTabChange, collapsed, onToggleCollap
   return (
     <>
       {mobileOpen && <button type="button" aria-label="Close admin navigation" onClick={onCloseMobile} className="fixed inset-0 z-[79] bg-[#301c1c]/40 backdrop-blur-[2px] lg:hidden" />}
-      <aside className={`fixed inset-y-0 left-0 z-[80] flex h-screen w-[min(86vw,290px)] shrink-0 flex-col border-r border-white/10 bg-[#24151a] text-white shadow-[14px_0_50px_-24px_rgba(36,21,26,.65)] transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:z-10 lg:h-screen lg:translate-x-0 lg:shadow-none ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "lg:w-[78px]" : "lg:w-[258px]"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-[80] flex h-[100dvh] w-[min(86vw,290px)] shrink-0 flex-col border-r border-white/10 bg-[#24151a] pb-[env(safe-area-inset-bottom)] text-white shadow-[14px_0_50px_-24px_rgba(36,21,26,.65)] transition-[width,transform] duration-200 lg:sticky lg:top-0 lg:z-10 lg:h-screen lg:translate-x-0 lg:pb-0 lg:shadow-none ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${collapsed ? "lg:w-[78px]" : "lg:w-[258px]"}`}>
         <div className={`flex min-h-[76px] items-center border-b border-[#f3e7e8] px-4 ${collapsed ? "lg:justify-center lg:px-2" : "justify-between"}`}>
           <Link href="/" aria-label="Cake Roven storefront" className="flex min-w-0 items-center gap-3">
             <span className="relative block h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-[#fff8ed] p-1 ring-1 ring-[#e8c77f]/50">

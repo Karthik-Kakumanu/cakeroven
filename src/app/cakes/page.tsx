@@ -1,29 +1,29 @@
 import type { Metadata } from "next";
 import { CakeWorldExperience } from "@/components/cake/CakeWorldExperience";
 import { BOUTIQUE_CAKES } from "@/components/cake/cake-boutique-data";
+import { buildBreadcrumbSchema, buildPageMetadata, SITE_URL } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Order Cakes Online & Custom Designs | Cake Roven, Guntur",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Best Celebration & Custom Birthday Cakes Online in Guntur",
   description:
-    "Order standard ½ kg and 1 kg cakes online, or enquire ahead for 2 kg+ custom and tiered celebration cakes from Cake Roven in Guntur.",
-  alternates: {
-    canonical: "/cakes",
-  },
-  openGraph: {
-    title: "Handcrafted Celebration Cakes | Cake Roven, Guntur",
-    description:
-      "Every celebration deserves a masterpiece. Browse whole cakes, occasions, films, and 2 kg+ custom designs crafted in Guntur.",
-    url: "/cakes",
-    images: ["/images/cake-atelier/normalized/cr-cake-0059.webp"],
-  },
-};
+    "Order handcrafted ½ kg and 1 kg celebration cakes online, or enquire for 2 kg+ custom designer, wedding and theme birthday cakes in Guntur from Cake Roven.",
+  path: "/cakes",
+  keywords: [
+    "best cakes in Guntur",
+    "best custom cakes in Guntur",
+    "birthday cake delivery Guntur",
+    "eggless cakes Guntur",
+    "wedding cakes Brindavan Gardens Guntur",
+  ],
+  image: "/images/cake-atelier/normalized/cr-cake-0059.webp",
+});
 
 export default function CakesPage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: "Cake Roven Celebration Cakes",
-    url: "https://www.cakeroven.com/cakes",
+    url: `${SITE_URL}/cakes`,
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: BOUTIQUE_CAKES.length,
@@ -34,7 +34,7 @@ export default function CakesPage() {
           "@type": "Product",
           name: `${cake.name} Cake`,
           description: cake.summary,
-          image: `https://www.cakeroven.com${cake.image}`,
+          image: `${SITE_URL}${cake.image}`,
           offers: {
             "@type": "Offer",
             priceCurrency: "INR",
@@ -45,12 +45,16 @@ export default function CakesPage() {
       })),
     },
   };
+  const breadcrumb = buildBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Celebration Cakes", path: "/cakes" },
+  ]);
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([structuredData, breadcrumb]) }}
       />
       <CakeWorldExperience />
     </>

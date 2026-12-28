@@ -32,7 +32,11 @@ export function HomePopularDishes({
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[.2em] text-[#8f4d59]">A few kitchen favourites</p>
           <h2 id="home-popular-title" className="mt-1 font-serif text-2xl font-semibold text-[#783C2D] sm:text-4xl">Popular Dishes</h2>
-          <p className="mt-1.5 text-sm text-[#806e66]">From the Cake Roven menu.</p>
+          <p className="mt-1.5 text-sm text-[#806e66]">
+            {popularItems.length > 0
+              ? `${popularItems.length} handpicked ${popularItems.length === 1 ? "dish" : "dishes"} from the Cake Roven menu.`
+              : "From the Cake Roven menu."}
+          </p>
         </div>
         <Link href="/menu" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-semibold text-[#783C2D] transition hover:bg-[#FFF3F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D54F62]">
           Full menu <ArrowRight className="h-4 w-4" />
@@ -52,7 +56,9 @@ export function HomePopularDishes({
         </div>
       ) : (
         <p className="rounded-2xl border border-dashed border-[#eadbd8] bg-white p-8 text-center text-sm text-[#806e66]">
-          No dishes are available for the current menu filter.
+          {isPureVegOnly
+            ? "No vegetarian dishes match the current Popular Dishes list. Explore our full menu below."
+            : "No popular dishes are featured right now. Explore our full menu below."}
         </p>
       )}
       <div className="mt-6 text-center">
