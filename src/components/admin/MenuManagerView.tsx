@@ -51,6 +51,13 @@ export function MenuManagerView() {
   const [popularSearch, setPopularSearch] = useState("");
   const pageSize = 15;
 
+  useEffect(() => {
+    if (!editingItem && !showAddProduct) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [editingItem, showAddProduct]);
+
   const filteredItems = menuItems.filter((item) => {
     const matchesSearch =
       item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -598,7 +605,7 @@ export function MenuManagerView() {
       {saveError && <p role="alert" className="rounded-xl border border-[#f1c5cb] bg-[#fff3f5] px-4 py-3 text-xs font-semibold text-[#a33f4d]">{saveError}</p>}
       {(editingItem || showAddProduct) && (
         <div className="fixed inset-0 z-[120] grid place-items-center bg-[#301c1c]/45 p-3" onMouseDown={(event) => { if (event.target === event.currentTarget) { setEditingItem(null); setShowAddProduct(false); } }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="menu-edit-title" className="w-full max-w-lg space-y-3 rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-2xl">
+          <section role="dialog" aria-modal="true" aria-labelledby="menu-edit-title" className="max-h-[calc(100dvh-1.5rem)] w-full max-w-lg space-y-3 overflow-y-auto overscroll-contain rounded-2xl border border-[#f0e1e2] bg-white p-5 shadow-2xl">
             <div className="flex items-start justify-between"><div><p className="text-[9px] font-bold uppercase tracking-wider text-[#D54F62]">Production menu edit</p><h3 id="menu-edit-title" className="mt-1 font-serif text-xl text-[#492a25]">{editingItem ? "Edit menu product" : "Add menu product"}</h3></div><button type="button" onClick={() => { setEditingItem(null); setShowAddProduct(false); }} aria-label="Close product editor" className="grid h-8 w-8 place-items-center rounded-full hover:bg-[#FFF3F5]"><X className="h-4 w-4" /></button></div>
             <label className="block text-[10px] font-semibold text-[#73564f]">Product name<input autoFocus value={draft.name} onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))} className="mt-1.5 h-10 w-full rounded-lg border border-[#eadbdd] px-3 text-xs" /></label>
             <label className="block text-[10px] font-semibold text-[#73564f]">Description<textarea value={draft.description} onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))} rows={3} className="mt-1.5 w-full rounded-lg border border-[#eadbdd] px-3 py-2 text-xs" /></label>
