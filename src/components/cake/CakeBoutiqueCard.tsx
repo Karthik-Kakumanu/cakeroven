@@ -33,6 +33,7 @@ function CakeBoutiqueCardComponent({ cake, onQuickView, eager = false }: CakeBou
     if (addedFeedback) return;
     const menuItem = buildCakeMenuItem(cake);
     const weightOption = buildCakeWeightOption(cake, activeWeight === "half" ? 0.5 : 1);
+    if (cake.isAvailable === false) return;
     addItem(menuItem, 1, weightOption, [], "");
     setAddedFeedback(true);
     window.setTimeout(() => setAddedFeedback(false), 1200);
@@ -61,7 +62,7 @@ function CakeBoutiqueCardComponent({ cake, onQuickView, eager = false }: CakeBou
 
         {/* Minimal Editorial Tag */}
         <span className="absolute left-2.5 top-2.5 rounded-full border border-[#e6d6c9] bg-[#FFFDF9]/95 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-[#783C2D]">
-          {cake.halfPrice != null ? "½ kg – 5 kg" : "1 kg – 5 kg"}
+          {cake.isAvailable === false ? "Sold out" : cake.halfPrice != null ? "½ kg – 5 kg" : "1 kg – 5 kg"}
         </span>
 
         {/* Quick View Hover Prompt */}
@@ -149,7 +150,7 @@ function CakeBoutiqueCardComponent({ cake, onQuickView, eager = false }: CakeBou
             <button
               type="button"
               onClick={handleQuickAdd}
-              disabled={addedFeedback}
+              disabled={addedFeedback || cake.isAvailable === false}
               aria-label={`Add ${cake.name} ${activeWeight === "half" ? "half kg" : "1 kg"} to bag`}
               className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84359] disabled:opacity-90 ${
                 addedFeedback ? "bg-[#23130E]" : "bg-[#C84359] hover:bg-[#AD3448]"
@@ -163,7 +164,7 @@ function CakeBoutiqueCardComponent({ cake, onQuickView, eager = false }: CakeBou
               ) : (
                 <>
                   <ShoppingBag aria-hidden="true" className="h-3.5 w-3.5" />
-                  <span>Add {activeWeight === "half" ? "½ kg" : "1 kg"}</span>
+                <span>{cake.isAvailable === false ? "Sold out" : `Add ${activeWeight === "half" ? "½ kg" : "1 kg"}`}</span>
                 </>
               )}
             </button>

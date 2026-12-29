@@ -14,11 +14,16 @@ export async function GET(request: Request) {
   if (auth.response) return auth.response;
   try {
     const pool = getDbPool();
-    const [categories, items] = await Promise.all([
+    await pool.query("INSERT INTO categories (id, name, description, icon, sort_order, is_active) VALUES ('cakes', 'Cakes', 'Celebration cakes and customisable weights', '🍰', -1, TRUE) ON DUPLICATE KEY UPDATE is_active = TRUE");
+    const [categories, items, groups, options] = await Promise.all([
       pool.query("SELECT id, name, description, icon, sort_order, is_active FROM categories ORDER BY sort_order, name"),
       pool.query(`SELECT id, category_id, name, slug, description, price_paise, original_price_paise, dietary, image_url, rating, review_count, prep_time_minutes, calories, is_bestseller, is_recommended, is_new, is_spicy, is_available, updated_at FROM menu_items ORDER BY category_id, name`),
+      pool.query("SELECT id, menu_item_id AS menuItemId, name, is_required AS required, min_selections AS minSelections, max_selections AS maxSelections, price_mode AS priceMode FROM menu_customization_groups ORDER BY sort_order, name"),
+      pool.query("SELECT id, group_id AS groupId, name, price_paise AS pricePaise, dietary, is_available AS isAvailable FROM menu_customization_options ORDER BY sort_order, name"),
     ]);
-    return NextResponse.json({ categories: categories[0], items: (items[0] as Array<Record<string, unknown>>).map(normalizeMenuImage) });
+    const groupRows = groups[0] as Array<Record<string, unknown>>;
+    const optionRows = options[0] as Array<Record<string, unknown>>;
+    return NextResponse.json({ categories: categories[0], items: (items[0] as Array<Record<string, unknown>>).map((item) => ({ ...normalizeMenuImage(item), customizationGroups: groupRows.filter((group) => group.menuItemId === item.id).map((group) => ({ ...group, required: Boolean(group.required), options: optionRows.filter((option) => option.groupId === group.id).map((option) => ({ ...option, pricePaise: Number(option.pricePaise) })) })) })) });
   } catch (error) {
     console.error("Admin menu GET failed", error);
     return NextResponse.json({ message: "Unable to load the main website menu." }, { status: 500 });

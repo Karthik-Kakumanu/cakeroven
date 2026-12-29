@@ -5,9 +5,10 @@ import generatedProductImages from "@/data/generated-product-images.json";
 import { getPizzaFallbackImage } from "@/lib/menu-image-fallback";
 import { getDistinctProductImage } from "@/lib/menu-product-image";
 
-const categoryIcons: Record<string, string> = Object.fromEntries(["soups", "eggitarians", "veg-starters", "nonveg-starters", "seafood", "sandwiches", "burgers", "fried-chicken", "pasta", "maggi", "wraps", "pizza", "noodles", "fried-rice", "shakes", "beverages", "desserts", "pastries"].map((id) => [id, "food"]));
+const categoryIcons: Record<string, string> = Object.fromEntries(["cakes", "soups", "eggitarians", "veg-starters", "nonveg-starters", "seafood", "sandwiches", "burgers", "fried-chicken", "pasta", "maggi", "wraps", "pizza", "noodles", "fried-rice", "shakes", "beverages", "desserts", "pastries"].map((id) => [id, "food"]));
 
 export const CATEGORIES: Category[] = [
+  { id: "cakes", name: "Cakes", icon: "🍰", description: "Celebration cakes and customisable weights", itemCount: 0 },
   ...officialMenu.categories.map((category) => ({
     id: category.id as CategoryId,
     name: category.id === "shakes"
@@ -36,6 +37,7 @@ export const MENU_FILTER_CATEGORIES: Category[] = CATEGORIES
     : category);
 
 export const MENU_CATEGORY_IMAGES: Record<string, string> = {
+  cakes: "/images/cakes-menu/belgium-chocolate.webp",
   soups: "/images/menu-generated/soups.webp",
   eggitarians: "/images/menu-generated/eggitarians.webp",
   "veg-starters": "/images/menu-generated/veg-starters.webp",

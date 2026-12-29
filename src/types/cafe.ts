@@ -1,4 +1,5 @@
 export type CategoryId =
+  | "cakes"
   | "soups"
   | "eggitarians"
   | "starters"

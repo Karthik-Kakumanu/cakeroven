@@ -1,6 +1,10 @@
 -- Cake Roven admin production extension.
 -- Run after database/schema.sql in the Hostinger MySQL database.
 
+INSERT INTO categories (id, name, description, icon, sort_order, is_active)
+VALUES ('cakes', 'Cakes', 'Celebration cakes and customisable weights', '🍰', -1, TRUE)
+ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description), icon = VALUES(icon), is_active = TRUE;
+
 CREATE TABLE IF NOT EXISTS cake_enquiries (
   id CHAR(36) PRIMARY KEY,
   customer_id CHAR(36) NULL,

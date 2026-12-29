@@ -81,6 +81,9 @@ export interface BoutiqueCakeProduct {
   imageHeight: number;
   imageAlt: string;
   categories: CakeCategorySlug[];
+  menuItem?: MenuItem;
+  managedSizeOptions?: CakeWeightOptionMeta[];
+  isAvailable?: boolean;
   isSignatureHighlight?: boolean;
 }
 
@@ -614,6 +617,7 @@ const FULL_WEIGHT_SCALE: { weightKg: CakeWeightValue; label: string; guests: str
 ];
 
 export function getCakeWeightOptions(cake: BoutiqueCakeProduct): CakeWeightOptionMeta[] {
+  if (cake.managedSizeOptions?.length) return cake.managedSizeOptions;
   const options: CakeWeightOptionMeta[] = [];
   if (cake.halfPrice != null) {
     options.push({
@@ -637,6 +641,7 @@ export function getCakeWeightOptions(cake: BoutiqueCakeProduct): CakeWeightOptio
 }
 
 export function buildCakeMenuItem(cake: BoutiqueCakeProduct): MenuItem {
+  if (cake.menuItem) return cake.menuItem;
   return {
     id: cake.id,
     name: `${cake.name} Cake`,
