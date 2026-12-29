@@ -2,11 +2,38 @@ import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { requireAdmin } from "@/lib/admin-server";
 import { normalizeMenuImage } from "@/lib/menu-image-fallback";
+import { BOUTIQUE_CAKES, getCakeWeightOptions } from "@/components/cake/cake-boutique-data";
 
 export const dynamic = "force-dynamic";
 
 function parseBoolean(value: unknown, fallback = false) {
   return typeof value === "boolean" ? value : fallback;
+}
+
+async function seedExistingCakeCatalogue(pool: ReturnType<typeof getDbPool>) {
+  const [countRows] = await pool.query("SELECT COUNT(*) AS count FROM menu_items WHERE category_id = 'cakes'");
+  if (Number((countRows as Array<Record<string, unknown>>)[0]?.count || 0) > 0) return;
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    for (const cake of BOUTIQUE_CAKES) {
+      await connection.query(
+        `INSERT IGNORE INTO menu_items (id, category_id, name, slug, description, price_paise, dietary, image_url, is_available) VALUES (?, 'cakes', ?, ?, ?, ?, NULL, ?, TRUE)`,
+        [cake.id, `${cake.name} Cake`, cake.slug, `${cake.summary} Hand-finished at Cake Roven, Guntur.`, Math.round(cake.fullPrice * 100), cake.image],
+      );
+      const groupId = `cake-size-${cake.id}`;
+      await connection.query("INSERT IGNORE INTO menu_customization_groups (id, menu_item_id, name, is_required, min_selections, max_selections, price_mode) VALUES (?, ?, 'Cake size / weight', TRUE, 1, 1, 'absolute')", [groupId, cake.id]);
+      for (const [index, option] of getCakeWeightOptions(cake).entries()) {
+        await connection.query("INSERT IGNORE INTO menu_customization_options (id, group_id, name, price_paise, sort_order, is_available) VALUES (?, ?, ?, ?, ?, TRUE)", [`${groupId}-${option.id}`, groupId, option.label, Math.round(option.price * 100), index]);
+      }
+    }
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 }
 
 export async function GET(request: Request) {
@@ -15,6 +42,7 @@ export async function GET(request: Request) {
   try {
     const pool = getDbPool();
     await pool.query("INSERT INTO categories (id, name, description, icon, sort_order, is_active) VALUES ('cakes', 'Cakes', 'Celebration cakes and customisable weights', '🍰', -1, TRUE) ON DUPLICATE KEY UPDATE is_active = TRUE");
+    await seedExistingCakeCatalogue(pool);
     const [categories, items, groups, options] = await Promise.all([
       pool.query("SELECT id, name, description, icon, sort_order, is_active FROM categories ORDER BY sort_order, name"),
       pool.query(`SELECT id, category_id, name, slug, description, price_paise, original_price_paise, dietary, image_url, rating, review_count, prep_time_minutes, calories, is_bestseller, is_recommended, is_new, is_spicy, is_available, updated_at FROM menu_items ORDER BY category_id, name`),

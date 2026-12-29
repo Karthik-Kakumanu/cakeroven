@@ -125,9 +125,10 @@ export function CakeWorldExperience() {
   const cakeCatalog = useMemo<BoutiqueCakeProduct[]>(() => {
     if (!managedCakeItems.length) return BOUTIQUE_CAKES;
     return managedCakeItems.map((item) => {
+      const originalCake = BOUTIQUE_CAKES.find((cake) => cake.id === item.id);
       const sizeGroup = item.customizationGroups?.find((group) => /size|weight/i.test(group.name));
       const managedSizeOptions = sizeGroup?.options.map((option, index) => ({ id: option.id, weightKg: (option.name.includes("½") ? 0.5 : Number((option.name.match(/[0-9]+(?:\.[0-9]+)?/)?.[0]) || index + 1) || 1) as CakeWeightValue, label: option.name, guests: "", price: option.price })) || [];
-      return { id: item.id, slug: item.slug, name: item.name.replace(/\s+cake$/i, ""), tier: "classic", halfPrice: managedSizeOptions.find((option) => option.weightKg === 0.5)?.price ?? null, fullPrice: managedSizeOptions.find((option) => option.weightKg === 1)?.price ?? item.price, summary: item.description, tastingNotes: "Managed live cake menu", image: item.image, imageWidth: 900, imageHeight: 1200, imageAlt: `${item.name} at Cake Roven`, categories: ["classic", "all"], menuItem: item, managedSizeOptions, isAvailable: item.isAvailable !== false } as BoutiqueCakeProduct;
+      return { id: item.id, slug: item.slug, name: item.name.replace(/\s+cake$/i, ""), tier: originalCake?.tier || "classic", halfPrice: managedSizeOptions.find((option) => option.weightKg === 0.5)?.price ?? originalCake?.halfPrice ?? null, fullPrice: managedSizeOptions.find((option) => option.weightKg === 1)?.price ?? item.price, summary: item.description || originalCake?.summary || "Freshly finished Cake Roven celebration cake.", tastingNotes: originalCake?.tastingNotes || "Managed live cake menu", image: item.image || originalCake?.image || "/images/products/temporary-placeholder.svg", imageWidth: 900, imageHeight: 1200, imageAlt: `${item.name} at Cake Roven`, categories: originalCake?.categories || ["classic", "all"], menuItem: item, managedSizeOptions, isAvailable: item.isAvailable !== false } as BoutiqueCakeProduct;
     });
   }, [managedCakeItems]);
 
