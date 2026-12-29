@@ -49,6 +49,8 @@ export default function MenuPage() {
 
   const filteredItems = useMemo(() => {
     const matchingItems = menuItems.filter((item) => {
+      // Celebration cakes have their own dedicated storefront at /cakes.
+      if (item.categoryId === "cakes") return false;
       // Veg mode sync
       if (isPureVegOnly && item.dietary !== "veg") {
         return false;

@@ -31,7 +31,7 @@ const starterItemCount = CATEGORIES
   .reduce((total, category) => total + category.itemCount, 0);
 
 export const MENU_FILTER_CATEGORIES: Category[] = CATEGORIES
-  .filter((category) => category.id !== "nonveg-starters")
+  .filter((category) => category.id !== "nonveg-starters" && category.id !== "cakes")
   .map((category) => category.id === "veg-starters"
     ? { ...category, id: "starters" as CategoryId, name: "Starters", itemCount: starterItemCount }
     : category);
