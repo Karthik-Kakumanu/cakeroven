@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Check, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { formatINR } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
+import { useDemoSettingsStore } from "@/store/demo-settings-store";
 import {
   buildCakeMenuItem,
   buildCakeWeightOption,
@@ -24,6 +25,8 @@ function CakeBoutiqueCardComponent({ cake, onQuickView, eager = false }: CakeBou
   const [addedFeedback, setAddedFeedback] = useState(false);
 
   const addItem = useCartStore((state) => state.addItem);
+  const storeOpen = useDemoSettingsStore((state) => state.storeOpen);
+  const inStock = storeOpen && cake.isAvailable !== false;
 
   const activeWeight = cake.halfPrice == null ? "full" : selectedWeight;
   const activePrice = activeWeight === "half" && cake.halfPrice != null ? cake.halfPrice : cake.fullPrice;
@@ -33,7 +36,7 @@ function CakeBoutiqueCardComponent({ cake, onQuickView, eager = false }: CakeBou
     if (addedFeedback) return;
     const menuItem = buildCakeMenuItem(cake);
     const weightOption = buildCakeWeightOption(cake, activeWeight === "half" ? 0.5 : 1);
-    if (cake.isAvailable === false) return;
+    if (!inStock) return;
     addItem(menuItem, 1, weightOption, [], "");
     setAddedFeedback(true);
     window.setTimeout(() => setAddedFeedback(false), 1200);
@@ -57,12 +60,14 @@ function CakeBoutiqueCardComponent({ cake, onQuickView, eager = false }: CakeBou
           fill
           loading={eager ? "eager" : "lazy"}
           sizes="(max-width: 639px) 46vw, (max-width: 1023px) 31vw, 24vw"
-          className="object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+          className={`object-contain p-3 transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none ${!inStock ? "grayscale opacity-50" : ""}`}
         />
+
+        {!inStock && <span className="absolute inset-0 flex items-center justify-center bg-black/60"><span className="rounded-full bg-rose-950/95 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-rose-200">Sold Out</span></span>}
 
         {/* Minimal Editorial Tag */}
         <span className="absolute left-2.5 top-2.5 rounded-full border border-[#e6d6c9] bg-[#FFFDF9]/95 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-[#783C2D]">
-          {cake.isAvailable === false ? "Sold out" : cake.halfPrice != null ? "½ kg – 5 kg" : "1 kg – 5 kg"}
+          {!inStock ? "Sold out" : cake.halfPrice != null ? "½ kg – 5 kg" : "1 kg – 5 kg"}
         </span>
 
         {/* Quick View Hover Prompt */}
@@ -147,10 +152,10 @@ function CakeBoutiqueCardComponent({ cake, onQuickView, eager = false }: CakeBou
           )}
 
           <div className="flex items-center gap-2">
-            <button
+              <button
               type="button"
               onClick={handleQuickAdd}
-              disabled={addedFeedback || cake.isAvailable === false}
+                disabled={addedFeedback || !inStock}
               aria-label={`Add ${cake.name} ${activeWeight === "half" ? "half kg" : "1 kg"} to bag`}
               className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84359] disabled:opacity-90 ${
                 addedFeedback ? "bg-[#23130E]" : "bg-[#C84359] hover:bg-[#AD3448]"
@@ -164,7 +169,7 @@ function CakeBoutiqueCardComponent({ cake, onQuickView, eager = false }: CakeBou
               ) : (
                 <>
                   <ShoppingBag aria-hidden="true" className="h-3.5 w-3.5" />
-                <span>{cake.isAvailable === false ? "Sold out" : `Add ${activeWeight === "half" ? "½ kg" : "1 kg"}`}</span>
+                <span>{!inStock ? (storeOpen ? "Unavailable" : "Ordering Paused") : `Add ${activeWeight === "half" ? "½ kg" : "1 kg"}`}</span>
                 </>
               )}
             </button>

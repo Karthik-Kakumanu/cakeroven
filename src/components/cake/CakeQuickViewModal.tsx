@@ -7,6 +7,7 @@ import { useShallow } from "zustand/react/shallow";
 import { getMenuUnitPrice } from "@/lib/menu-pricing";
 import { formatINR } from "@/lib/utils";
 import { useCartStore } from "@/store/cart-store";
+import { useDemoSettingsStore } from "@/store/demo-settings-store";
 import { STORE_CONFIG } from "@/store/store-config";
 import {
   buildCakeAddOnCustomizations,
@@ -35,6 +36,7 @@ export function CakeQuickViewModal({
   const [justAddedWeight, setJustAddedWeight] = useState<string | null>(null);
 
   const addItem = useCartStore((state) => state.addItem);
+  const storeOpen = useDemoSettingsStore((state) => state.storeOpen);
   const setCartDrawerOpen = useCartStore((state) => state.setCartDrawerOpen);
   const existingLinesForCake = useCartStore(
     useShallow((state) => (cake ? state.items.filter((item) => item.menuItem.id === cake.id) : []))
@@ -119,7 +121,7 @@ export function CakeQuickViewModal({
   const grandTotal = unitPrice * quantity;
 
   const handleAddToBag = () => {
-    if (isCustomInquiry || resolvedWeight > 1) return;
+    if (!storeOpen || cake.isAvailable === false || isCustomInquiry || resolvedWeight > 1) return;
     addItem(menuItem, quantity, weightOption, customizations, "");
     setJustAddedWeight(activeWeightMeta.label);
   };
@@ -403,11 +405,12 @@ export function CakeQuickViewModal({
                   <button
                     type="button"
                     onClick={handleAddToBag}
-                    className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl bg-[#C84359] px-4 text-xs font-bold text-white transition-colors hover:bg-[#AD3448] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84359] sm:text-sm"
+                    disabled={!storeOpen || cake.isAvailable === false}
+                    className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-xl bg-[#C84359] px-4 text-xs font-bold text-white transition-colors hover:bg-[#AD3448] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84359] disabled:cursor-not-allowed disabled:bg-stone-300 sm:text-sm"
                   >
                     <span className="flex items-center gap-2 truncate">
                       <ShoppingBag className="h-4 w-4 shrink-0" />
-                      <span>Add {activeWeightMeta.label}</span>
+                      <span>{!storeOpen ? "Ordering Paused" : cake.isAvailable === false ? "Sold Out" : `Add ${activeWeightMeta.label}`}</span>
                     </span>
                     <span className="shrink-0 font-bold">{formatINR(grandTotal)}</span>
                   </button>
@@ -416,6 +419,7 @@ export function CakeQuickViewModal({
                 <button
                   type="button"
                   onClick={handleAddToBag}
+                  disabled={!storeOpen || cake.isAvailable === false}
                   className="flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl border border-[#decbbd] bg-[#FAF4ED] text-[11px] font-semibold text-[#5C3D34] transition-colors hover:border-[#C69852] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C84359]"
                 >
                   <Plus className="h-3.5 w-3.5 text-[#8B5D27]" />
