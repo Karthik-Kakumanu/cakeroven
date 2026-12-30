@@ -7,6 +7,7 @@ import { ChunkLoadRecovery } from "@/components/common/ChunkLoadRecovery";
 import { CustomerSessionHydrator } from "@/components/common/CustomerSessionHydrator";
 import { CartDrawerMount } from "@/components/cart/CartDrawerMount";
 import { WebMcpRegistration } from "@/components/common/WebMcpRegistration";
+import { PwaInstallPrompt } from "@/components/common/PwaInstallPrompt";
 import { PRIMARY_SEO_KEYWORDS, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
@@ -122,6 +123,7 @@ export default function RootLayout({
         <PageMain>{children}</PageMain>
         <SiteChrome position="bottom" />
         <CartDrawerMount />
+        <PwaInstallPrompt />
       </body>
     </html>
   );

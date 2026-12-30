@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 
+const NEVER_SHOW_KEY = "cake-roven-pwa-never-show";
+const INSTALLED_KEY = "cake-roven-pwa-installed";
+
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
@@ -15,7 +18,7 @@ export function PwaInstallButton() {
 
   useEffect(() => {
     const standalone = window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standalone) { setInstalled(true); return; }
+    if (standalone || localStorage.getItem(NEVER_SHOW_KEY) === "true" || localStorage.getItem(INSTALLED_KEY) === "true") { setInstalled(true); return; }
     const agent = navigator.userAgent;
     const isIos = /iPhone|iPad|iPod/i.test(agent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     setIosSafari(isIos);
