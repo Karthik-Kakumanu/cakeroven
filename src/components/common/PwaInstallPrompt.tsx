@@ -46,7 +46,9 @@ export function PwaInstallPrompt() {
 
     window.addEventListener("beforeinstallprompt", capture);
     window.addEventListener("appinstalled", markInstalled);
-    if (isIos && isMobile()) setShowPrompt(true);
+    // Show the mobile guidance card immediately. Some browsers do not emit
+    // beforeinstallprompt until later, and iOS does not emit it at all.
+    if (isMobile()) setShowPrompt(true);
 
     return () => {
       window.removeEventListener("beforeinstallprompt", capture);
@@ -82,7 +84,7 @@ export function PwaInstallPrompt() {
       <div className="rounded-3xl border border-[#e3c89e]/30 bg-[#241713] p-5 text-[#f8f1e8] shadow-2xl shadow-black/40">
         <button type="button" onClick={dismissForNow} aria-label="Close install prompt" className="absolute right-6 top-6 inline-flex h-11 w-11 items-center justify-center rounded-full text-[#d6c8bd] transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f1dfbd]"><X className="h-5 w-5" /></button>
         <div className="pr-10"><p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#e3c89e]">Better on your phone</p><h2 className="mt-2 font-serif text-2xl font-semibold text-white">Install Cake Roven</h2><p className="mt-2 text-sm leading-5 text-[#d6c8bd]">Get faster access to our menu, cakes, offers and orders right from your home screen.</p></div>
-        {iosSafari ? <p className="mt-4 rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-xs leading-5 text-[#d6c8bd]">Tap the <span className="font-semibold text-white">Share</span> button in Safari, then choose <span className="font-semibold text-white">Add to Home Screen</span>.</p> : <button type="button" onClick={install} disabled={!installPrompt} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#e3c89e] px-4 text-sm font-semibold text-[#241713] transition hover:bg-[#f1dfbd] disabled:cursor-wait disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f1dfbd]"><Download className="h-4 w-4" />Install app</button>}
+        {iosSafari ? <p className="mt-4 rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-xs leading-5 text-[#d6c8bd]">Tap the <span className="font-semibold text-white">Share</span> button in Safari, then choose <span className="font-semibold text-white">Add to Home Screen</span>.</p> : installPrompt ? <button type="button" onClick={install} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#e3c89e] px-4 text-sm font-semibold text-[#241713] transition hover:bg-[#f1dfbd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f1dfbd]"><Download className="h-4 w-4" />Install app</button> : <p className="mt-4 rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-xs leading-5 text-[#d6c8bd]">Open your browser menu and choose <span className="font-semibold text-white">Install app</span> or <span className="font-semibold text-white">Add to Home screen</span>.</p>}
         <button type="button" onClick={neverShowAgain} className="mt-3 min-h-11 w-full text-xs text-[#ad9b8e] underline-offset-4 transition hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f1dfbd]">Don&apos;t show this again</button>
       </div>
     </div>
