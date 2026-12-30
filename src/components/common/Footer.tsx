@@ -29,7 +29,7 @@ export function Footer() {
     </div>
       <div className="border-t border-white/10 bg-[#1d120f] px-5 py-7 text-center sm:py-8">
         <a href="https://pixelkode.in" target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3 rounded-2xl px-5 py-3 transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f1dfbd]">
-          <span className="relative block h-12 w-12 shrink-0"><Image src="/pixelkode-logo.jpg" alt="Pixelkode logo" fill sizes="48px" className="object-contain mix-blend-multiply" /></span>
+          <span className="relative block h-20 w-20 shrink-0"><Image src="/pixelkode-logo.png" alt="Pixelkode logo" fill sizes="80px" className="object-contain" /></span>
           <span className="text-left"><span className="block text-[10px] font-medium uppercase tracking-[.24em] text-[#ad9b8e]">Website crafted by</span><span className="mt-1 block text-xl font-bold tracking-wide text-[#f8f1e8] transition group-hover:text-[#e3c89e] sm:text-2xl">Pixelkode<span className="text-[#d79689]">.in</span></span><span className="mt-0.5 block text-[11px] text-[#ad9b8e]">Digital experiences for growing businesses</span></span>
         </a>
       </div>
