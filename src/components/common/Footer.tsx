@@ -27,6 +27,11 @@ export function Footer() {
       <div className="relative mt-12 border-y border-white/10 py-8 text-center sm:mt-14 sm:py-10"><p className="text-[9px] font-medium uppercase tracking-[.25em] text-[#e3c89e] sm:text-[10px]">Until We Meet Again.</p><p aria-hidden="true" className="mx-auto mt-2 max-w-full overflow-hidden font-serif text-[clamp(1.85rem,10.5vw,7.5rem)] font-semibold leading-none tracking-[.055em] text-[#f8f1e8]">CAKE ROVEN</p><p className="mt-3 text-xs tracking-wide text-[#d6c8bd] sm:text-sm">Good Food. Great Cakes. Beautiful Memories.</p></div>
       <div className="flex flex-col gap-4 pt-5 text-[10px] text-[#ad9b8e] sm:flex-row sm:items-center sm:justify-between"><p>© {new Date().getFullYear()} Cake Roven. All rights reserved.</p><p>Guntur, Andhra Pradesh</p><button type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} aria-label="Back to top" className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-white/15 px-4 text-[11px] font-medium text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f1dfbd]">Back to top <ArrowUp className="h-3.5 w-3.5" /></button></div>
     </div>
-      <p className="pt-4 text-center text-[10px] text-[#ad9b8e]">Developed by <a href="https://pixelkode.in" target="_blank" rel="noopener noreferrer" className="text-[#e3c89e] transition hover:text-white">Pixelkode.in</a></p>
+      <div className="border-t border-white/10 bg-[#1d120f] px-5 py-7 text-center sm:py-8">
+        <a href="https://pixelkode.in" target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3 rounded-2xl px-5 py-3 transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f1dfbd]">
+          <span className="relative block h-12 w-12 shrink-0"><Image src="/pixelkode-logo.jpg" alt="Pixelkode logo" fill sizes="48px" className="object-contain mix-blend-multiply" /></span>
+          <span className="text-left"><span className="block text-[10px] font-medium uppercase tracking-[.24em] text-[#ad9b8e]">Website crafted by</span><span className="mt-1 block text-xl font-bold tracking-wide text-[#f8f1e8] transition group-hover:text-[#e3c89e] sm:text-2xl">Pixelkode<span className="text-[#d79689]">.in</span></span><span className="mt-0.5 block text-[11px] text-[#ad9b8e]">Digital experiences for growing businesses</span></span>
+        </a>
+      </div>
   </footer>;
 }
