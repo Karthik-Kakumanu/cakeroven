@@ -28,7 +28,7 @@ export function PwaInstallPrompt() {
     const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-    if (!isMobile() || isStandalone() || localStorage.getItem(NEVER_SHOW_KEY) === "true" ||
+    if (window.location.pathname.startsWith("/admin") || !isMobile() || isStandalone() || localStorage.getItem(NEVER_SHOW_KEY) === "true" ||
       localStorage.getItem(INSTALLED_KEY) === "true" || sessionStorage.getItem(DISMISSED_KEY) === "true") return;
 
     setIosSafari(isIos);
